@@ -1,14 +1,23 @@
 # Cobalt Core MCP
 
-**Windows preview 3.25** · Nickel exporter 0.3.25 · Local MCP server
+**Windows preview 3.27** · Nickel exporter 0.3.27 · Local MCP server
 
 Play an installed copy of Cobalt Core with a model that can read a hand, follow dialogue and choose its own next move. The game runs normally under Nickel. The exporter provides structured information about the current scene. The bridge presents it as text or a screenshot and accepts one decision at a time.
 
-**[Download the Windows preview ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.25/cobalt-game-rig-3.25-windows-preview.zip)** · [Release notes](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.25)
+## Get started on Windows
 
-[Set up on Windows](docs/WINDOWS.md) · [Pilot guide](docs/PILOT.md) · [Testing and reporting](docs/TESTING.md)
+**[Download the Windows preview 3.27](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.27/cobalt-game-rig-3.27-windows-preview.zip)** · [What changed](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.27) · [Checks and known limits](docs/TESTING.md)
 
-This repository contains the guides. The Windows preview ZIP includes the runnable bridge, installer and compiled Nickel exporter. GitHub’s automatic source archives contain only the guides.
+You’ll need your own copy of Cobalt Core, 64-bit Windows, standard [Python 3.14 x64 with pip](https://www.python.org/downloads/windows/) and an AI client that supports local stdio MCP servers and images. We tested the English Steam build 1.2.9.
+
+1. **Extract All** on `cobalt-game-rig-3.27-windows-preview.zip` in a new writable folder outside the game. GitHub’s green Code button and the Source code links contain the guides only.
+2. **Close the game and double-click `Setup.cmd`.** Nickel 1.21.3 is required. Setup asks before downloading and checking it. You can also put the official Windows Nickel ZIP beside the button. Setup installs pinned Python packages locally. Wait for **PASS | 10 tools connected**.
+3. Add the `cobalt_game` entry from `mcp.generated.json` to your client and reconnect. See [Windows setup](docs/WINDOWS.md) for the exact fields, manual downloads and troubleshooting.
+4. **Double-click `Play-Test.cmd`** to use a separate test profile with Steam integration disabled. Leave the game in front. The window may be titled Nickel. Running the optional `Start-Cobalt.ps1` without flags opens your regular save.
+
+**Trying it for the first time?** Reaching CAT’s first lesson is already a useful test. Tell us [where you got stuck or what worked](https://github.com/Krahe/Cobalt-Core-MCP/issues/new?template=playtest.md). A few sentences are enough. Keep personal paths, logs and saves private.
+
+[Pilot guide](docs/PILOT.md) · [Test checklist](docs/TESTING.md#a-short-independent-check) · [Older 3.25 setup](docs/WINDOWS-3.25.md)
 
 ## What a turn looks like
 
@@ -26,17 +35,21 @@ Text also covers map choices, rewards, supported menus, hand effects, enemy inte
 
 ## First flight
 
-1. Get the original Windows preview ZIP named `cobalt-game-rig-3.25-windows-preview.zip` and extract it to its own writable directory. Supply your copy of Cobalt Core, the supported Nickel distribution, Python 3.14, PowerShell 7 and an image-capable local stdio MCP client.
-2. Follow [Windows setup](docs/WINDOWS.md) to install the helper, check the ten tools and import the generated `cobalt_game` entry.
-3. Start with a separate save and Steam integration disabled. Keep the window unobscured. Give the pilot the mouse and keyboard for the duration of play.
+Once your client can see the [first frame](docs/WINDOWS.md#connect-and-launch) of the test game, choose one of the prompts below. Keep the window unobscured. Give the pilot the mouse and keyboard for the duration of play.
 
 **The bridge uses the real Windows desktop.** It checks the foreground game and the latest observation before input. Another program can still take focus. For simultaneous use of your computer, run the game and helper inside a separate interactive Windows VM. The preview does not include a VM manager.
 
-### A starting prompt
+### A short tutorial test
 
-> Use only the cobalt_game tools to play one unseeded game on the separate profile I launched. Start with status and observe. Read the dialogue and make your own decisions. Use Accessible for the first fight. Switch to Standard if you like. Use the newest frame once. When an input is uncertain, look again before deciding. Play to a natural win or loss, read the score, then Save + Exit and confirm zero game windows. Leave settings, other profiles and optional postgame stories alone. Tell me one choice that mattered and anything the rig got wrong.
+> Use only cobalt_game. Call status and observe. Before clicking, confirm bridge version 3.27, launch_mode nickel and three empty profile slots. Stop if any check fails. Pick one empty slot, skip Import, and choose Remind Later for update checks. Read the dialogue, then follow CAT’s prompts one at a time using the printed targets. Stop at the first ordinary hand when CAT lets you spend the remaining energy. Tell me what you saw and return the controls to me.
 
-## What stays private
+After the pilot stops, you can use the game menu to Save + Exit. For a full game from an empty profile, use the longer prompt below instead.
+
+### A full first loop
+
+> Use only the cobalt_game tools to play one unseeded game on the separate profile I launched. Start with status and observe. Wait for Select Profile. Before clicking, verify launch_mode is nickel and the three slots are empty. If that check fails, stop and tell me. Select one empty slot. Skip Import. Choose Remind Later if Nickel offers update checks. Follow CAT’s tutorial using one printed tutorial target at a time. Read the dialogue and make your own decisions. Use Accessible for the first fight. Switch to Standard if you like. Use the newest frame once. When an input is uncertain, look again before deciding. Play to a natural win or loss, read the score, then Save + Exit and confirm zero game windows. Leave settings, other profiles and optional postgame stories alone. Tell me one choice that mattered and anything the rig got wrong.
+
+## What the client can see
 
 Setup writes absolute local paths. Play creates local state, logs and possibly saved dialogue receipts. Your client can send the returned text, images and local paths to its model provider. Review that client’s privacy settings. Use a fresh profile for testing and keep used installation folders out of public uploads.
 

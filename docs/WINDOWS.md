@@ -1,74 +1,97 @@
-# Windows setup
+# Cobalt Core MCP on Windows
 
-[Download the Windows preview ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.25/cobalt-game-rig-3.25-windows-preview.zip) · [Verify the checksum](TESTING.md#windows-preview-325)
+**Setup 2 · Bridge 3.27 · HuginStateExport 0.3.27**
 
-Use the original **3.25 Windows preview ZIP**. Extract it into a new writable local folder. Keep all the supplied files together. A space in a path is fine. In a VM, put the game, Nickel, the helper and its local MCP connection in the same interactive Windows guest. Check the VM's input isolation before using other applications on the host.
+[Install](#install) · [Connect and launch](#connect-and-launch) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
 
-## Before you begin
+## Install
 
-| You supply | What this preview expects |
-|---|---|
-| A Windows PC | Windows 11 was tested. Open PowerShell 7 or later. |
-| Cobalt Core | Install your copy through Steam. The tested version is 1.2.9. Find `CobaltCore.exe` using Browse local files. |
-| Nickel | Extract the complete Windows archive from [Nickel 1.21.3](https://github.com/Shockah/Nickel/releases/tag/release/1.21.3) into the preview folder. Setup and launch check the SHA-256 of `Nickel.exe`. |
-| Python | Use CPython 3.14. Setup checks the major and minor versions. Testing used 3.14.3. |
-| A client | Use a client that can start local stdio MCP servers and show image results to its pilot. You choose the model and account. |
+**[Download the Windows preview 3.27](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.27/cobalt-game-rig-3.27-windows-preview.zip)** and [check its SHA-256](TESTING.md#windows-preview-327). GitHub’s Source code ZIP contains only the documentation. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
 
-The preview includes the compiled exporter. The game and Nickel are separate downloads. Setup uses the prebuilt exporter and requires no .NET SDK. The two Nickel executables should be one folder below the bridge.
+**Before you start**, check these three things.
 
-```text
-bridge.py
-Setup-Windows.ps1
-Start-Cobalt.ps1
-Nickel/
-    Nickel.exe
-    NickelLauncher.exe
-    ...other files from the same archive...
-state-export-mod/dist/HuginStateExport/
-    HuginStateExport.dll
-    nickel.json
-```
+- **Windows x64 with Cobalt Core installed.** The tested Steam game is 1.2.9. Leave the game where it is. Save and exit Cobalt Core and quit Nickel.
+- **[Python 3.14 for Windows](https://www.python.org/downloads/windows/)**. Choose the standard x64 (64-bit) installer with pip and the launcher, or add Python to PATH. The package lock targets regular CPython 3.14 on x64. ARM64, 32-bit and free-threaded Python builds use different packages.
+- **An AI client with local stdio MCP and image support** to play. You can check setup before connecting a client. The rig doesn't provide a model or ask for an API key.
 
-## Install and check the connection
+1. Use **Extract All** on the rig ZIP. Choose a fresh, writable local folder such as `C:\Games\CobaltMCP`. Keep this separate from the Steam game, your saves and any existing mod setup. Open the folder containing `Setup.cmd` and `START-HERE.txt`.
+2. Double-click **`Setup.cmd`**. If asked where the game is, use Steam → Library → right-click Cobalt Core → Manage → Browse local files. Right-click `CobaltCore.exe`, select **Copy as path**, paste it in the setup window and press Enter. Quotes are fine.
+3. **Nickel is required.** It loads the included state exporter so the helper can read the live game. Press **Y** when asked to download the official [Nickel 1.21.3 Windows package](https://github.com/Shockah/Nickel/releases/tag/release/1.21.3) (about 38 MB). Setup verifies the archive and installs it locally. You can also put [Nickel-1.21.3-Windows.zip](https://github.com/Shockah/Nickel/releases/download/release/1.21.3/Nickel-1.21.3-Windows.zip) **beside** `Setup.cmd` before running it. Leave the ZIP intact. A complete existing `Nickel` folder here takes priority and must match this version.
+4. Keep the window open. Setup installs the pinned packages from PyPI into `.venv`, copies the exporter to the local Nickel folder and tests the connection. Look for **PASS | 10 tools connected. Game closed as expected.**
 
-Save your work and exit Cobalt Core and Nickel. In PowerShell 7, open the extracted preview folder. Change the game path below to match yours.
+You don't need PowerShell 7, a .NET SDK or a separate mod manager for the two buttons. The ZIP omits the game, Nickel and Python. Setup uses the current Windows account. It leaves Steam, your client configuration and saves alone.
+
+## Connect and launch
+
+1. Open **`mcp.generated.json`** in a text editor. Copy from this file and leave it unchanged. The launcher checks the generated settings and all packaged files, including the guides. Keep notes in a separate file. In your client's local MCP settings, add the **`cobalt_game`** entry alongside your existing servers. Preserve your other entries. For a client with separate fields, select **stdio** and copy the values printed by setup. The example below assumes you extracted into `C:\Games\CobaltMCP`.
+
+   | Field | Example value |
+   | --- | --- |
+   | Name | `cobalt_game` |
+   | Command | `C:\Games\CobaltMCP\.venv\Scripts\python.exe` |
+   | First argument | `-B` |
+   | Second argument | `C:\Games\CobaltMCP\bridge.py` |
+
+   Use the actual paths from your folder. The two arguments are separate entries. In a JSON editor use the escaped paths from the file. Reconnect or restart the client. Ask it to call `status`. Check for `bridge_version: 3.27`. With the game closed, expect `bound: false`, `ready: false` and a reason ending in `found 0.` An older server can also have ten tools. If its version differs, update the client paths and reconnect.
+2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache inside `playtest-profile` in the rig folder. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future test launches reuse this profile. **Running the optional `Start-Cobalt.ps1` without flags opens your regular save.**
+3. **First launch opens Select Profile with three empty slots.** The window can be called **Nickel**, and it may start in full screen. Keep it in front and uncovered. Try this prompt.
+
+   > Call cobalt_game status. If Nickel is attached but behind another window, try focus once. Then observe and tell me what you see. Do not click or send keys yet.
+
+   Seeing the empty slots confirms a live image. Profile selection uses images. An early `observe_text` there can report a missing state file while the exporter is working normally. If Steam or another window covers the game, switch to Nickel yourself and ask again. Once you have confirmed the correct launch, approve play and choose an empty slot. Skip **Import** for a clean test. Try `observe_text` once dialogue begins. Use windowed mode when convenient.
+
+   **Check the save before your first click.** Confirm you used `Play-Test.cmd`, `status` reports `launch_mode: nickel` and the first launch shows three empty slots. Nickel alone cannot confirm the save location. If you see `vanilla`, an unexpected occupied slot or a different run, stop. Save and close the other game when ready and launch with `Play-Test.cmd`. A vanilla diagnostic may mention `Start-Cobalt.ps1`. Its default opens your regular save. Later test launches reuse the separate test slots.
+
+4. The game and helper share the desktop's mouse and keyboard. Give the pilot exclusive use while it plays. In a VM, run everything in the same interactive Windows guest session on its local disk. Check input isolation before using the host. Use **Save + Exit** to finish.
+
+The ten tools are `focus`, `status`, `observe`, `observe_text`, `hover`, `click`, `key`, `scroll`, `advance` and `recover_input`. Your AI client may send game images and dialogue to your provider. Keep setup logs, paths, saves and receipts private. Share only the untouched download.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| Missing file, changed file, or no setup button | Use Extract All on the complete **Setup 2** ZIP in a new folder. The first 3.25 ZIP uses a different PowerShell setup. |
+| Python missing | Install standard x64 Python 3.14 with pip. If you have multiple Pythons, try the explicit interpreter option below. |
+| Nickel one folder too deep | The final path must be `Nickel\Nickel.exe` beside `Setup.cmd`. For `Nickel\Nickel\Nickel.exe`, rename the outer folder first, then move its entire inner `Nickel` beside `Setup.cmd`. |
+| Wrong or incomplete Nickel | Preserve that folder or ZIP elsewhere. Use the exact 1.21.3 Windows ZIP above. The two EXEs alone are insufficient. |
+| Package install failed | Check PyPI access and available space, then rerun setup. A failed check may leave `.venv` and Nickel for retry. Review `setup-log.txt` locally. |
+| Game already open | Save and exit it. Launch options can't switch an open game's save. |
+| No tools or no live image | Verify the generated command and each argument, reconnect the client, and confirm only one game is running from this folder. Close the setup console after PASS. Switch to Nickel if Steam is covering the game. |
+| Broken environment or moved folder | Extract into a fresh folder and set up there. Update your client's paths. Keep any previous playtest profile. |
+
+Setup backs up changed exporter and generated configuration files in `setup-backups` and restores them if the local connection check fails. If you uninstall, remove the client entry and keep the test profile and any backups you want before retiring the folder.
+
+## Optional command line
+
+For a local prerequisite check with no download or install, put the Nickel ZIP beside `Setup.cmd` or supply its path. From this folder in PowerShell 7, use your own paths.
 
 ```powershell
-.\Setup-Windows.ps1 -GameExe 'D:\SteamLibrary\steamapps\common\Cobalt Core\CobaltCore.exe'
-.\.venv\Scripts\python.exe -B .\check_mcp.py
+.\Setup-Windows.ps1 -Check -GameExe 'D:\SteamLibrary\steamapps\common\Cobalt Core\CobaltCore.exe'
 ```
 
-If `python` selects a different interpreter, add `-PythonExe 'C:\Python314\python.exe'` to the setup command with the path to your 3.14 interpreter.
+To install, omit `-Check`. Use `-DownloadNickel` for an explicit download or `-NickelZip 'D:\Downloads\Nickel-1.21.3-Windows.zip'` for a local file. If necessary pass `-PythonExe 'C:\Python314\python.exe'`. For offline setup, also supply `-Wheelhouse 'D:\wheels'` containing all the Windows wheels matching `requirements-windows.lock`. For Python command-line options, run `py -3.14 -I -B -X utf8 .\setup_windows.py --help`. The PowerShell option `-PythonExe` selects the interpreter. With Python, select it directly in the command.
 
-Setup creates a local Python environment, installs dependencies from PyPI, runs `pip check`, and deploys the exporter under `Nickel\ModLibrary\HuginStateExport`. It writes `rig-config.json` and `mcp.generated.json`. It leaves your client settings alone.
+To repeat just the local MCP check with the game closed, run `.\.venv\Scripts\python.exe -B .\check_mcp.py`. A `lifespan` warning on stderr can accompany a passing check. Keep stderr separate from the protocol on stdout.
 
-With the game closed, look for `mcp_handshake` equal to `PASS`, ten tools and a status reporting zero game windows. Here `ready` should be false. This test starts a local helper, requests its inventory and calls status. It sends no input, captures no images and starts no model.
+## Your first loop
 
-Import just the `cobalt_game` entry from `mcp.generated.json` into your client. If it uses a different configuration format, copy the generated command and argument list into its local stdio server settings. Keep the absolute paths. Reconnect the helper and check that the same ten tools appear. Keep diagnostic output on stderr separate from protocol messages on stdout.
+Nickel can ask about GitHub and NexusMods update checks after you press Play.
+Choose **Remind Later** to try the game without making an account decision.
+The opening transition can take a while. If the screen goes dark, wait for
+CAT to appear and observe again. Never repeat a click that was accepted.
 
-## Protect your save
+**Tutorial.** Read CAT’s instruction. Use the single printed TARGET as
+`target_id` with that frame’s `frame_token`. For example, when the text
+shows `TARGET tutorial:card`, call `click(frame_token=..., target_id="tutorial:card")`.
+This plays the card CAT highlighted. The target does not give the card’s name. If you want to see it, use an image and then get a fresh text frame before clicking. Each prompt needs its own decision.
+`advance` handles dialogue only. It stops at the tutorial. If the instruction
+is still appearing, wait briefly and read again. Use an image if needed.
 
-For a first flight, check that `preview-profile` is an unused folder name. Run this from the extracted folder.
+**Transitions and results.** A verified map exit waits through the title
+sequence. An animated screen can still require a fresh observation.
+The Duplitron confirmation names the copies. At the top of the results
+page read the crew, ship, difficulty, time, turns, hull damage and seed.
+Use an image for the full inventory. Progress and unlocks have a Continue
+target when the native button is enabled.
 
-```powershell
-.\Start-Cobalt.ps1 -SavePath "$PWD\preview-profile" -DisableSteamIntegration
-```
-
-The launcher requires an absolute path. You decide which folder to use. The same path will reuse an existing profile. A fresh profile starts with its own unlocks. To bring your progress, quit the game completely, back up your save and make a separate copy. Point `-SavePath` at the copy.
-
-**Running `Start-Cobalt.ps1` with no arguments uses your regular `%APPDATA%\CobaltCore` profile.** The launcher also leaves an existing game running with its original save selection. Close it before changing profiles.
-
-## Get the first frame
-
-1. Keep one windowed game unobscured and in the foreground. Use keyboard and mouse controls. Release modifier keys. Give the pilot exclusive use of that desktop.
-2. Call `status()`. Look for bridge version 3.25, launch mode `nickel` and `ready` true. Try `focus()` or click the game window yourself if necessary.
-3. Call `observe()` on the title screen. Once a dialogue, map or player turn has settled, try `observe_text(full=true)`. Check for the scene text and a fresh `frame_token`. This checks the exporter path that the closed-game test could not exercise.
-4. Read the [pilot guide](PILOT.md) before sending input. Use Save + Exit to finish. Confirm zero windows with `status()`.
-
-If the game launches without text on supported scenes, check for duplicate Nickel folders, the exact loader build, the deployed exporter version 0.3.25 and the launch command above. A manually started loader can write its exports somewhere else. If setup or attachment still fails, see [reporting a problem](TESTING.md#reporting-a-problem).
-
-## Update or remove
-
-Close the game and stop the client helper. Keep copies of profiles and settings you want to preserve. Use a fresh directory for an update, rerun setup, import the new paths and reconnect. Moving the installation also requires rerunning setup. On reuse, setup can back up a changed exporter or prior rig configuration in `setup-backups`. It rewrites the generated client entry.
-
-To remove a dedicated installation, remove its client entry, move any saves you want to keep out of the folder and remove that folder. If you used a shared Nickel install, keep the other mods and remove only this exporter from its ModLibrary. Check any external save directory and, after a manual launch, `%LOCALAPPDATA%\HuginStateExport` separately. Keep your ordinary Steam installation and original save intact.
+For playing tips and recovery, see the [pilot guide](PILOT.md). If a step fails, [report the first problem](TESTING.md#reporting-a-problem).

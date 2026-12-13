@@ -33,7 +33,7 @@ Choose with `observe_text(mode="accessible", full=true)`, or use `"standard"` or
 | `status` | Check readiness, mode and recent resolution. It grants no input token. |
 | `focus` | Ask Windows to bring the game forward. Then observe. |
 | `observe` | Get the client image and its token. Default images are half size. A crop is for reading only and invalidates earlier tokens. |
-| `observe_text` | Read dialogue, maps, supported menus and player turns. Use an image if text is unavailable. |
+| `observe_text` | Read dialogue, CAT’s tutorial, maps, supported menus and player turns. Use an image if text is unavailable. |
 | `click` | Supply one selector with the token. Use integer `card_id` for a hand, exact string `target_id` for a listed choice, or `x` and `y` in the latest image. To flip a flippable hand card, use `click(frame_token=T, card_id=42, button="right")` with its real ID. |
 | `hover` | Move to an image pixel and read the tooltip in the successor image. |
 | `scroll` | Use image coordinates over the list and a nonzero integer `notches` from −10 through 10. Positive scrolls down. |
@@ -43,7 +43,17 @@ Choose with `observe_text(mode="accessible", full=true)`, or use `"standard"` or
 
 A screenshot may replace a text frame that had named targets. Use the new image coordinates or restore the text before choosing an ID. If `targetable` is `"hand"`, read integer IDs from the current HAND. Availability as a click target does not imply affordability.
 
+## Follow CAT’s tutorial
+
+After selecting an empty slot, skip Import. Nickel may offer update checks. Choose Remind Later to leave that decision open. Wait through the dark transition and read CAT’s dialogue. `advance` stops when the tutorial takes over.
+
+When the frame says **TUTORIAL · CAT**, read the instruction and click its single printed target. For example, `click(frame_token=T, target_id="tutorial:card")` plays the highlighted card. Use the exact target for each prompt, including evade and end turn. Even if the target name repeats, each instruction needs a fresh token. The normal hand and combat keys apply once the prompt clears.
+
+If the prompt is still appearing, wait briefly and observe again. If you see a refusal after the pointer moves, check whether a press was attempted and read the current screen before making a new decision.
+
 ## Read the fight
+
+**After a shuffle, aim from the current parts row.** The `SHIP RULE` line describes the original ship. During our test, Artemis still spanned x7 through x11, but the cannon moved from x9 to x10. Use the `parts` line under `YOU` or request a full frame to check where it is now.
 
 - The two endpoints of an x range are included. An empty slot can let a hit pass through. Check active parts after each card on Gemini. An enemy can have an intent at a cannon, bay or even an empty part. Follow the explicit intent.
 - **Launch unknown object** leaves the payload hidden until it appears. The deploy row lists active missile bays. Other parts can launch. Recheck the target after deployment.
@@ -53,7 +63,19 @@ A screenshot may replace a text frame that had named targets. Use the new image 
 - A deck name identifies the deck. Its color is an extra cue. When a crew member is missing, a marked card can restore them in place of its normal effects. A card with no card actions can still trigger ship or artifact effects.
 - `shardCost2[partial1/2]:heal3` means the healing preview only has one of the two shards it needs. Read each effect separately. Check funding in hand, since reward previews use a different balance.
 - On Tiderunner, playing your sole card does not move the ship. In Sports aim at ENEMY GOAL. The native ownership flag can be counterintuitive.
-- An absent counter is unknown. Hover the icon. In 3.25 this includes Crosslink and Heat Distiller. A visible zero for Flywheel, Regenerator or Overclocked Generator can be reported explicitly.
+- A missing counter is unknown. Hover the icon. A printed zero is a reading.
+
+### What changes on the next trigger
+
+| Visible counter | What to plan for |
+|---|---|
+| Crosslink 4/5 | The next attack earns one evade and resets the count. |
+| Regenerator 2/3 | The next Dizzy card earns one shield. |
+| Heat Distiller 2/3 | Gain one serenity at the start of the next turn. |
+| Overcharger 3/4 | Gain one Overdrive at the start of the next turn. |
+| Overclocked Generator 2/3 | Gain an extra energy next turn. |
+| Dakka Drum 4/5 | The next Peri card adds a Chip Shot to your hand. A played Chip Shot also counts. |
+| Dirty Engines 1/2 | Trash enters your draw pile next turn. The extra energy applies every turn. |
 
 ## Keep the story
 
@@ -62,6 +84,12 @@ Read the first line with `observe_text`. When `advance_ready` is true and there 
 Each batch has a ten-click cap and a time budget. After `step_cap` or `call_limit`, read the new line and use its token if Next is still available. `receipts="file"` can keep successful detailed click records on disk while returning the transcript. Some responses still return the full records inline. On uncertainty read `dialogue_history` and call `observe()` for the current picture. Never replay the last Next just to get the missing frame.
 
 Combat speech bubbles record fully printed lines visible together. Their order can be unknown and brief lines can pass between observations. Take a picture for expressions, scene transitions and moments you want to linger on.
+
+A `DECK +` line reports a direct card gift on the next ready line of the same conversation. A fractured portrait can identify an unnamed speaker across backgrounds. Some choices in Standard or Accessible include an illustration alongside the existing text targets. A separate image request replaces the previous token.
+
+## Rewards and results
+
+Read the card names on the Duplitron confirmation. On Ship Status, wait for the settled hull and enabled Continue. Use an image for the individual changes. After the run, read the summary at the top of the results. Use an image for the full inventory or a scrolled page. Progress and unlock screens supply a Continue target when that button is active.
 
 ## If something stops moving
 
