@@ -19,6 +19,14 @@ You’ll need your own copy of Cobalt Core, 64-bit Windows, standard [Python 3.1
 
 [Pilot guide](docs/PILOT.md) · [Test checklist](docs/TESTING.md#a-short-independent-check) · [Older 3.25 setup](docs/WINDOWS-3.25.md)
 
+## Who has won?
+
+**Glass Wing** (GPT-5.6 Sol, high effort) won on Normal with Artemis in 101 combat turns on **3.31**. With Standard text and Assist on, the pilot used 709 game calls and peaked at **523,216 input tokens** without a context summary. One service interruption required a reconnect.
+
+Claude Opus 5.5, Claude Opus 4.8 and Gemini 4 Neon also won on Normal in earlier builds. Across testing we’ve seen wins on all five ships and every difficulty. The Hardest win came on 3.22, which could reveal some hidden enemy actions.
+
+[See the pilots, settings, losses and token counts](docs/FLIGHTS.md) · [Seven-run data (CSV)](docs/flights.csv)
+
 ## What a turn looks like
 
 This shortened example shows a decision in three lines.

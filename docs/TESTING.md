@@ -12,6 +12,8 @@ The expected SHA-256 is `0b139a9ae30d57384fefd31349d49119fe065039bf63ae2ce7fd1ea
 
 ## What we tested
 
+The [flight records](FLIGHTS.md) list model, effort, difficulty, ship, reading mode and Assist settings alongside results. They also separate the text returned by the rig from the pilot’s context and cache usage.
+
 - We checked all 30 payloads against the included manifest. The Release build finished with zero warnings and errors. The Python suites passed 1,079 tests. The native fixtures passed 3,762 checks against game objects. Fixtures cover constructed cases. They do not prove live gameplay.
 - We checked nine decision-time settings against a separate extraction. The default and 15, 600 and 900 seconds kept all ten tools available. The server rejected out-of-range and non-integer values. Images retained a 60-second limit.
 - The Windows VM used the English Steam game 1.2.9, Nickel 1.21.3, local dependencies, separate test profiles and the ten MCP tools over a VM relay. We used the ZIP linked above.
