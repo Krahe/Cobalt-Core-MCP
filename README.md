@@ -47,7 +47,9 @@ Text also covers map choices, rewards, supported menus, hand effects, enemy inte
 
 Once your client can see the [first frame](docs/WINDOWS.md#connect-and-launch) of the test game, choose one of the prompts below. Keep the window unobscured. Give the pilot the mouse and keyboard for the duration of play.
 
-**The bridge uses the real Windows desktop.** It checks the foreground game and the latest observation before input. Another program can still take focus. For simultaneous use of your computer, run the game and helper inside a separate interactive Windows VM. The preview does not include a VM manager.
+**The bridge uses the real Windows desktop.** It checks the foreground game and the latest observation before input. Another program can still take focus.
+
+**Want to keep using your computer while the pilot plays?** We tested full runs in a Windows 11 guest on VMware Workstation. A VM is optional. See [playing in a virtual machine](docs/WINDOWS.md#playing-in-a-virtual-machine) for where to run the client and how to check that the pilot controls only the guest.
 
 ### A short tutorial test
 

@@ -2,7 +2,7 @@
 
 **Setup 2 · Bridge 3.31 · HuginStateExport 0.3.31**
 
-[Install](#install) · [Connect and launch](#connect-and-launch) · [Decision time](#decision-time) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
+[Install](#install) · [Connect and launch](#connect-and-launch) · [Virtual machines](#playing-in-a-virtual-machine) · [Decision time](#decision-time) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
 
 ## Install
 
@@ -42,9 +42,24 @@ You don't need PowerShell 7, a .NET SDK or a separate mod manager for the two bu
 
    **Check the save before your first click.** Confirm you used `Play-Test.cmd`, `status` reports `launch_mode: nickel` and the first launch shows three empty slots. Nickel alone cannot confirm the save location. If you see `vanilla`, an unexpected occupied slot or a different run, stop. Save and close the other game when ready and launch with `Play-Test.cmd`. A vanilla diagnostic may mention `Start-Cobalt.ps1`. Its default opens your regular save. Later test launches reuse the separate test slots.
 
-4. The game and helper share the desktop's mouse and keyboard. Give the pilot exclusive use while it plays. In a VM, run everything in the same interactive Windows guest session on its local disk. Check input isolation before using the host. Use **Save + Exit** to finish.
+4. The game and helper share the desktop's mouse and keyboard. Give the pilot exclusive use of that desktop while it plays. Use **Save + Exit** to finish.
 
 The ten tools are `focus`, `status`, `observe`, `observe_text`, `hover`, `click`, `key`, `scroll`, `advance` and `recover_input`. Your AI client may send game images and dialogue to your provider. Keep setup logs, paths, saves and receipts private. Share only the untouched download.
+
+## Playing in a virtual machine
+
+A VM is optional. The **host** is your everyday computer. The **guest** is the Windows desktop inside the VM. The game needs to stay in front on the guest while you use the host.
+
+**With the public ZIP**, the simplest setup is to run the MCP client inside the guest too.
+
+1. Follow [Install](#install) inside the guest. Install Cobalt Core and Python there, extract the ZIP to the guest’s local disk and run `Setup.cmd`.
+2. In the guest’s MCP client, use the guest’s `mcp.generated.json`. Follow [Connect and launch](#connect-and-launch) with `Play-Test.cmd`. Copying those paths into a host client won’t connect it to the guest.
+3. Before handing over control, ask the pilot to call `status` and `observe` without clicking. Confirm the guest shows the expected test profile. Watch the first approved action and check that only the guest responds.
+4. Keep the guest signed in and unlocked, the host awake and the game visible inside the guest. If the pilot loses focus, bring the game forward in the guest and request a fresh observation before another move.
+
+**What we tested.** We completed [full runs](FLIGHTS.md) on VMware Workstation with a Windows 11 guest. Our client ran on the host through a separate relay that the ZIP doesn’t include. We also observed play with the VMware viewer minimized on the host.
+
+**To try background play**, minimize the VMware viewer on the host and leave the game in front inside the guest. Ask the pilot to check for a fresh image before continuing. We haven’t tested closing the viewer, locking the guest or letting the host sleep.
 
 ## Decision time
 
