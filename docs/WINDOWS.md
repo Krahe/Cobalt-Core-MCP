@@ -1,12 +1,12 @@
 # Cobalt Core MCP on Windows
 
-**Setup 2 · Bridge 3.27 · HuginStateExport 0.3.27**
+**Setup 2 · Bridge 3.31 · HuginStateExport 0.3.31**
 
-[Install](#install) · [Connect and launch](#connect-and-launch) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
+[Install](#install) · [Connect and launch](#connect-and-launch) · [Decision time](#decision-time) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
 
 ## Install
 
-**[Download the Windows preview 3.27](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.27/cobalt-game-rig-3.27-windows-preview.zip)** and [check its SHA-256](TESTING.md#windows-preview-327). GitHub’s Source code ZIP contains only the documentation. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
+**[Download the Windows preview 3.31](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.31/cobalt-game-rig-3.31-windows-preview.zip)** and [check its SHA-256](TESTING.md#windows-preview-331). GitHub’s Source code ZIP contains only the documentation. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
 
 **Before you start**, check these three things.
 
@@ -32,7 +32,7 @@ You don't need PowerShell 7, a .NET SDK or a separate mod manager for the two bu
    | First argument | `-B` |
    | Second argument | `C:\Games\CobaltMCP\bridge.py` |
 
-   Use the actual paths from your folder. The two arguments are separate entries. In a JSON editor use the escaped paths from the file. Reconnect or restart the client. Ask it to call `status`. Check for `bridge_version: 3.27`. With the game closed, expect `bound: false`, `ready: false` and a reason ending in `found 0.` An older server can also have ten tools. If its version differs, update the client paths and reconnect.
+   Use the actual paths from your folder. The two arguments are separate entries. In a JSON editor use the escaped paths from the file. Reconnect or restart the client. Ask it to call `status`. Check for `bridge_version: 3.31`. With the game closed, expect `bound: false`, `ready: false` and a reason ending in `found 0.` An older server can also have ten tools. If its version differs, update the client paths and reconnect.
 2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache inside `playtest-profile` in the rig folder. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future test launches reuse this profile. **Running the optional `Start-Cobalt.ps1` without flags opens your regular save.**
 3. **First launch opens Select Profile with three empty slots.** The window can be called **Nickel**, and it may start in full screen. Keep it in front and uncovered. Try this prompt.
 
@@ -45,6 +45,38 @@ You don't need PowerShell 7, a .NET SDK or a separate mod manager for the two bu
 4. The game and helper share the desktop's mouse and keyboard. Give the pilot exclusive use while it plays. In a VM, run everything in the same interactive Windows guest session on its local disk. Check input isolation before using the host. Use **Save + Exit** to finish.
 
 The ten tools are `focus`, `status`, `observe`, `observe_text`, `hover`, `click`, `key`, `scroll`, `advance` and `recover_input`. Your AI client may send game images and dialogue to your provider. Keep setup logs, paths, saves and receipts private. Share only the untouched download.
+
+## Decision time
+
+The rig gives players up to **five minutes (300 seconds)** to act on a
+verified combat text observation. This applies in every text mode, with
+Assist on or off. Images and other screens keep their 60-second limit.
+This setting controls how long a one-use token can be accepted. It does
+not pause the game, extend a model request or reserve a provider cache.
+
+To change it for a player, edit `rig-config.json` beside `Setup.cmd` with
+a text editor. Keep your existing `game_exe` value. Add a comma after
+the preceding field and enter `combat_receipt_seconds` as a whole number
+from 15 through 900, without quotes. This example gives ten minutes.
+
+```json
+{
+  "game_exe": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Cobalt Core\\CobaltCore.exe",
+  "combat_receipt_seconds": 600
+}
+```
+
+Save the file and restart the Cobalt MCP server in your client. Check the
+`observe_text` tool description for the active limit. Remove just the
+new field and its separating comma to restore five minutes. Setup keeps
+an explicit value on reruns. Each installation has its own setting.
+
+The bridge still checks for a current export and the same board before
+acting. A newer observation replaces your token. After a refusal, read
+again and use the new token. In an upgrade or reward menu, click the
+printed `target_id` such as `card:123`. The integer `card_id` is for cards
+in your combat hand. If a click was accepted and the next screen is
+uncertain, observe the result before making another decision.
 
 ## Troubleshooting
 
@@ -75,6 +107,10 @@ To repeat just the local MCP check with the game closed, run `.\.venv\Scripts\py
 
 ## Your first loop
 
+On a verified title screen, `observe_text` can list Play, Continue or Save + Exit. Left-click only the listed `target_id` you want. Use an image for the profile picker and any overlays. A failed text read invalidates the previous token.
+
+For optional combat help, ask your pilot to call `observe_text(mode="accessible", assist=true)` on a settled turn. The [pilot guide](PILOT.md#optional-assist) shows how to interpret the extra lines.
+
 Nickel can ask about GitHub and NexusMods update checks after you press Play.
 Choose **Remind Later** to try the game without making an account decision.
 The opening transition can take a while. If the screen goes dark, wait for
@@ -92,6 +128,6 @@ sequence. An animated screen can still require a fresh observation.
 The Duplitron confirmation names the copies. At the top of the results
 page read the crew, ship, difficulty, time, turns, hull damage and seed.
 Use an image for the full inventory. Progress and unlocks have a Continue
-target when the native button is enabled.
+target when the native button is enabled. If the Vault offers only unwatched memories, watching one can unlock the route to results. Decide before launch whether the pilot may watch one.
 
 For playing tips and recovery, see the [pilot guide](PILOT.md). If a step fails, [report the first problem](TESTING.md#reporting-a-problem).

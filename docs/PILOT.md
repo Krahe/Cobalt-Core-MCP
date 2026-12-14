@@ -4,7 +4,7 @@ The bridge reads what the game has rendered, plus selected current game state. I
 
 ## The one rule that prevents most mistakes
 
-**Use the newest frame once.** An observation replaces the previous frame. An input consumes its token. Treat a refusal, timeout, scene change or interruption as a reason to look again. Tokens expire after 60 seconds. A successful input normally returns its successor under `frame`. Read that frame before doing anything else.
+**Use the newest frame once.** An observation replaces the previous frame. An input consumes its token. Treat a refusal, timeout, scene change or interruption as a reason to look again. Verified combat text tokens last [five minutes by default](WINDOWS.md#decision-time) in all three modes. Other screens and images last 60 seconds. Even a failed text read invalidates the old token. A successful input normally returns its successor under `frame`. Read that frame before doing anything else.
 
 One example, with placeholder values and function-style notation for MCP calls, follows. Each row is conditional on the result of the previous row.
 
@@ -26,6 +26,15 @@ T1 is the actual token from the first reply. T2 comes from the successor of the 
 
 Choose with `observe_text(mode="accessible", full=true)`, or use `"standard"` or `"compact"`. This sticks for the attachment. A one-time `observe_text(full=true)` refreshes descriptions and available turn history without changing mode. Use it after losing context. In Standard and Compact the full hand returns when an abbreviated rule would refer more than ten served combat frames back. Shuffling a card back into your hand counts too.
 
+### Optional Assist
+
+Use `observe_text(assist=true)` to add combat cues in any mode. You can also enable it during an image observation with `observe(assist=true)`. The cues appear in combat text. Pass `assist=false` to switch them off. The setting lasts for this attachment. Check the mode and Assist setting with `status()`.
+
+- **AIM now** shows where each active cannon points. Recheck after a move.
+- **INCOMING** gives nominal damage per hit before shields where the path and part are clear. For example, `attack from empty column` describes the firing side. If that shot points at your weak cannon, `3+1=4` already includes weak. An empty column on the receiving ship is a gap.
+- **HIT ORDER** reminds you when the order matters. On each ordinary hit, apply the struck part’s trait, then spend Temp Shield, Shield and finally hull. Piercing skips armor and both shields. Weak and brittle still apply.
+- **Contact uncertain** can mean that an object blocks the path, a defense may intervene or a later hit could meet a different board. An asteroid in front of several shots may disappear partway through. Check the shot count and the parts behind it. Assist leaves uncertain outcomes open and may omit the extra lines on an ambiguous board.
+
 ## Ten tools
 
 | Tool | Use |
@@ -33,7 +42,7 @@ Choose with `observe_text(mode="accessible", full=true)`, or use `"standard"` or
 | `status` | Check readiness, mode and recent resolution. It grants no input token. |
 | `focus` | Ask Windows to bring the game forward. Then observe. |
 | `observe` | Get the client image and its token. Default images are half size. A crop is for reading only and invalidates earlier tokens. |
-| `observe_text` | Read dialogue, CAT’s tutorial, maps, supported menus and player turns. Use an image if text is unavailable. |
+| `observe_text` | Read dialogue, CAT’s tutorial, maps, supported menus, title actions and player turns. Use an image if text is unavailable. |
 | `click` | Supply one selector with the token. Use integer `card_id` for a hand, exact string `target_id` for a listed choice, or `x` and `y` in the latest image. To flip a flippable hand card, use `click(frame_token=T, card_id=42, button="right")` with its real ID. |
 | `hover` | Move to an image pixel and read the tooltip in the successor image. |
 | `scroll` | Use image coordinates over the list and a nonzero integer `notches` from −10 through 10. Positive scrolls down. |
@@ -42,6 +51,8 @@ Choose with `observe_text(mode="accessible", full=true)`, or use `"standard"` or
 | `recover_input` | Resolve a previously interrupted button or key release. Check status first and observe again afterward. |
 
 A screenshot may replace a text frame that had named targets. Use the new image coordinates or restore the text before choosing an ID. If `targetable` is `"hand"`, read integer IDs from the current HAND. Availability as a click target does not imply affordability.
+
+On a verified title screen, use a left click with the exact listed Play, Continue or Save + Exit `target_id`. Use an image for profiles or overlays.
 
 ## Follow CAT’s tutorial
 
@@ -89,11 +100,13 @@ A `DECK +` line reports a direct card gift on the next ready line of the same co
 
 ## Rewards and results
 
-Read the card names on the Duplitron confirmation. On Ship Status, wait for the settled hull and enabled Continue. Use an image for the individual changes. After the run, read the summary at the top of the results. Use an image for the full inventory or a scrolled page. Progress and unlock screens supply a Continue target when that button is active.
+In an upgrade or reward menu, copy the **whole** printed `target_id` string, including `card:` and any suffix. The integer `card_id` is for combat hands. A wrong selector can use up the token. Observe again before correcting it.
+
+Read the card names on the Duplitron confirmation. On Ship Status, wait for the settled hull and enabled Continue. Use an image for the individual changes. If the Vault offers only unwatched memories, watching one may unlock Continue. If the player asked to leave memories untouched, stop there and report the choice. After the run, read the summary at the top of the results. Use an image for the full inventory or a scrolled page. Progress and unlock screens supply a Continue target when that button is active.
 
 ## If something stops moving
 
 - **Unsettled hover or accepted_pending** — Assume the pointer or button may have worked. Call `observe()`. Inspect the new image before another input.
 - **Rotating card reward** — On a verified offer the bridge may wait up to four seconds for the identical offer and faces to return before moving the pointer. This applies to cards and an enabled Skip. If refused, refresh and choose again.
 - **Held control** — Read `status()` and use `recover_input()` for the outstanding release. If the game has closed, the operator may need to release the named control physically. Get a new frame.
-- **Leaving the game** — On Begin Timeloop use `esc`, or open the menu with the gear. Choose Save + Exit. A foreground warning may follow the closing window. Check for zero windows with `status()`. Abandon Run ends the run.
+- **Leaving the game** — Use Save + Exit on the title screen when available, or open the game menu with the gear. A closing window may return no successor or a foreground warning. Check for zero game windows with `status()` before doing anything else. Never repeat a pending exit. To check persistence, relaunch with the same test profile and verify progress. Abandon Run ends the run.

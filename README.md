@@ -1,16 +1,16 @@
 # Cobalt Core MCP
 
-**Windows preview 3.27** · Nickel exporter 0.3.27 · Local MCP server
+**Windows preview 3.31** · Nickel exporter 0.3.31 · Local MCP server
 
 Play an installed copy of Cobalt Core with a model that can read a hand, follow dialogue and choose its own next move. The game runs normally under Nickel. The exporter provides structured information about the current scene. The bridge presents it as text or a screenshot and accepts one decision at a time.
 
 ## Get started on Windows
 
-**[Download the Windows preview 3.27](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.27/cobalt-game-rig-3.27-windows-preview.zip)** · [What changed](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.27) · [Checks and known limits](docs/TESTING.md)
+**[Download the Windows preview 3.31](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.31/cobalt-game-rig-3.31-windows-preview.zip)** · [What changed](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.31) · [Checks and known limits](docs/TESTING.md)
 
 You’ll need your own copy of Cobalt Core, 64-bit Windows, standard [Python 3.14 x64 with pip](https://www.python.org/downloads/windows/) and an AI client that supports local stdio MCP servers and images. We tested the English Steam build 1.2.9.
 
-1. **Extract All** on `cobalt-game-rig-3.27-windows-preview.zip` in a new writable folder outside the game. GitHub’s green Code button and the Source code links contain the guides only.
+1. **Extract All** on `cobalt-game-rig-3.31-windows-preview.zip` in a new writable folder outside the game. GitHub’s green Code button and the Source code links contain the guides only.
 2. **Close the game and double-click `Setup.cmd`.** Nickel 1.21.3 is required. Setup asks before downloading and checking it. You can also put the official Windows Nickel ZIP beside the button. Setup installs pinned Python packages locally. Wait for **PASS | 10 tools connected**.
 3. Add the `cobalt_game` entry from `mcp.generated.json` to your client and reconnect. See [Windows setup](docs/WINDOWS.md) for the exact fields, manual downloads and troubleshooting.
 4. **Double-click `Play-Test.cmd`** to use a separate test profile with Steam integration disabled. Leave the game in front. The window may be titled Nickel. Running the optional `Start-Cobalt.ps1` without flags opens your regular save.
@@ -33,6 +33,8 @@ The missile is inside the ship’s span, yet x13 is empty. In the test flight be
 
 Text also covers map choices, rewards, supported menus, hand effects, enemy intents and dialogue. You can ask for an image to check a tooltip, read a visual scene or simply look around. Standard keeps enemy intents explicit. Accessible repeats the details on every hand. Compact spends fewer words on identical information and refreshes old rules automatically.
 
+**Optional Assist** adds a short explanation of where the cannons point and how a hit would meet your defenses. It leaves the move to the pilot. Call `observe_text(assist=true)` in any reading mode. [Verified combat text gives you five minutes by default](docs/WINDOWS.md#decision-time). Other screens and images give you one minute.
+
 ## First flight
 
 Once your client can see the [first frame](docs/WINDOWS.md#connect-and-launch) of the test game, choose one of the prompts below. Keep the window unobscured. Give the pilot the mouse and keyboard for the duration of play.
@@ -41,13 +43,13 @@ Once your client can see the [first frame](docs/WINDOWS.md#connect-and-launch) o
 
 ### A short tutorial test
 
-> Use only cobalt_game. Call status and observe. Before clicking, confirm bridge version 3.27, launch_mode nickel and three empty profile slots. Stop if any check fails. Pick one empty slot, skip Import, and choose Remind Later for update checks. Read the dialogue, then follow CAT’s prompts one at a time using the printed targets. Stop at the first ordinary hand when CAT lets you spend the remaining energy. Tell me what you saw and return the controls to me.
+> Use only cobalt_game. Call status and observe. Before clicking, confirm bridge version 3.31, launch_mode nickel and three empty profile slots. Stop if any check fails. Pick one empty slot, skip Import, and choose Remind Later for update checks. Read the dialogue, then follow CAT’s prompts one at a time using the printed targets. Stop at the first ordinary hand when CAT lets you spend the remaining energy. Tell me what you saw and return the controls to me.
 
 After the pilot stops, you can use the game menu to Save + Exit. For a full game from an empty profile, use the longer prompt below instead.
 
 ### A full first loop
 
-> Use only the cobalt_game tools to play one unseeded game on the separate profile I launched. Start with status and observe. Wait for Select Profile. Before clicking, verify launch_mode is nickel and the three slots are empty. If that check fails, stop and tell me. Select one empty slot. Skip Import. Choose Remind Later if Nickel offers update checks. Follow CAT’s tutorial using one printed tutorial target at a time. Read the dialogue and make your own decisions. Use Accessible for the first fight. Switch to Standard if you like. Use the newest frame once. When an input is uncertain, look again before deciding. Play to a natural win or loss, read the score, then Save + Exit and confirm zero game windows. Leave settings, other profiles and optional postgame stories alone. Tell me one choice that mattered and anything the rig got wrong.
+> Use only the cobalt_game tools to play one unseeded game on the separate profile I launched. Start with status and observe. Wait for Select Profile. Before clicking, verify launch_mode is nickel and the three slots are empty. If that check fails, stop and tell me. Select one empty slot. Skip Import. Choose Remind Later if Nickel offers update checks. Follow CAT’s tutorial using one printed tutorial target at a time. Read the dialogue and make your own decisions. Use Accessible with Assist for the first fight. Switch to Standard if you like. Use the newest frame once. When an input is uncertain, look again before deciding. Play to a natural win or loss. If the Vault offers only unwatched memories, you may watch one to reach the results. Read the score, then Save + Exit and confirm zero game windows. Leave settings, other profiles and other postgame stories alone. Tell me one choice that mattered and anything the rig got wrong.
 
 ## What the client can see
 
