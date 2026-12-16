@@ -1,25 +1,34 @@
 # Testing and known limits
 
-## Windows preview 3.31
+## Windows preview 3.32
 
-This page covers [`cobalt-game-rig-3.31-windows-preview.zip`](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.31/cobalt-game-rig-3.31-windows-preview.zip) with exporter 0.3.31. Verify the original download in PowerShell from the folder containing the ZIP.
+This page covers [`cobalt-game-rig-3.32-windows-preview.zip`](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.32/cobalt-game-rig-3.32-windows-preview.zip) with exporter 0.3.32. Verify the original download in PowerShell from the folder containing the ZIP.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.31-windows-preview.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.32-windows-preview.zip
 ```
 
-The expected SHA-256 is `0b139a9ae30d57384fefd31349d49119fe065039bf63ae2ce7fd1ea5ccc48a43`.
+The expected SHA-256 is `b6c6e54fc7b383a3818b58518a1ba0f9b4649e73deb048452eb575f1776d1b07`.
 
-## What we tested
+## What we tested in 3.32
 
-The [flight records](FLIGHTS.md) list model, effort, difficulty, ship, reading mode and Assist settings alongside results. They also separate the text returned by the rig from the pilot’s context and cache usage.
+We tested the release ZIP on a Windows desktop with the English Steam game 1.2.9, Python 3.14.3 x64 and the official Nickel 1.21.3 Windows ZIP placed beside `Setup.cmd`. The test ended at the first ordinary hand. The full flights below used 3.31.
 
-- We checked all 30 payloads against the included manifest. The Release build finished with zero warnings and errors. The Python suites passed 1,079 tests. The native fixtures passed 3,762 checks against game objects. Fixtures cover constructed cases. They do not prove live gameplay.
-- We checked nine decision-time settings against a separate extraction. The default and 15, 600 and 900 seconds kept all ten tools available. The server rejected out-of-range and non-integer values. Images retained a 60-second limit.
-- We tested the ZIP above on VMware Workstation with a Windows 11 guest, the English Steam game 1.2.9, Nickel 1.21.3, local dependencies and separate test profiles. The host client used the ten MCP tools through a separate relay. See [VM setup](WINDOWS.md#playing-in-a-virtual-machine) for the configuration you can use with the public ZIP.
-- One pilot won on Normal in 101 combat turns. The model service interrupted that session after 53 tool calls. The pilot reconnected, read the board again and finished. Host and guest agreed on 709 calls. An attack from an empty column displayed four damage against a weak part. The resolution recorded four temporary shields spent in that column.
-- A second pilot finished a Normal defeat in one uninterrupted session of 78 combat turns. All 463 calls matched. All 22 tutorial targets encountered worked on the first try. The pilot waited through a loading transition and used fresh images after two unavailable text reads. The recorded final impacts matched the visible threats.
-- Across both flights we saw no refused game inputs, no exporter errors and no changes to protected profiles. Both closing windows reported focus loss after accepting Save + Exit. A fresh status check confirmed zero game windows each time. No operator made a gameplay decision.
+- **Setup and launch.** In a fresh folder, setup connected all ten tools with the game closed. We connected a local stdio client using the generated configuration. `Play-Test.cmd` opened a new profile in a 1920 × 1080 window.
+- **First picture.** Windows refused the pilot’s first focus request. After we brought Nickel to the front, the image showed three empty slots. The highlight followed a hover, and selecting an empty slot changed the image to the title menu.
+- **Tutorial.** The last Nickel update prompt returned `accepted_pending` while CAT was starting up. We waited for dialogue and read again without repeating the click. All seven tutorial targets worked on the first try. The three visible cards matched the text, and their IDs matched the hand shown by the game’s UI data.
+- **Save protection.** Save + Exit left zero game windows. All 44 files in the regular profile matched their pre-install hashes. Running the profile setup step again preserved all 21 files in the test profile.
+- **Offline checks.** All 1,083 Python tests and 3,762 native assertions passed. We verified the size and SHA-256 of every file listed in the ZIP manifest.
+
+## Earlier flights on 3.31
+
+The [3.31 test report](https://github.com/Krahe/Cobalt-Core-MCP/blob/v3.31/docs/TESTING.md#what-we-tested) covers the original ZIP checks and two full flights in a Windows 11 guest on VMware Workstation. Glass Wing won on Normal in 101 combat turns. Ashwing lost in 78 turns. Neither flight had refused inputs, exporter errors or changes to protected profiles. See the [flight records](FLIGHTS.md) for pilot settings and token counts and [VM setup](WINDOWS.md#playing-in-a-virtual-machine) for the separate relay used in those tests.
+
+## Host desktop check on 3.31
+
+We also tried the 3.31 ZIP on a 3440 × 1440 Windows desktop. Both fresh installations connected all ten tools. In fullscreen, a verified Continue action changed the live menu state while the captured image stayed byte-for-byte identical. A transparent cursor overlay separately triggered the overlap check. Disconnecting the overlay cleared the warning but left the picture stale.
+
+At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and all seven CAT targets worked on the first try through the first ordinary hand. A separate new test profile also opened windowed when initialized with only `{"fullscreen":false}`. That’s the setting 3.32 now writes when creating a test folder. See [Windows troubleshooting](WINDOWS.md#troubleshooting) for existing profiles.
 
 ## Limits worth knowing
 
@@ -37,7 +46,7 @@ The [flight records](FLIGHTS.md) list model, effort, difficulty, ship, reading m
 ## A short independent check
 
 1. Use a fresh directory, a separate save and the commands in [Windows setup](WINDOWS.md). Confirm the ten tools with the game closed.
-2. Start with `Play-Test.cmd`, verify the empty slots with an image and read CAT’s first dialogue in text. Does the pilot stop at each instruction, play the highlighted card and see the ordinary hand again? Stopping here is a useful test.
+2. Start with `Play-Test.cmd`. Check that the new test profile opens windowed and that the image matches the three empty slots on screen. If they disagree, stop. Otherwise, follow [the first launch steps](WINDOWS.md#connect-and-launch) and read CAT’s dialogue in text. Does the pilot follow each highlight through the first ordinary hand? Stopping here is a useful test.
 3. On a player turn, read the full hand. Check a tooltip, return to text, play one affordable card and check the result. Perform a movement or end the turn when appropriate.
 4. If a card offer flips, pick one enabled target using the most recent text. On a refusal, read again. Never replay a pending action.
 5. Choose Save + Exit once. Check for zero game windows with `status()`, even if the closing window returned no successor. Relaunch with the same test path to check that your progress persisted.

@@ -106,6 +106,8 @@ Read the card names on the Duplitron confirmation. On Ship Status, wait for the 
 
 ## If something stops moving
 
+- **Screen and game disagree** — Stop sending input. `same_as_previous: true` can be normal on a still menu. If the game moved on while the picture stayed behind, never repeat the click. Ask the player to switch to windowed mode. Confirm a visible change, such as a menu highlight, appears in a fresh `observe()` before resuming.
+- **Unexpected overlap warning** — Even a transparent status indicator can cover the game. Ask the player to hide it or move the game clear of it. Call `status()` and `observe()` again. Clearing an overlap can still leave a stale picture. See [Windows troubleshooting](WINDOWS.md#troubleshooting).
 - **Unsettled hover or accepted_pending** — Assume the pointer or button may have worked. Call `observe()`. Inspect the new image before another input.
 - **Rotating card reward** — On a verified offer the bridge may wait up to four seconds for the identical offer and faces to return before moving the pointer. This applies to cards and an enabled Skip. If refused, refresh and choose again.
 - **Held control** — Read `status()` and use `recover_input()` for the outstanding release. If the game has closed, the operator may need to release the named control physically. Get a new frame.

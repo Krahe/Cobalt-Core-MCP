@@ -1,12 +1,12 @@
 # Cobalt Core MCP on Windows
 
-**Setup 2 · Bridge 3.31 · HuginStateExport 0.3.31**
+**Setup 2 · Bridge 3.32 · HuginStateExport 0.3.32**
 
 [Install](#install) · [Connect and launch](#connect-and-launch) · [Virtual machines](#playing-in-a-virtual-machine) · [Decision time](#decision-time) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
 
 ## Install
 
-**[Download the Windows preview 3.31](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.31/cobalt-game-rig-3.31-windows-preview.zip)** and [check its SHA-256](TESTING.md#windows-preview-331). GitHub’s Source code ZIP contains only the documentation. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
+**[Download the Windows preview 3.32](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.32/cobalt-game-rig-3.32-windows-preview.zip)** and [check its SHA-256](TESTING.md#windows-preview-332). GitHub’s Source code ZIP contains only the documentation. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
 
 **Before you start**, check these three things.
 
@@ -32,15 +32,20 @@ You don't need PowerShell 7, a .NET SDK or a separate mod manager for the two bu
    | First argument | `-B` |
    | Second argument | `C:\Games\CobaltMCP\bridge.py` |
 
-   Use the actual paths from your folder. The two arguments are separate entries. In a JSON editor use the escaped paths from the file. Reconnect or restart the client. Ask it to call `status`. Check for `bridge_version: 3.31`. With the game closed, expect `bound: false`, `ready: false` and a reason ending in `found 0.` An older server can also have ten tools. If its version differs, update the client paths and reconnect.
-2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache inside `playtest-profile` in the rig folder. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future test launches reuse this profile. **Running the optional `Start-Cobalt.ps1` without flags opens your regular save.**
-3. **First launch opens Select Profile with three empty slots.** The window can be called **Nickel**, and it may start in full screen. Keep it in front and uncovered. Try this prompt.
+   Use the actual paths from your folder. The two arguments are separate entries. In a JSON editor use the escaped paths from the file. Reconnect or restart the client. Ask it to call `status`. Check for `bridge_version: 3.32`. With the game closed, expect `bound: false`, `ready: false` and a reason ending in `found 0.` An older server can also have ten tools. If its version differs, update the client paths and reconnect.
+2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache inside `playtest-profile` in the rig folder. Steam integration is disabled for this launch. Nickel may still check for mod updates. **Running the optional `Start-Cobalt.ps1` without flags opens your regular save.**
+
+   **New test profiles start windowed.** The launcher writes `{"fullscreen":false}` to `Settings.json` only when it creates the `playtest-profile` folder. In an existing test folder, it leaves settings alone even if the file is missing. If the launcher doesn’t recognize the folder, keep it intact and extract the ZIP elsewhere.
+
+3. **On a fresh test launch, look for Select Profile with three empty slots.** The window can be called **Nickel**. Keep it in front and uncovered. Try this prompt.
 
    > Call cobalt_game status. If Nickel is attached but behind another window, try focus once. Then observe and tell me what you see. Do not click or send keys yet.
 
-   Seeing the empty slots confirms a live image. Profile selection uses images. An early `observe_text` there can report a missing state file while the exporter is working normally. If Steam or another window covers the game, switch to Nickel yourself and ask again. Once you have confirmed the correct launch, approve play and choose an empty slot. Skip **Import** for a clean test. Try `observe_text` once dialogue begins. Use windowed mode when convenient.
+   If Windows refuses the focus request, use Alt+Tab to select Nickel yourself. Keep other windows clear of the game, then ask the pilot to call `status` and `observe` again.
 
-   **Check the save before your first click.** Confirm you used `Play-Test.cmd`, `status` reports `launch_mode: nickel` and the first launch shows three empty slots. Nickel alone cannot confirm the save location. If you see `vanilla`, an unexpected occupied slot or a different run, stop. Save and close the other game when ready and launch with `Play-Test.cmd`. A vanilla diagnostic may mention `Start-Cobalt.ps1`. Its default opens your regular save. Later test launches reuse the separate test slots.
+   **Before the first click**, compare the returned image with the game window. If they disagree, stop input and follow [Troubleshooting](#troubleshooting). Confirm you used `Play-Test.cmd`, `status` reports `launch_mode: nickel` and the slots match your test profile. Nickel alone cannot confirm the save location. If you see `vanilla`, an unexpected occupied slot or a different run, stop. Save and close the other game when ready and relaunch with `Play-Test.cmd`.
+
+   Profile selection uses images. An early `observe_text` can report a missing state file here. Once you’ve checked the image and save, approve play and choose an empty slot. Skip **Import** for a clean test. If the last Nickel prompt returns `accepted_pending`, wait for CAT’s first line and try `observe_text` without repeating the click.
 
 4. The game and helper share the desktop's mouse and keyboard. Give the pilot exclusive use of that desktop while it plays. Use **Save + Exit** to finish.
 
@@ -57,7 +62,7 @@ A VM is optional. The **host** is your everyday computer. The **guest** is the W
 3. Before handing over control, ask the pilot to call `status` and `observe` without clicking. Confirm the guest shows the expected test profile. Watch the first approved action and check that only the guest responds.
 4. Keep the guest signed in and unlocked, the host awake and the game visible inside the guest. If the pilot loses focus, bring the game forward in the guest and request a fresh observation before another move.
 
-**What we tested.** We completed [full runs](FLIGHTS.md) on VMware Workstation with a Windows 11 guest. Our client ran on the host through a separate relay that the ZIP doesn’t include. We also observed play with the VMware viewer minimized on the host.
+We completed [two full 3.31 runs](FLIGHTS.md) in a Windows 11 guest on VMware Workstation. Our client ran on the host through a separate relay that the ZIP doesn’t include. We also observed play with the VMware viewer minimized on the host.
 
 **To try background play**, minimize the VMware viewer on the host and leave the game in front inside the guest. Ask the pilot to check for a fresh image before continuing. We haven’t tested closing the viewer, locking the guest or letting the host sleep.
 
@@ -104,7 +109,15 @@ uncertain, observe the result before making another decision.
 | Package install failed | Check PyPI access and available space, then rerun setup. A failed check may leave `.venv` and Nickel for retry. Review `setup-log.txt` locally. |
 | Game already open | Save and exit it. Launch options can't switch an open game's save. |
 | No tools or no live image | Verify the generated command and each argument, reconnect the client, and confirm only one game is running from this folder. Close the setup console after PASS. Switch to Nickel if Steam is covering the game. |
+| "Another window overlaps the game" but nothing looks in the way | Check for always-on-top indicators such as a dictation overlay. Hide the indicator if convenient, or move the windowed game clear of it. Bring the game to the front, then call `status()` and `observe()` again. |
+| A screenshot still shows loading or the previous menu while the game has moved on | Pause the pilot. A click may have landed. Never repeat it to test the picture. Switch the game to windowed mode yourself and request a fresh `observe()`. Check that the image follows a visible change, such as a menu highlight, before resuming. On supported screens, `observe_text()` can help check the current scene. |
 | Broken environment or moved folder | Extract into a fresh folder and set up there. Update your client's paths. Keep any previous playtest profile. |
+
+We reproduced [both symptoms on a Windows desktop](https://github.com/Krahe/Cobalt-Core-MCP/issues/1) with 3.31. Clearing the overlay fixed the overlap warning, but fullscreen captures still showed a loading bar after Continue worked.
+
+In 3.32 the overlap warning and the note on identical images both offer tips. The overlap check still blocks input. `same_as_previous: true` means two images matched, which can be normal on a still menu. The bridge can’t tell from that alone whether the picture is stale.
+
+**If you cannot reach the display menu**, close the game first. For an existing test profile, open `playtest-profile\Settings.json` inside the extracted rig folder. If `fullscreen` is `true`, change only that value to `false` and relaunch with `Play-Test.cmd`. If the file is missing, leave the folder intact and try a fresh 3.32 installation in a separate folder. Leave your regular save folder alone.
 
 Setup backs up changed exporter and generated configuration files in `setup-backups` and restores them if the local connection check fails. If you uninstall, remove the client entry and keep the test profile and any backups you want before retiring the folder.
 
