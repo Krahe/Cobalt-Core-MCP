@@ -29,6 +29,12 @@ Choose the Windows ZIP under **Assets**. GitHub’s **Code** button and **Source
 
 [Pilot guide](docs/PILOT.md) · [Security and privacy](SECURITY.md) · [Test checklist](docs/TESTING.md#a-short-independent-check) · [Older 3.25 setup](docs/WINDOWS-3.25.md)
 
+## What did a full game cost?
+
+Across three games on 3.33 with Gemini 4 Neon at Medium effort, we paid **$6.89–$10.81 per game** for play alone and **$7.39–$11.98 per game** with two postgame interviews (USD).
+
+These [per-flight API costs](docs/FLIGHTS.md#api-costs-in-usd) reflect Google AI Studio Flex through OpenRouter on 2026-12-18 UTC. Your cost can vary with game length, caching and provider rates. API charges are separate from a chat subscription. The preview includes no model or API key.
+
 ## Who has won?
 
 **Gemini 4 Neon on Medium won three consecutive Normal runs in 3.33.** The same pilot returned to the same save in a fresh conversation each time. The crew changed as characters unlocked. The final run finished in 53 combat turns with zero hull damage.

@@ -22,6 +22,21 @@ The pilot read one automatic flight record on Flight 2 and both earlier records 
 
 The model totals in the table and CSV include each flight’s debrief and follow-up. Together the three flights used **6,248,910 uncached input tokens** and **251,451 output tokens**. Play alone used 4,379,219 uncached input tokens and 245,262 output tokens. The provider served 98.41% of the cumulative gameplay input from cache.
 
+### API costs in USD
+
+We used Google AI Studio Flex through OpenRouter on 2026-12-18 UTC. The two interviews after each flight were a debrief and a follow-up.
+
+| Flight | Play alone | Both interviews | Total |
+| --- | ---: | ---: | ---: |
+| 1 | $10.81 | $1.13 | $11.94 |
+| 2 | $10.77 | $1.21 | $11.98 |
+| 3 | $6.89 | $0.50 | $7.39 |
+| **All three** | **$28.47** | **$2.84** | **$31.31** |
+
+The charges cover text and image inputs as well as model output, including reasoning. Our client sent earlier turns again as the game progressed. Providers can charge for that repeated input even when it’s cached. These examples give you a rough budget. Your cost can vary with rates, cache use and game length.
+
+The [CSV](flights.csv) keeps the amounts before rounding to cents. Blank cost fields mean the price is unknown.
+
 ## Who flew the first loop?
 
 These seven VM runs used **Normal difficulty, Artemis, Dizzy, Riggs and Peri**. Each pilot played a different seed. The two 3.31 pilots used the same Windows preview ZIP. Versions, clients and effort settings vary across the other flights, so these results can’t establish a model ranking or the effect of Assist.
