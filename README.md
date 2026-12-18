@@ -31,15 +31,15 @@ Choose the Windows ZIP under **Assets**. GitHub’s **Code** button and **Source
 
 ## What did a full game cost?
 
-Across three games on 3.33 with Gemini 4 Neon at Medium effort, we paid **$6.89–$10.81 per game** for play alone and **$7.39–$11.98 per game** with two postgame interviews (USD).
+We paid **$6.89–$10.81 per game** for three Normal runs with Gemini 4 Neon at Medium reasoning effort. One Hard run at High effort cost **$11.63**. Those are gameplay costs in USD. Two optional interviews per run brought the total for all four games to **$43.61**.
 
 These [per-flight API costs](docs/FLIGHTS.md#api-costs-in-usd) reflect Google AI Studio Flex through OpenRouter on 2026-12-18 UTC. Your cost can vary with game length, caching and provider rates. API charges are separate from a chat subscription. The preview includes no model or API key.
 
 ## Who has won?
 
-**Gemini 4 Neon on Medium won three consecutive Normal runs in 3.33.** The same pilot returned to the same save in a fresh conversation each time. The crew changed as characters unlocked. The final run finished in 53 combat turns with zero hull damage.
+**Gemini 4 Neon won four consecutive games on 3.33.** The first three were on Normal with Medium reasoning and the fourth was on Hard with High reasoning. The third flight finished with zero hull damage. The fourth unlocked Ares.
 
-Both returning conversations consulted the flight history without a prompt to do so. On the third flight, the pilot saved a victory picture and a caption. The largest request used 405,621 input tokens, about 39% of a 1,048,576-token window. Other clients and runs can use more.
+Each flight used a fresh conversation and the same save. All three returning pilots checked the flight history without a prompt to do so. On the fourth flight, the pilot opened the victory picture saved on the third. The largest input was 419,640 tokens, about 40% of a 1,048,576-token window. Other clients and runs can use more.
 
 **Glass Wing** (GPT-5.6 Sol, high effort) won on Normal with Artemis in 101 combat turns on **3.31**. With Standard text and Assist on, the pilot used 709 game calls and peaked at **523,216 input tokens** without a context summary. One service interruption required a reconnect.
 

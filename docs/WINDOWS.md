@@ -91,7 +91,7 @@ A VM is optional. The **host** is your everyday computer. The **guest** is the W
 3. Before handing over control, ask the pilot to call `status` and `observe` without clicking. Confirm the guest shows the expected test profile. Watch the first approved action and check that only the guest responds.
 4. Keep the guest signed in and unlocked, the host awake and the game visible inside the guest. If the pilot loses focus, bring the game forward in the guest and request a fresh observation before another move.
 
-We completed [three consecutive 3.33 runs and two 3.31 runs](FLIGHTS.md) in a Windows 11 guest on VMware Workstation. We used a separate host relay for those tests. It is outside this ZIP. For a named pilot, a custom relay must pass every argument from the current generated entry, including the pilot binding. We also observed play with the VMware viewer minimized on the host.
+We completed [four consecutive 3.33 runs and two 3.31 runs](FLIGHTS.md) in a Windows 11 guest on VMware Workstation. We used a separate host relay for those tests. It is outside this ZIP. For a named pilot, a custom relay must pass every argument from the current generated entry, including the pilot binding. We also observed play with the VMware viewer minimized on the host.
 
 **To try background play**, minimize the VMware viewer on the host and leave the game in front inside the guest. Ask the pilot to check for a fresh image before continuing. We haven’t tested closing the viewer, locking the guest or letting the host sleep.
 

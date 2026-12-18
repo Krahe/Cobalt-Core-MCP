@@ -17,22 +17,23 @@ The expected SHA-256 is `891b9cf75a15a8446e8a9e3b581009dc5899afc35f74f831ed9d693
 - A pilot tried a synthetic scene and found that a misspelled search field could return unrelated entries. The journal now rejects unknown arguments. The final ZIP passed the same check in a real client.
 - The test suite passed 1,115 Python tests and 3,762 native assertions. Simulations covered privacy filtering, held input recovery, picture consent, scrapbook round trips and duplicate results. A failed journal write did not repeat a move.
 
-### Three live games on one save
+### Four live games on one save
 
-We installed this ZIP in a new folder in a Windows 11 guest on VMware Workstation. Setup used Python 3.14.3 x64, a local copy of the verified Nickel 1.21.3 archive and the English Steam game 1.2.9. A host client connected through a [separate relay](WINDOWS.md#playing-in-a-virtual-machine). Each game began in a fresh Gemini 4 Neon Medium conversation on the same named profile with Standard text and Assist enabled. All three were unseeded Normal runs on Artemis.
+We installed this ZIP in a new folder in a Windows 11 guest on VMware Workstation. Setup used Python 3.14.3 x64, a local copy of the verified Nickel 1.21.3 archive and the English Steam game 1.2.9. A host client connected through a [separate relay](WINDOWS.md#playing-in-a-virtual-machine). Each game began in a fresh Gemini 4 Neon conversation on the same named profile with Standard text and Assist enabled. All four were unseeded runs on Artemis.
 
-| Flight | Crew | Combat turns | Hull damage taken | Result | New crew unlock |
-| --- | --- | ---: | ---: | --- | --- |
-| 1 | Dizzy, Riggs, Peri | 74 | 13 | Win | Isaac |
-| 2 | Dizzy, Riggs, Isaac | 82 | 4 | Win | Drake |
-| 3 | Dizzy, Riggs, Drake | 53 | 0 | Win | Max |
+| Flight | Difficulty / reasoning | Crew | Combat turns | Hull damage | Result | New unlock |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| 1 | Normal / Medium | Dizzy, Riggs, Peri | 74 | 13 | Win | Isaac |
+| 2 | Normal / Medium | Dizzy, Riggs, Isaac | 82 | 4 | Win | Drake |
+| 3 | Normal / Medium | Dizzy, Riggs, Drake | 53 | 0 | Win | Max |
+| 4 | Hard / High | Dizzy, Peri, Max | 79 | 8 | Win | Ares (ship) |
 
-- **Persistence.** Each result appeared once in the journal. Both returning pilots read the earlier results on their fourth tool call. The third saved a highlight with a picture. After exit, a new client retrieved the same image byte for byte. A separate empty test profile could not recall it.
-- **Controls.** No game input was refused. Two text reads needed a wait or an image. One update prompt and one animated hover returned a pending observation. The pilots checked the screen before continuing. Each Save + Exit reported lost focus as the game closed. All three ended with zero game windows and a clean Nickel exit.
-- **Saves and privacy.** Hash checks found no changes to 932 files in the regular and earlier test profiles. The pilot sessions had separate conversation histories. The public data excludes private notes, screenshots and raw transcripts.
-- **Context.** All three runs kept their full histories. The largest request used 405,621 input tokens. [Flight records and token accounting](FLIGHTS.md) explain what these measurements include.
+- **Persistence.** Each result appeared once in the journal. On Flight 4 the pilot opened the victory picture from Flight 3 and saved a second highlight after winning. After exit, a new client retrieved both pictures byte for byte. A separate empty test profile could not recall the first picture.
+- **Controls.** No game input was refused. Some text reads needed a wait or an image. An update prompt and animated hovers returned pending observations. The pilots checked the screen before continuing. Each exit ended with zero game windows and a clean Nickel exit.
+- **Saves and privacy.** Hash checks found no changes to 932 files in the regular and earlier test profiles. The public data excludes private notes, screenshots and raw transcripts.
+- **Context and cost.** All four runs kept their full histories. The largest input was 419,640 tokens. [Per-flight API costs](FLIGHTS.md#api-costs-in-usd) separate gameplay from optional interviews.
 
-These runs cover one machine, ship, model and difficulty. We’d especially like reports from different Windows setups and clients. Reaching the first ordinary hand with CAT is a useful test on its own.
+These runs cover one machine, ship and model at two difficulties. We’d especially like reports from different Windows setups and clients. Reaching the first ordinary hand with CAT is a useful test on its own.
 
 ## Windows preview 3.32
 
