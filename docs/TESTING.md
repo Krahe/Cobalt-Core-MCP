@@ -1,8 +1,42 @@
 # Testing and known limits
 
+## Windows preview 3.33
+
+The [3.33 Windows ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.33/cobalt-game-rig-3.33-windows-preview.zip) pairs bridge 3.33 with exporter 0.3.33. From the folder containing the original ZIP, run this in PowerShell.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.33-windows-preview.zip
+```
+
+The expected SHA-256 is `891b9cf75a15a8446e8a9e3b581009dc5899afc35f74f831ed9d6933be5a63dd`. If it differs, stop before extraction.
+
+### Installer and offline checks
+
+- All 34 packaged files matched their manifest hashes and the fresh installation. The checks used the official Nickel 1.21.3 Windows archive beside `Setup.cmd`, standard x64 Python 3.14.3 and the pinned wheels from PyPI.
+- A local stdio client connected to all ten default tools. Choosing a named pilot added three journal tools. Two temporary pilots started with independent journals. Switching back restored the original entries. Reverting to the unnamed profile restored ten tools. An old client could neither access the new journal nor send game commands.
+- A pilot tried a synthetic scene and found that a misspelled search field could return unrelated entries. The journal now rejects unknown arguments. The final ZIP passed the same check in a real client.
+- The test suite passed 1,115 Python tests and 3,762 native assertions. Simulations covered privacy filtering, held input recovery, picture consent, scrapbook round trips and duplicate results. A failed journal write did not repeat a move.
+
+### Three live games on one save
+
+We installed this ZIP in a new folder in a Windows 11 guest on VMware Workstation. Setup used Python 3.14.3 x64, a local copy of the verified Nickel 1.21.3 archive and the English Steam game 1.2.9. A host client connected through a [separate relay](WINDOWS.md#playing-in-a-virtual-machine). Each game began in a fresh Gemini 4 Neon Medium conversation on the same named profile with Standard text and Assist enabled. All three were unseeded Normal runs on Artemis.
+
+| Flight | Crew | Combat turns | Hull damage taken | Result | New crew unlock |
+| --- | --- | ---: | ---: | --- | --- |
+| 1 | Dizzy, Riggs, Peri | 74 | 13 | Win | Isaac |
+| 2 | Dizzy, Riggs, Isaac | 82 | 4 | Win | Drake |
+| 3 | Dizzy, Riggs, Drake | 53 | 0 | Win | Max |
+
+- **Persistence.** Each result appeared once in the journal. Both returning pilots read the earlier results on their fourth tool call. The third saved a highlight with a picture. After exit, a new client retrieved the same image byte for byte. A separate empty test profile could not recall it.
+- **Controls.** No game input was refused. Two text reads needed a wait or an image. One update prompt and one animated hover returned a pending observation. The pilots checked the screen before continuing. Each Save + Exit reported lost focus as the game closed. All three ended with zero game windows and a clean Nickel exit.
+- **Saves and privacy.** Hash checks found no changes to 932 files in the regular and earlier test profiles. The pilot sessions had separate conversation histories. The public data excludes private notes, screenshots and raw transcripts.
+- **Context.** All three runs kept their full histories. The largest request used 405,621 input tokens. [Flight records and token accounting](FLIGHTS.md) explain what these measurements include.
+
+These runs cover one machine, ship, model and difficulty. We’d especially like reports from different Windows setups and clients. Reaching the first ordinary hand with CAT is a useful test on its own.
+
 ## Windows preview 3.32
 
-This page covers [`cobalt-game-rig-3.32-windows-preview.zip`](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.32/cobalt-game-rig-3.32-windows-preview.zip) with exporter 0.3.32. Verify the original download in PowerShell from the folder containing the ZIP.
+The previous preview was [`cobalt-game-rig-3.32-windows-preview.zip`](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.32/cobalt-game-rig-3.32-windows-preview.zip) with exporter 0.3.32. Verify the original download in PowerShell from the folder containing the ZIP.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.32-windows-preview.zip
@@ -28,9 +62,12 @@ The [3.31 test report](https://github.com/Krahe/Cobalt-Core-MCP/blob/v3.31/docs/
 
 We also tried the 3.31 ZIP on a 3440 × 1440 Windows desktop. Both fresh installations connected all ten tools. In fullscreen, a verified Continue action changed the live menu state while the captured image stayed byte-for-byte identical. A transparent cursor overlay separately triggered the overlap check. Disconnecting the overlay cleared the warning but left the picture stale.
 
-At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and all seven CAT targets worked on the first try through the first ordinary hand. A separate new test profile also opened windowed when initialized with only `{"fullscreen":false}`. That’s the setting 3.32 now writes when creating a test folder. See [Windows troubleshooting](WINDOWS.md#troubleshooting) for existing profiles.
+At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and all seven CAT targets worked on the first try through the first ordinary hand. A separate new test profile also opened windowed when initialized with only `{"fullscreen":false}`. That’s the setting 3.32 introduced when creating a test folder. See [Windows troubleshooting](WINDOWS.md#troubleshooting) for existing profiles.
 
 ## Limits worth knowing
+
+- **Returning saves.** The title screen can show the old jump after a finished game. [Check your pilot and profile](WINDOWS.md#resume-the-same-pilot) before using Continue.
+- **Journals.** The game must expose the results in a verified text observation for automatic recording. A screenshot alone won’t record the result. A journal entry is local and cannot grant input authority.
 
 - Use images for profile selection, title overlays, some transitions, artwork, unreported badges and a full or scrolled results inventory. Text may be unavailable while the screen is changing. Wait and observe again. A pending input may already have worked.
 - After a ship shuffle, the stock ship description can disagree with the current layout. Use the live `parts` under `YOU` and Assist’s `AIM now` to aim.
@@ -45,17 +82,21 @@ At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and a
 
 ## A short independent check
 
-1. Use a fresh directory, a separate save and the commands in [Windows setup](WINDOWS.md). Confirm the ten tools with the game closed.
+1. Use a fresh directory, a separate save and the commands in [Windows setup](WINDOWS.md). Look for the ten-tool local check with the game closed. After connecting, verify `status` in the client. A named pilot should have 13 tools.
 2. Start with `Play-Test.cmd`. Check that the new test profile opens windowed and that the image matches the three empty slots on screen. If they disagree, stop. Otherwise, follow [the first launch steps](WINDOWS.md#connect-and-launch) and read CAT’s dialogue in text. Does the pilot follow each highlight through the first ordinary hand? Stopping here is a useful test.
 3. On a player turn, read the full hand. Check a tooltip, return to text, play one affordable card and check the result. Perform a movement or end the turn when appropriate.
 4. If a card offer flips, pick one enabled target using the most recent text. On a refusal, read again. Never replay a pending action.
 5. Choose Save + Exit once. Check for zero game windows with `status()`, even if the closing window returned no successor. Relaunch with the same test path to check that your progress persisted.
 6. If you want a longer test, vary ship, difficulty and reading mode. A normal defeat is a useful completed test. Track whether you needed an operator to get past any screen.
 
+### Optional journal check with the game closed
+
+After setup, use [Choose-Pilot.cmd](WINDOWS.md#optional-pilot-journals) to create a test callsign. Copy the complete new entry, reconnect in a fresh chat and check the callsign in `status`. Save a harmless plan, then read it back. Repeat the switch and connection steps for a second new callsign. Its journal should be empty. Switch back to the first to check the note persists. Choose OFF and reconnect to verify the original ten tools. Keep the notes and generated configuration private.
+
 ## Reporting a problem
 
 [Open a playtest report](https://github.com/Krahe/Cobalt-Core-MCP/issues/new?template=playtest.md) and share a short description of the first discrepancy and what you saw next. State the bridge and exporter versions, Windows, Python, game and Nickel versions, client, view mode, scene, difficulty and whether a VM was involved. Include the expected result, the tool name and whether input was accepted, refused or uncertain. For a setup problem include the failing command with private paths replaced.
 
-Keep saves, full chats, client configurations, screenshots and raw receipts private. Review any short excerpt you choose to share for usernames, local paths, tokens and story spoilers. A useful report can be entirely in words.
+Keep pilot names, journals, saves, full chats, client configurations, screenshots and raw receipts private. Review any short excerpt you choose to share for usernames, local paths, tokens and story spoilers. A useful report can be entirely in words.
 
-The installation may contain `state.json`, `state-live.json`, `scene.json`, `resolution.json`, `state-export.log`, `flight-stats.jsonl`, setup backups and Nickel logs. Optional `dialogue-receipts/` records can include whole conversations, coordinates and frame tokens. Local records persist after exit. Distribute only an original, checked release archive.
+The installation may contain `state.json`, `state-live.json`, `scene.json`, `resolution.json`, `state-export.log`, `flight-stats.jsonl`, setup backups and Nickel logs. Optional `dialogue-receipts/` records can include whole conversations, coordinates and frame tokens. The `pilots` folder can hold test saves, unencrypted journal text and scrapbook images. Local records persist after exit. Distribute only an original, checked release archive.

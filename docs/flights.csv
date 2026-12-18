@@ -1,4 +1,7 @@
 bridge,model,pilot,effort,mode,assist,difficulty,ship,crew,seed,result,combat_turns,hull_damage,pilot_tool_calls,images,mcp_text_estimate_o200k_base,median_combat_reply_o200k_base,peak_input_tokens,uncached_input_tokens,cached_input_tokens,cached_input_percent,output_tokens,reasoning_tokens
+3.33,Gemini 4 Neon,Flight 1,medium,Standard,on,Normal,Artemis,Dizzy / Riggs / Peri,1510321820,Win,74,13,566,6,242163,429.0,378893,2572320,101243048,97.52,81251,56948
+3.33,Gemini 4 Neon,Flight 2,medium,Standard,on,Normal,Artemis,Dizzy / Riggs / Isaac,2038900060,Win,82,4,530,14,241600,481,405621,2259925,105802112,97.91,104114,81410
+3.33,Gemini 4 Neon,Flight 3,medium,Standard,on,Normal,Artemis,Dizzy / Riggs / Drake,1519643162,Win,53,0,428,15,185490,485,304393,1416665,64566874,97.85,66086,47110
 3.31,GPT-5.6 Sol,Glass Wing,high,Standard,on,Normal,Artemis,Dizzy / Riggs / Peri,1800706946,Win,101,72,709,11,301718,431,523216,518185,181585593,99.72,82013,43818
 3.31,GPT-5.6 Sol,Ashwing,high,Accessible,on,Normal,Artemis,Dizzy / Riggs / Peri,181718962,Loss,78,28,463,11,317196,770,420290,421685,96035707,99.56,58978,26313
 3.30,Gemini 4 Neon,,high,Standard,on,Normal,Artemis,Dizzy / Riggs / Peri,192806529,Win,80,19,573,6,221202,409.0,418686,1972029,119873517,98.38,151155,125999

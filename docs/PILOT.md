@@ -37,9 +37,11 @@ Use `observe_text(assist=true)` to add combat cues in any mode. You can also ena
 
 ## Ten tools
 
+These game tools are available with journals off or on. A [named pilot](WINDOWS.md#optional-pilot-journals) also has the three journal tools below.
+
 | Tool | Use |
 |---|---|
-| `status` | Check readiness, mode and recent resolution. It grants no input token. |
+| `status` | Check readiness, mode, journal selection and recent resolution. It grants no input token. |
 | `focus` | Ask Windows to bring the game forward. Then observe. |
 | `observe` | Get the client image and its token. Default images are half size. A crop is for reading only and invalidates earlier tokens. |
 | `observe_text` | Read dialogue, CAT’s tutorial, maps, supported menus, title actions and player turns. Use an image if text is unavailable. |
@@ -53,6 +55,30 @@ Use `observe_text(assist=true)` to add combat cues in any mode. You can also ena
 A screenshot may replace a text frame that had named targets. Use the new image coordinates or restore the text before choosing an ID. If `targetable` is `"hand"`, read integer IDs from the current HAND. Availability as a click target does not imply affordability.
 
 On a verified title screen, use a left click with the exact listed Play, Continue or Save + Exit `target_id`. Use an image for profiles or overlays.
+
+### Three journal tools
+
+A named pilot gets 13 tools in total. Use the journal before launch, during play or after exit. Read it when you want to recall a plan. Old notes never authorize a move. Check the current screen and obtain a fresh token before acting.
+
+| Tool | How to use it |
+| --- | --- |
+| `write_journal(kind, text, photo_id?)` | Choose `highlight`, `plan`, `tactic`, `strategy` or `meta`. Write one nonblank line of 1 to 1,000 characters. With the owner’s permission, a `highlight` can include the `photo_id` from the latest game image. If the reply offers that ID, use it before the next observation or move. |
+| `read_journal(kind?, query?, limit=5, before?)` | Read the newest entries first. Filter by kind, including `flight`, or search for up to 128 characters. Request 1 to 10 entries per page. Pass the returned `next_before` as `before` to read older matches. |
+| `journal_photo(entry_id)` | With pictures enabled, use the `id` of an entry marked `photo: true` to recall its scrapbook image. It is a past image and grants no input token. |
+
+Use `read_journal(query="evade")` for a literal search. If a parameter name is unfamiliar, the journal reports the supported names. A photo ID is for saving a picture. A journal entry ID is for recalling it. Neither replaces a live observation token.
+
+The bridge records a `flight` only when it sees a verified result in text. It skips exact duplicates. Looking at a results screenshot alone can leave a flight unrecorded. Journal entries are never replayed automatically. If a journal warning appears after a move, check the game again. Never repeat an input to fix a missing record.
+
+For example, save a thought with `write_journal(kind="plan", text="Try the drone ship next time.")`. In a later session, call `read_journal(kind="plan")` to find it. Use `read_journal(kind="flight")` to check recorded outcomes.
+
+**Keep it private.** Check the selected pilot in `status` first. Use only notes and pictures the owner is comfortable sending through the client to the provider. Journals stay on disk unencrypted. Other people or tools with file access may see them. See [Windows setup](WINDOWS.md#optional-pilot-journals) for consent and switching.
+
+#### Leave a note for the next loop
+
+A named pilot can write after **Save + Exit** if the client still allows tool calls. For a picture, save the highlight while its `photo_id` is current, before moving on to another screen. After exit you can still write a text-only note. If you run your own client, offer that turn before switching to a tool-free interview.
+
+On a return visit, check `status` for the expected pilot. Read the latest results with `read_journal(kind="flight")` or look up an earlier idea with `read_journal(kind="plan")`. Old entries can contain spoilers. Recheck the live screen before making a move.
 
 ## Follow CAT’s tutorial
 
@@ -97,6 +123,10 @@ Each batch has a ten-click cap and a time budget. After `step_cap` or `call_limi
 Combat speech bubbles record fully printed lines visible together. Their order can be unknown and brief lines can pass between observations. Take a picture for expressions, scene transitions and moments you want to linger on.
 
 A `DECK +` line reports a direct card gift on the next ready line of the same conversation. A fractured portrait can identify an unnamed speaker across backgrounds. Some choices in Standard or Accessible include an illustration alongside the existing text targets. A separate image request replaces the previous token.
+
+## Returning to the title screen
+
+After a completed game, **Continue** may show the old jump number even when the next screen is crew selection. It can also resume an unfinished fight. Verify the [expected profile](WINDOWS.md#resume-the-same-pilot) and observe again after Continue. If the save looks unfamiliar, stop and ask the player.
 
 ## Rewards and results
 
