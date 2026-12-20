@@ -1,18 +1,25 @@
 # Cobalt Core MCP on Windows
 
-**Setup 2 · Bridge 3.33 · HuginStateExport 0.3.33** · December 18, 2026
+**Windows prerelease · Setup 2 · Bridge 3.39 · HuginStateExport 0.3.39** · December 20, 2026
 
 [Install](#install) · [Optional pilot journals](#optional-pilot-journals) · [Connect and launch](#connect-and-launch) · [Virtual machines](#playing-in-a-virtual-machine) · [Decision time](#decision-time) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
 
 ## Install
 
-[Download the 3.33 Windows ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.33/cobalt-game-rig-3.33-windows-preview.zip) and [check its SHA-256](TESTING.md#windows-preview-333). The guides alone do not include the tools. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
+[Download the 3.39 Windows ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.39/cobalt-game-rig-3.39-windows-preview.zip) and [verify its SHA-256](TESTING.md#windows-preview-339) before extracting it. The ZIP includes `START-HERE.txt` and `QUICKSTART-WINDOWS.md`. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
 
-**Upgrading from an earlier preview?** Extract into a new folder and reconnect your client to that folder. A new installation starts fresh. Keep your earlier folder to revisit its saves.
+**Where will your AI client run?** Install the game tools on the Windows desktop that runs Cobalt Core. Choose one connection.
+
+| Where the client runs | What to use |
+| --- | --- |
+| On the same desktop as the game, including inside a VM | Follow this page. Use `cobalt_game` from `mcp.generated.json` beside `Setup.cmd`. |
+| On a Windows host while the game runs in a Windows VM | Follow the [Game VM Relay guide](VM-RELAY.md). You’ll also need the [optional Relay 0.1.8 ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.39/Game-VM-Relay-0.1.8-Windows-x64.zip). The host client uses `cobalt_vm` from the host’s `cobalt-vm.json`. |
+
+**Upgrading from an earlier preview?** Extract into a new folder and reconnect to that installation. A new installation starts fresh. Keep your earlier folder to revisit its saves and journals.
 
 **Before you start**, check these four things.
 
-- **Windows x64 with Cobalt Core installed.** We tested English Steam 1.2.9. Leave the game where it is. Save and exit Cobalt Core and quit Nickel.
+- **Windows x64 with Cobalt Core installed.** The [3.39 flights](TESTING.md#windows-preview-339) used English Steam 1.2.9. Leave the game where it is. Save and exit Cobalt Core and quit Nickel.
 - **[Python 3.14 for Windows](https://www.python.org/downloads/windows/)**. Choose the standard x64 (64-bit) installer with pip and the launcher, or add Python to PATH. The package lock targets regular CPython 3.14 on x64. ARM64, 32-bit and free-threaded Python builds use different packages.
 - **Nickel 1.21.3 for Windows.** Setup can download the mod loader with your permission. For offline setup, have its ZIP and the [locked Python wheels](#optional-command-line) ready.
 - **An AI client with local stdio MCP and image support** to play. You can check setup before connecting a client. The rig doesn't provide a model or ask for an API key.
@@ -36,11 +43,23 @@ The bridge keeps the pilots’ journals separate. It stores them locally without
 
 Each pilot can keep 2,000 entries, including automatic flight records, and 64 MiB of pictures up to 4 MiB each. Nothing is automatically erased when a limit is reached. To start a new notebook and save, choose a new callsign. A new ZIP in a different folder also starts fresh. Keep the old installation if you want to revisit those pilots.
 
-**After every selection**, wait for the local check to pass. The selector replaces `mcp.generated.json`. Follow the connection steps again, even if you picked the same pilot or switched off. Start a fresh chat to avoid carrying the previous pilot’s conversation into the next flight. Check any separate memory features in your client.
+**After every selection**, wait for the local check to pass. The selector replaces `mcp.generated.json`. For a local client, repeat [Connect and launch](#connect-and-launch) with the new entry, even if you picked the same pilot or switched off. For a host client, [reopen the relay](VM-RELAY.md#reconnect-or-change-pilots) and keep the host entry. Start a fresh chat to avoid carrying the previous pilot’s conversation into the next flight. Check any separate memory features in your client.
 
 See the [pilot guide](PILOT.md#three-journal-tools) for entries, result records and pictures.
 
+### Choose a journal picture
+
+With pictures enabled, the bridge keeps the last eight eligible game images in memory for this connection. You can save a moment after the game has moved on.
+
+1. Call `read_journal(kind="recent_photos")` for a text list, newest first. Leave out `query` and `before`.
+2. Pick a `photo_id` from the list. If you need another look, `journal_photo(photo_id="…")` sends that picture to the model again.
+3. Call `write_journal(kind="highlight", text="…", photo_id="…")`. Saving uses up the temporary ID and returns a text confirmation without resending the picture. Use `journal_photo(entry_id=…)` with the saved entry’s ID to see it later.
+
+Give `journal_photo` exactly one ID. Eight newer offers expire an older ID, and disconnecting clears unsaved offers. Only pictures you save as highlights enter the on-disk journal. Your client may keep its own copies. A journal picture gives no live input token.
+
 ## Connect and launch
+
+These steps connect a client on the game desktop. If your client runs on the host and your game runs in a VM, continue with [Game VM Relay setup](VM-RELAY.md).
 
 1. Open **`mcp.generated.json`** in a text editor. Copy the **whole `cobalt_game` entry** into your client’s local MCP settings. Replace the old entry if you have one and keep your other servers. Leave the generated file and packaged guides unchanged. The launcher checks them. In a client with separate fields, choose **stdio** and enter each argument separately. This example uses `C:\Games\CobaltMCP`.
 
@@ -53,7 +72,7 @@ See the [pilot guide](PILOT.md#three-journal-tools) for entries, result records 
    | Third argument, named pilot only | `--pilot` |
    | Fourth argument, named pilot only | Copy the generated value exactly, including after a switch. |
 
-   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.33`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
+   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.39`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
 
 2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache in the selected test profile. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future launches reuse this profile.
 
@@ -75,25 +94,21 @@ The ten default tools are `focus`, `status`, `observe`, `observe_text`, `hover`,
 
 ### Resume the same pilot
 
-1. Keep the same folder and pilot selected. If you haven't changed pilots, reuse the current client entry. After a switch, replace the entire entry and reconnect. Check the callsign with `status` before launch.
+1. Keep the same folder and pilot selected. If you haven't changed pilots, reuse the current client entry. After a switch, replace the entire local entry or [reopen the VM relay](VM-RELAY.md#reconnect-or-change-pilots). Check the callsign with `status` before launch.
 2. Use `Play-Test.cmd`. A returning profile may open on the title screen. If you need to check the slot, use **Profile Select**. Keep existing slots intact and skip **Import**.
-3. After you finish a loop, **Continue** can still show the previous loop and jump. We saw it lead to **Begin Timeloop**, sometimes after a Nickel prompt. It can also resume a game in progress. Verify the expected profile first, then inspect the next screen. Stop on a mismatch. Leave **Abandon Run** alone.
+3. After you finish a loop, **Continue** can still show the previous loop and jump. It may lead to [Begin Timeloop](#choose-your-crew), sometimes after a Nickel prompt, or resume a game in progress. A finished defeat can show the score again with a different elapsed time. Verify the expected profile first, then inspect the next screen. Stop on a mismatch. Leave **Abandon Run** alone.
 4. To record an outcome, ask for `observe_text` at the top of the final score screen. After **Save + Exit**, check for zero game windows with `status`. A named pilot can still use [the journal](PILOT.md#three-journal-tools) until you disconnect the MCP server.
 
 ## Playing in a virtual machine
 
-A VM is optional. The **host** is your everyday computer. The **guest** is the Windows desktop inside the VM. The game needs to stay in front on the guest while you use the host.
+A VM is optional. The **host** is your everyday computer. The **guest** is the Windows desktop inside the VM. Install the game, Python and the 3.39 game tools on the guest’s local disk. Run `Setup.cmd` there and choose a pilot if desired.
 
-**With the Windows ZIP**, the simplest setup is to run the MCP client inside the guest too.
+- **Client in the guest** — Use the guest’s `mcp.generated.json` and follow [Connect and launch](#connect-and-launch). This setup needs only the game ZIP.
+- **Client on the Windows host** — Use [Game VM Relay 0.1.8](VM-RELAY.md). Extract the relay locally on both computers, pair them through a dedicated read/write folder and use the host’s `cobalt_vm` entry. Keep the guest’s generated paths in the guest.
 
-1. Follow [Install](#install) inside the guest. Install Cobalt Core and Python there, extract the ZIP to the guest’s local disk and run `Setup.cmd`.
-2. In the guest’s MCP client, use the guest’s `mcp.generated.json`. Follow [Connect and launch](#connect-and-launch) with `Play-Test.cmd`. Copying those paths into a host client won’t connect it to the guest.
-3. Before handing over control, ask the pilot to call `status` and `observe` without clicking. Confirm the guest shows the expected test profile. Watch the first approved action and check that only the guest responds.
-4. Keep the guest signed in and unlocked, the host awake and the game visible inside the guest. If the pilot loses focus, bring the game forward in the guest and request a fresh observation before another move.
+Use `Play-Test.cmd` inside the guest. Before authorizing input, compare the pilot’s first image with the VM screen and check the save. Watch the first approved action and verify that only the guest responds. Keep the host awake, the guest signed in and unlocked, and the game in front inside the guest.
 
-We completed [four consecutive 3.33 runs and two 3.31 runs](FLIGHTS.md) in a Windows 11 guest on VMware Workstation. We used a separate host relay for those tests. It is outside this ZIP. For a named pilot, a custom relay must pass every argument from the current generated entry, including the pilot binding. We also observed play with the VMware viewer minimized on the host.
-
-**To try background play**, minimize the VMware viewer on the host and leave the game in front inside the guest. Ask the pilot to check for a fresh image before continuing. We haven’t tested closing the viewer, locking the guest or letting the host sleep.
+**To try background play**, minimize the VMware viewer and ask for a fresh image before continuing. Earlier [3.31 and 3.33 flights](FLIGHTS.md) used VMware Workstation with a different host connection. See [3.39 testing and limits](TESTING.md#windows-preview-339) for evidence about this release.
 
 ## Decision time
 
@@ -115,7 +130,8 @@ from 15 through 900, without quotes. This example gives ten minutes.
 }
 ```
 
-Save the file and restart the Cobalt MCP server in your client. Check the
+Save the file and restart the Cobalt MCP server in your client. With the
+relay, [reconnect both ends](VM-RELAY.md#reconnect-or-change-pilots). Check the
 `observe_text` tool description for the active limit. Remove just the
 new field and its separating comma to restore five minutes. Setup keeps
 an explicit value on reruns. Each installation has its own setting.
@@ -138,7 +154,8 @@ uncertain, observe the result before making another decision.
 | Package install failed | Check PyPI access and available space, then rerun setup. A failed check may leave `.venv` and Nickel for retry. Review `setup-log.txt` locally. |
 | Game already open | Save and exit it. Launch options can't switch an open game's save. |
 | Continue mentions the last jump after a victory or defeat | [Check the selected pilot and slot](#resume-the-same-pilot). The title alone cannot tell you which screen comes next. |
-| Wrong pilot or tool count | Close the game. Check your choice in `Choose-Pilot.cmd`, copy the entire new entry, reconnect and start a fresh chat. Verify `status` before launching. |
+| Wrong pilot or tool count | Close the game. Check your choice in `Choose-Pilot.cmd`. Replace the entire local entry or [reopen the relay](VM-RELAY.md#reconnect-or-change-pilots). Start a fresh chat and verify `status` before launching. |
+| Host client cannot connect to the game VM | Check the [relay troubleshooting table](VM-RELAY.md#troubleshooting). The host needs its own generated entry and a fresh guest connection. |
 | No tools or no live image | Verify the generated command and each argument, reconnect the client, and confirm only one game is running from this folder. Close the setup console after PASS. Switch to Nickel if Steam is covering the game. |
 | "Another window overlaps the game" but nothing looks in the way | Check for always-on-top indicators such as a dictation overlay. Hide the indicator if convenient, or move the windowed game clear of it. Bring the game to the front, then call `status()` and `observe()` again. |
 | A screenshot still shows loading or the previous menu while the game has moved on | Pause the pilot. A click may have landed. Never repeat it to test the picture. Switch the game to windowed mode yourself and request a fresh `observe()`. Check that the image follows a visible change, such as a menu highlight, before resuming. On supported screens, `observe_text()` can help check the current scene. |
@@ -148,7 +165,7 @@ We reproduced [both symptoms on a Windows desktop](https://github.com/Krahe/Coba
 
 Since 3.32 the overlap warning and the note on identical images both offer tips. The overlap check still blocks input. `same_as_previous: true` means two images matched, which can be normal on a still menu. The bridge can’t tell from that alone whether the picture is stale.
 
-**If you cannot reach the display menu**, close the game first. For an existing test profile, open `playtest-profile\Settings.json` inside the extracted rig folder, or `pilots/<id>/playtest-profile/Settings.json` for the selected pilot. If `fullscreen` is `true`, change only that value to `false` and relaunch with `Play-Test.cmd`. If the file is missing, leave the folder intact and try a fresh 3.33 installation in a separate folder. Leave your regular save folder alone.
+**If you cannot reach the display menu**, close the game first. For an existing test profile, open `playtest-profile\Settings.json` inside the extracted rig folder, or `pilots/<id>/playtest-profile/Settings.json` for the selected pilot. If `fullscreen` is `true`, change only that value to `false` and relaunch with `Play-Test.cmd`. If the file is missing, leave the folder intact and try a fresh 3.39 installation in a separate folder. Leave your regular save folder alone.
 
 Setup backs up changed exporter and generated configuration files in `setup-backups` and restores them if the local connection check fails. If you uninstall, remove the client entry and keep the test profile, `pilots` folder and any backups you want before retiring the folder.
 
@@ -170,7 +187,9 @@ To repeat just the local MCP check with the game closed, run `.\.venv\Scripts\py
 
 On a verified title screen, `observe_text` can list Play, Continue or Save + Exit. Left-click only the listed `target_id` you want. Use an image for the profile picker and any overlays. A failed text read invalidates the previous token.
 
-For optional combat help, ask your pilot to call `observe_text(mode="accessible", assist=true)` on a settled turn. The [pilot guide](PILOT.md#optional-assist) shows how to interpret the extra lines.
+**Try Standard with Assist for a first flight.** A fresh Nickel attachment starts in Standard with Assist off. Its first `status` reply includes a short reading guide and a sample firing lane. Use a fresh observation to see your actual board. Ask for `observe(assist=true)` on an image screen or `observe_text(mode="standard", assist=true)` on a text screen. [Assist](PILOT.md#optional-assist) shows aim and incoming cannon damage before shields.
+
+Use `mode="accessible"` to repeat current rules and target IDs or `mode="compact"` to shorten repeated information. A valid mode requested on an image-only screen takes effect on the next supported text screen. The failed text read gives no input token. Call `observe()` for the picture. Check `text_mode` and `assist` with `status`.
 
 Nickel can ask about GitHub and NexusMods update checks after you press Play.
 Choose **Remind Later** to try the game without making an account decision.
@@ -190,5 +209,11 @@ The Duplitron confirmation names the copies. At the top of the results
 page read the crew, ship, difficulty, time, turns, hull damage and seed.
 Use an image for the full inventory. Progress and unlocks have a Continue
 target when the native button is enabled. If the Vault offers only unwatched memories, watching one can unlock the route to results. Decide before launch whether the pilot may watch one.
+
+### Choose your crew
+
+On **Begin Timeloop**, ask for `observe_text()` to see the current crew, ship, difficulty and available controls. Use each printed `target_id` with that frame’s token. If all three crew slots are full, remove a selected crew member before choosing a replacement. Read the updated targets after each change.
+
+**CLEAR** also resets the ship to Artemis. Check the ship and difficulty again before approving **START RUN**. Its target appears only with three crew and an unlocked ship. If a mod prompt covers the screen, switch to `observe()` and inspect it before continuing.
 
 For playing tips and recovery, see the [pilot guide](PILOT.md). If a step fails, [report the first problem](TESTING.md#reporting-a-problem).

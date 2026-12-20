@@ -2,7 +2,64 @@
 
 [Windows setup](WINDOWS.md) · [Pilot guide](PILOT.md) · [Checks and known limits](TESTING.md) · [Flight data (CSV)](flights.csv)
 
+## Flights on 3.39
+
+Two pilots flew Artemis on Normal with Dizzy, Riggs and Isaac. Both used High reasoning effort, Standard text and Assist. They played different seeds with separate campaign histories. One flight per model gives us two examples of game length and cost. It cannot establish a ranking or isolate the effect of a feature.
+
+| Flight | Model | Result | Combat turns | Hull damage | Game calls | Journal calls | Images |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 12 | Claude Opus 4.6 | Loss | 69 | 26 | 378 | 1 | 9 |
+| 13 | Gemini 4 Neon | Win | 65 | 2 | 482 | 3 | 6 |
+
+The rig showed an aim readout in all 293 combat replies on flight 12 and all 325 on flight 13. Neither flight needed a context summary, relay reconnect or operator intervention.
+
+### Gameplay cost per call
+
+The 3.39 charges came from OpenRouter on December 20, 2026 UTC. The Opus run used Anthropic and the Neon run used Google AI Studio Flex. One Neon debrief had a cold cache and its follow-up took an extra response to finish. All interview charges are included in the totals.
+
+For a whole game, budget from **Play**. For a shorter session, the two averages below use the same gameplay spend. **Per request** divides by the number of gameplay model requests. **Per game call** divides by the number of game tool calls alone. These are observed averages. The provider charges for model usage, and individual requests cost different amounts.
+
+| Flight | Model requests during play | Play | Per request | Per game call | Total including follow-up |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 12 | 379 | $34.95 | $0.092222 | $0.092466 | $35.31 |
+| 13 | 485 | $9.45 | $0.019481 | $0.019602 | $10.15 |
+
+The next table covers **play alone**. The [CSV](flights.csv) gives the corresponding whole-flight model totals. Across both 3.39 flights, 864 gameplay requests cost $44.40. Debriefs and follow-ups brought the combined cost to $45.45. We summed the charges before rounding.
+
+| Flight | MCP text estimate | Median combat reply | Peak input | Uncached input | Cached input | Share cached | Output | Of which reasoning |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 12 | 154,165 | 403 | 318,795 | 322,779 | 60,346,029 | 99.47% | 124,799 | 88,262 |
+| 13 | 230,835 | 524 | 386,363 | 1,273,522 | 91,374,153 | 98.63% | 104,030 | 83,955 |
+
+## Flights 5 through 11
+
+The flight numbers identify records across two campaigns. Gemini 4 Neon flew flights 1–8 and 13. Claude Opus 4.6 flew flights 9–12. The pilots used Standard text. Assist was on except for flight 11. During flight 10 the relay disconnected twice. The operator reconnected and verified the board each time before the pilot resumed with Assist. Later versions changed how the guest handles an idle connection. Build, difficulty, crew, effort, seed and available unlocks varied.
+
+| Flight | Build | Difficulty | Ship | Crew | Effort | Result | Turns | Hull damage |
+| --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
+| 5 | 3.33 | Harder | Artemis | Dizzy, Riggs, Peri | High | Win | 85 | 20 |
+| 6 | 3.34 | Hardest | Artemis | Dizzy, Riggs, Peri | High | Win | 81 | 16 |
+| 7 | 3.34 | Normal | Ares | Isaac, Drake, Max | High | Win | 109 | 16 |
+| 8 | 3.35 | Normal | Jupiter | Dizzy, Peri, Isaac | High | Win | 72 | 5 |
+| 9 | 3.36 | Normal | Artemis | Dizzy, Riggs, Peri | High | Win | 58 | 33 |
+| 10 | 3.37 | Normal | Artemis | Dizzy, Riggs, Peri | Medium | Loss | 105 | 66 |
+| 11 | 3.38 | Normal | Artemis | Dizzy, Riggs, Isaac | Medium | Loss | 61 | 32 |
+
+| Flight | Game calls | Journal calls | Play | Per request | Total | Peak input during play | Play input cached | Play reasoning tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 647 | 2 | $16.86 | $0.025984 | $17.71 | 535,142 | 99.04% | 153,939 |
+| 6 | 577 | 2 | $13.99 | $0.024159 | $14.78 | 478,855 | 98.93% | 148,423 |
+| 7 | 653 | 5 | $18.64 | $0.028325 | $19.59 | 595,775 | 99.11% | 173,002 |
+| 8 | 537 | 2 | $12.89 | $0.023917 | $13.67 | 472,380 | 98.92% | 129,872 |
+| 9 | 455 | 3 | $45.83 | $0.100074 | $46.25 | 365,276 | 99.54% | 82,206 |
+| 10 | 569 | 5 | $69.24 | $0.120628 | $69.72 | 448,877 | 99.49% | 87,892 |
+| 11 | 340 | 1 | $24.64 | $0.072265 | $24.94 | 255,442 | 99.38% | 52,587 |
+
+Across flights 5–13, 4,638 game calls and 24 journal calls accounted for 4,662 gameplay model requests. Play cost **$246.50** in total. Debriefs, follow-ups and separately metered setup brought the total to **$252.12**. Setup cost $0.0008613 on flight 10 and $0.0009504 on flight 11. All dollar figures are in USD.
+
 ## Four flights on 3.33
+
+These were the first four games in the campaign. The [later Harder run](#flights-5-through-11) also used 3.33.
 
 Gemini 4 Neon flew Artemis in a Windows VM with Standard text and Assist enabled. Each flight began in a new conversation with the same save and [pilot journal](PILOT.md#three-journal-tools). We increased both game difficulty and reasoning effort on the last flight. The crew, seed and run length also varied, so these observations can’t isolate the effect of any one change.
 
@@ -40,7 +97,7 @@ The meter includes text and image input, repeated conversation history, and mode
 | 3 | 185,490 | 485 | 304,393 | 1,416,665 | 97.85% | 66,086 | 47,110 |
 | 4 | 221,020 | 443 | 419,640 | 1,816,706 | 98.46% | 133,637 | 110,117 |
 
-The model totals above and in the CSV include both interviews per flight. Together the four flights used **8,065,616 uncached input tokens** and **385,088 output tokens**. Play alone used 5,776,129 uncached input tokens and 376,913 output tokens. [How to read the counts](#how-to-read-the-counts) explains why repeated input can be much larger than a single context window.
+For flights 1–4, the model totals in this table and the CSV include both interviews per flight. Together the four flights used **8,065,616 uncached input tokens** and **385,088 output tokens**. Play alone used 5,776,129 uncached input tokens and 376,913 output tokens. [How to read the counts](#how-to-read-the-counts) explains why repeated input can be much larger than a single context window.
 
 ## Who flew the first loop?
 
@@ -60,7 +117,9 @@ Glass Wing reconnected after 53 calls and resumed the same conversation. Ashwing
 
 ## How much context should I plan for?
 
-The [four 3.33 flights](#four-flights-on-333) peaked between **304,393 and 419,640 input tokens** each and kept their full histories. If you use a 200,000-token window, those same inputs would have reached 75% of the window on requests 240, 194, 213 and 171, respectively. That’s an illustration of when to plan a handoff. The client decides when to summarize.
+In 3.39, the largest gameplay input was 318,795 tokens for Opus and 386,363 for Neon. Including interviews, the peaks rose to 319,835 and 392,172. Each pilot kept a full conversation within a one-million-token window. These figures describe those games and include client and tool overhead.
+
+The [first four 3.33 flights](#four-flights-on-333) peaked between **304,393 and 419,640 input tokens** each and kept their full histories. If you use a 200,000-token window, those same inputs would have reached 75% of the window on requests 240, 194, 213 and 171, respectively. That’s an illustration of when to plan a handoff. The client decides when to summarize.
 
 Across the four first-loop wins on 3.27–3.31, the largest input in a single request ranged from **361,815 to 833,137 tokens**. A one-million-token window gives room for runs like these. With a smaller window, plan for a summary and a fresh `observe_text(full=true)` when play resumes. Leave room for the reply and your client’s own instructions.
 
@@ -78,9 +137,10 @@ Across the four first-loop wins on 3.27–3.31, the largest input in a single re
 
 ### How to read the counts
 
-- **MCP text** counts the pilot’s saved tool reply text with the same `o200k_base` tokenizer for all eleven runs. It includes journal replies on 3.33 and excludes images, client formatting, prompts and model output. **Median combat reply** uses the same tokenizer. The four 3.33 medians cover 378, 381, 277 and 354 combat replies respectively. Game calls include observations and menu actions. Operator setup and recovery calls are excluded.
+- **MCP text** estimates saved tool reply text with the `o200k_base` tokenizer. It includes journal replies for the numbered campaign flights and excludes images, client formatting, prompts and model output. **Median combat reply** uses the same tokenizer. The first four 3.33 medians cover 378, 381, 277 and 354 combat replies respectively. Flight 5 has a median but no recorded sample count.
+- **Pilot tool calls** include the pilot’s game calls and journal calls. Game calls include observations, menu actions and failed attempts. Operator setup and recovery calls are excluded. On flights 1–13 the gameplay request count matched the pilot tool call count. The two [cost averages](#gameplay-cost-per-call) use unrounded gameplay charges and report six decimal places.
 - **Peak input** measures one request. **Uncached input** sums all requests, including cache writes. The cache percentage is the share of cumulative input served from cache. Repeated history can make that total large. For example, Glass Wing sent 182,103,778 input tokens across requests, of which 181,585,593 were cached.
-- **Output** already includes reasoning. A dash means the audit had no separate count. Model totals cover the debriefs, including both interviews for Opus 4.8. The first debrief for each 3.33 flight returned zero cached input tokens. The follow-ups on flights 3 and 4 reused most of the input. A cache miss alone does not mean the client shortened the conversation.
+- **Output** already includes reasoning. The CSV’s model totals include metered setup, gameplay, debriefs and follow-ups where recorded. Blank cells and dashes indicate no separate figure. The first debrief for each of flights 1–4 returned zero cached input tokens. The follow-ups on flights 3 and 4 reused most of the input. A cache miss alone does not mean the client shortened the conversation.
 
 The [CSV](flights.csv) includes exact cached totals, seeds, image counts and hull damage. The rig’s text is already part of the model’s input. Adding those columns would count it twice. Providers can charge for cache reads, so the cached share alone won’t tell you the price.
 

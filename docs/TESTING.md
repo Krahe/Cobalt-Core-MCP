@@ -1,5 +1,37 @@
 # Testing and known limits
 
+## Windows preview 3.39
+
+Cobalt Core MCP 3.39 includes HuginStateExport 0.3.39. Game VM Relay 0.1.8 is optional. Use the game bridge alone when the game and MCP client run on the same Windows desktop.
+
+### Verify the downloads
+
+Download the original ZIPs from the [3.39 prerelease](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.39). Open PowerShell in the download folder and run the line for each ZIP you chose.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.39-windows-preview.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.8-Windows-x64.zip
+```
+
+| Asset | Expected SHA-256 |
+| --- | --- |
+| [cobalt-game-rig-3.39-windows-preview.zip](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.39/cobalt-game-rig-3.39-windows-preview.zip) | `bf87d5d8b0adc4ab2da83bc3f970c6cc84ad2b05d3645f71ee461b7dccc26e1e` |
+| [Game-VM-Relay-0.1.8-Windows-x64.zip](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.39/Game-VM-Relay-0.1.8-Windows-x64.zip) | `2eca67582fa027b99e2b85a79dff4632157acdf3802b1239a337af7223905e54` |
+
+Compare the full hash, ignoring letter case. If it differs, stop before extracting. The same values are in [SHA256SUMS.txt](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.39/SHA256SUMS.txt). The hashes identify the archive bytes we tested. Only download from a source you trust.
+
+### What we verified in 3.39
+
+The two full flights used the same pair of ZIPs on a Windows guest under VMware Workstation. Both used English Cobalt Core 1.2.9, Nickel 1.21.3, a new installation and a separate copy of the returning pilot’s campaign. The installs used the verified Nickel archive and a local set of 31 wheels matching the Windows dependency lock.
+
+- **Packages.** Both ZIPs passed integrity checks. All 34 game payload files and 20 relay payload files matched their manifests and the staged sources. The relay recognizes the exact 3.39 manifest. We ran 1,171 Python tests, 4,016 native assertions and 62 relay tests. These include simulated screens and failures.
+- **Connections.** Local setup passed with ten game tools. A named pilot had thirteen. A new connection showed the example in the first Nickel `status` reply and omitted it on the next. The interactive [reading examples](reading-modes.html) exercise two simulated boards in all three modes, with Assist off and on.
+- **Play.** Both [3.39 flights](FLIGHTS.md#flights-on-339) used High reasoning, Standard text, Assist and the same crew on Normal. The pilots had different seeds and prior runs. Both completed their flights without a relay disconnect, manual intervention or context summary. Opus had four model waits longer than 45 seconds. The longest was about 67 seconds.
+- **Recovery.** After the Opus defeat, one screen needed a picture. Two progress-screen clicks were refused until the pilot refreshed the text token. Neon had no refused inputs. Neither pilot had to repeat a potentially accepted move.
+- **Persistence.** Reopening an old defeat with a changed clock kept its original entry. Each new result was logged once. After reconnecting, we verified four and nine total results on the two test campaigns, along with all ten saved pictures byte for byte. Both exits left zero game windows, and the protected original profiles were unchanged.
+
+These were two returning campaigns on one VM setup. Fresh installations, different clients and the first tutorial are especially useful independent tests. Earlier checks below describe the builds on which they ran.
+
 ## Windows preview 3.33
 
 The [3.33 Windows ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.33/cobalt-game-rig-3.33-windows-preview.zip) pairs bridge 3.33 with exporter 0.3.33. From the folder containing the original ZIP, run this in PowerShell.
@@ -37,7 +69,7 @@ These runs cover one machine, ship and model at two difficulties. We’d especia
 
 ## Windows preview 3.32
 
-The previous preview was [`cobalt-game-rig-3.32-windows-preview.zip`](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.32/cobalt-game-rig-3.32-windows-preview.zip) with exporter 0.3.32. Verify the original download in PowerShell from the folder containing the ZIP.
+The 3.32 archive was [`cobalt-game-rig-3.32-windows-preview.zip`](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.32/cobalt-game-rig-3.32-windows-preview.zip) with exporter 0.3.32. Verify the original download in PowerShell from the folder containing the ZIP.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.32-windows-preview.zip
@@ -67,13 +99,18 @@ At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and a
 
 ## Limits worth knowing
 
+- **Images and target IDs.** An image-only response replaces the previous text token. Use its coordinates, or refresh with `observe_text()` and use a current `target_id`. A crop is for inspection only. Use the coordinate bounds in the latest response.
+- **Launch and menus.** Nickel update prompts may need a visual click. Begin Timeloop offers text controls only for verified layouts. The full inventory and some shop lists still require scrolling.
+- **Drone deployment.** Check your own launch bay before spawning another drone. Two ordinary, unprotected Attack Drones in the same column can destroy each other. An occupied column may be reported without a prediction of the outcome.
+- **Exit.** Save + Exit can produce a focus-loss warning while the game closes. If the input was accepted, check `status` for zero game windows and leave the click alone.
+
 - **Returning saves.** The title screen can show the old jump after a finished game. [Check your pilot and profile](WINDOWS.md#resume-the-same-pilot) before using Continue.
 - **Journals.** The game must expose the results in a verified text observation for automatic recording. A screenshot alone won’t record the result. A journal entry is local and cannot grant input authority.
 
 - Use images for profile selection, title overlays, some transitions, artwork, unreported badges and a full or scrolled results inventory. Text may be unavailable while the screen is changing. Wait and observe again. A pending input may already have worked.
 - After a ship shuffle, the stock ship description can disagree with the current layout. Use the live `parts` under `YOU` and Assist’s `AIM now` to aim.
 - Assist describes the current position. Several shots can change a lane after the first impact. When you see a blocker and uncertain contact, check the part behind it.
-- A printed attack can omit conditional effects. Check artifacts such as Piercer. Midrow text describes current positions and base effects. Some objects can be outside the camera.
+- A printed attack can omit conditional effects. Check artifacts such as Piercer. Midrow text describes current positions and base effects. A missed shot can use up Piercer. Some objects can be outside the camera.
 - A portrait on the next crew selection screen can be hard to read. Look for an explicit unlock announcement before reporting a new crew member.
 - Brief combat speech can pass between reads. Simultaneous bubbles have no guaranteed order. Follow a conversation from the top of the returned text.
 - This preview still needs tests with other computers, MCP clients, ships, artifacts and difficulties. A fixture checks a constructed case. A live flight covers only what that pilot encountered.
@@ -83,7 +120,7 @@ At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and a
 
 ## A short independent check
 
-1. Use a fresh directory, a separate save and the commands in [Windows setup](WINDOWS.md). Look for the ten-tool local check with the game closed. After connecting, verify `status` in the client. A named pilot should have 13 tools.
+1. Use a fresh directory, a separate save and the commands in [Windows setup](WINDOWS.md). For a split setup, also run [Check Link](VM-RELAY.md) from the host. Look for the ten-tool local check with the game closed. After connecting, verify `status` in the client. A named pilot should have 13 tools.
 2. Start with `Play-Test.cmd`. Check that the new test profile opens windowed and that the image matches the three empty slots on screen. If they disagree, stop. Otherwise, follow [the first launch steps](WINDOWS.md#connect-and-launch) and read CAT’s dialogue in text. Does the pilot follow each highlight through the first ordinary hand? Stopping here is a useful test.
 3. On a player turn, read the full hand. Check a tooltip, return to text, play one affordable card and check the result. Perform a movement or end the turn when appropriate.
 4. If a card offer flips, pick one enabled target using the most recent text. On a refusal, read again. Never replay a pending action.
@@ -94,10 +131,16 @@ At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and a
 
 After setup, use [Choose-Pilot.cmd](WINDOWS.md#optional-pilot-journals) to create a test callsign. Copy the complete new entry, reconnect in a fresh chat and check the callsign in `status`. Save a harmless plan, then read it back. Repeat the switch and connection steps for a second new callsign. Its journal should be empty. Switch back to the first to check the note persists. Choose OFF and reconnect to verify the original ten tools. Keep the notes and generated configuration private.
 
+### Optional picture and relay checks
+
+If the selected pilot has photo permission, take a game picture and read a text screen. Use `read_journal(kind="recent_photos")` to check that the offer is still present without requesting another image. Try saving one available picture to a highlight. Reconnect to the same pilot and read that saved picture with its entry ID. The temporary list should be empty on a new connection before taking a picture.
+
+For a VM, leave both endpoints open and wait more than 45 seconds without acting. Call `status`, then get a fresh observation. Confirm the response is from the intended game and pilot. If the link stops, check the current board after reconnecting before choosing another action.
+
 ## Reporting a problem
 
-[Open a playtest report](https://github.com/Krahe/Cobalt-Core-MCP/issues/new?template=playtest.md) and share a short description of the first discrepancy and what you saw next. State the bridge and exporter versions, Windows, Python, game and Nickel versions, client, view mode, scene, difficulty and whether a VM was involved. Include the expected result, the tool name and whether input was accepted, refused or uncertain. For a setup problem include the failing command with private paths replaced.
+[Open a playtest report](https://github.com/Krahe/Cobalt-Core-MCP/issues/new?template=playtest.md) and share a short description of the first discrepancy and what you saw next. State the bridge and exporter versions, Windows, Python, game and Nickel versions, client, view mode, scene, difficulty and whether a VM was involved. For the relay, include its version on both computers and the last successful setup step. Include the expected result, the tool name and whether input was accepted, refused or uncertain. For a setup problem include the failing command with private paths replaced.
 
-Keep pilot names, journals, saves, full chats, client configurations, screenshots and raw receipts private. Review any short excerpt you choose to share for usernames, local paths, tokens and story spoilers. A useful report can be entirely in words.
+Keep pilot names, pairing codes, journals, saves, full chats, client configurations, shared-folder contents, screenshots and raw receipts private. Review any short excerpt you choose to share for usernames, local paths, tokens and story spoilers. A useful report can be entirely in words.
 
 The installation may contain `state.json`, `state-live.json`, `scene.json`, `resolution.json`, `state-export.log`, `flight-stats.jsonl`, setup backups and Nickel logs. Optional `dialogue-receipts/` records can include whole conversations, coordinates and frame tokens. The `pilots` folder can hold test saves, unencrypted journal text and scrapbook images. Local records persist after exit. Distribute only an original, checked release archive.
