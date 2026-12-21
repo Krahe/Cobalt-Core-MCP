@@ -1,5 +1,39 @@
 # Testing and known limits
 
+## Windows preview 3.42
+
+Cobalt Core MCP 3.42 includes HuginStateExport 0.3.42. Game VM Relay 0.1.11 is optional. Use the game bridge alone when the game and MCP client run on the same Windows desktop.
+
+### Verify the 3.42 downloads
+
+Download the original ZIPs from the [3.42 prerelease](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42). Open PowerShell in the download folder and run the line for each ZIP you chose.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.42-windows-preview.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.11-Windows-x64.zip
+```
+
+| Asset | Expected SHA-256 |
+| --- | --- |
+| [cobalt-game-rig-3.42-windows-preview.zip](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) | `5d7f489211c7751cdfd5761fd8b0e6059760c0cf07bdf346ad7154729035d047` |
+| [Game-VM-Relay-0.1.11-Windows-x64.zip](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/Game-VM-Relay-0.1.11-Windows-x64.zip) | `4e00394ee34e29ac0035b6556c28974fc69cd8784abbef1151bd114d687fc855` |
+
+Compare the full hash, ignoring letter case. If it differs, stop before extracting. The same values are in [SHA256SUMS.txt](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/SHA256SUMS.txt). The hashes identify the archive bytes we tested. Only download from a source you trust.
+
+### What we checked in 3.42
+
+- **Build.** 1,201 Python tests, 4,016 native assertions and 62 relay tests passed. The native checks use Cobalt Core 1.2.9 objects outside a running game. We reran 30 focused checks from a clean extraction of the game ZIP and verified all 34 packaged files afterward.
+- **Relay.** We checked the ten game manifests and their 340 files from 3.33 through 3.42. The connection checks used both default and named pilot configurations.
+- **Movement.** An offline reconstruction of a 3.41 fight put Lunge A and Lunge B in the same firing lane. The 3.42 preview identified only Lunge A as flippable. After the flip it showed a different lane for each card. Tests also covered heat-scaled moves, random directions, wall limits and Engine Stall.
+
+The returning Hardest pilot used a fresh VM installation with the named-pilot tools. We confirmed four results and five stored pictures after reconnecting. The 555 combat replies included 19 damage-order reminders, 53 movement previews and nine collision warnings. The pilot used Whiplash ten times. All ten firing positions matched the first move by calculation, and all ten next boards matched the return move. All movement cards seen in this run had fixed faces. We checked the flippable case separately in the offline tests.
+
+A title-screen coordinate click and an attempted flip of Whiplash were refused. The map changed while the pilot was choosing a shop, so that input was rejected before dispatch. The pilot observed again and continued. The game reported a focus change on exit, and the next status confirmed zero game windows.
+
+A second pilot started in an empty slot with the ten default tools, read 24 CAT tutorial prompts throughout the run and won on Normal. The VM used a fresh copy of each ZIP. The pilot chose Remind Later twice at startup. One accepted input needed another observation and an early dialogue read returned no text. The pilot waited for the scene, then continued without replaying the input. The game save confirmed one win and the Isaac unlock.
+
+Both connections ran on a Windows VMware guest with Cobalt Core 1.2.9, Nickel 1.21.3 and pinned Python dependencies. We used locally cached copies of Nickel and the dependencies. The host test harness handled the relay connection. Both games closed with zero windows, no Nickel error entries and no changes to the protected original saves. We still welcome independent tests of the download steps, MCP client setup and tutorial.
+
 ## Windows preview 3.39
 
 Cobalt Core MCP 3.39 includes HuginStateExport 0.3.39. Game VM Relay 0.1.8 is optional. Use the game bridge alone when the game and MCP client run on the same Windows desktop.
@@ -99,6 +133,9 @@ At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and a
 
 ## Limits worth knowing
 
+- **Special encounters.** The `ENEMY` heading identifies the ship opposite you. Read the dialogue for the objective. Speech bubbles can refer to an action that already happened. Check the current status and attack lanes before acting.
+- **Movement previews.** `MOVE now` shows the first move using the current cannons. A later move or trigger can change the final position. For example, Whiplash can move left two, fire, then move right one. The cue shows the firing position. Check the full card for the return move. In a movement row, `fixed` means there is no flip. If the flip is unverified, refresh the observation.
+- **Upgrade comparison.** Open one card from the upgrade list to see its available choices. Cancel returns to the list. The game can restrict the available upgrade paths.
 - **Images and target IDs.** An image-only response replaces the previous text token. Use its coordinates, or refresh with `observe_text()` and use a current `target_id`. A crop is for inspection only. Use the coordinate bounds in the latest response.
 - **Launch and menus.** Nickel update prompts may need a visual click. Begin Timeloop offers text controls only for verified layouts. The full inventory and some shop lists still require scrolling.
 - **Drone deployment.** Check your own launch bay before spawning another drone. Two ordinary, unprotected Attack Drones in the same column can destroy each other. An occupied column may be reported without a prediction of the outcome.
