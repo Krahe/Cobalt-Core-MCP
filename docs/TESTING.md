@@ -1,12 +1,14 @@
 # Testing and known limits
 
-## Windows preview 3.42
+<a name="windows-preview-342"></a>
+
+## Windows release 3.42
 
 Cobalt Core MCP 3.42 includes HuginStateExport 0.3.42. Game VM Relay 0.1.11 is optional. Use the game bridge alone when the game and MCP client run on the same Windows desktop.
 
 ### Verify the 3.42 downloads
 
-Download the original ZIPs from the [3.42 prerelease](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42). Open PowerShell in the download folder and run the line for each ZIP you chose.
+Download the original ZIPs from the [3.42 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42). Open PowerShell in the download folder and run the line for each ZIP you chose.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.42-windows-preview.zip
@@ -24,7 +26,7 @@ Compare the full hash, ignoring letter case. If it differs, stop before extracti
 
 - **Build.** 1,201 Python tests, 4,016 native assertions and 62 relay tests passed. The native checks use Cobalt Core 1.2.9 objects outside a running game. We reran 30 focused checks from a clean extraction of the game ZIP and verified all 34 packaged files afterward.
 - **Relay.** We checked the ten game manifests and their 340 files from 3.33 through 3.42. The connection checks used both default and named pilot configurations.
-- **Movement.** An offline reconstruction of a 3.41 fight put Lunge A and Lunge B in the same firing lane. The 3.42 preview identified only Lunge A as flippable. After the flip it showed a different lane for each card. Tests also covered heat-scaled moves, random directions, wall limits and Engine Stall.
+- **Movement.** An offline reconstruction of a 3.41 fight put Lunge A and Lunge B in the same firing lane. The 3.42 movement preview identified only Lunge A as flippable. After the flip it showed a different lane for each card. Tests also covered heat-scaled moves, random directions, wall limits and Engine Stall.
 
 The returning Hardest pilot used a fresh VM installation with the named-pilot tools. We confirmed four results and five stored pictures after reconnecting. The 555 combat replies included 19 damage-order reminders, 53 movement previews and nine collision warnings. The pilot used Whiplash ten times. All ten firing positions matched the first move by calculation, and all ten next boards matched the return move. All movement cards seen in this run had fixed faces. We checked the flippable case separately in the offline tests.
 
@@ -150,7 +152,7 @@ At 1920 × 1080 in windowed mode, a menu highlight moved in fresh captures and a
 - A printed attack can omit conditional effects. Check artifacts such as Piercer. Midrow text describes current positions and base effects. A missed shot can use up Piercer. Some objects can be outside the camera.
 - A portrait on the next crew selection screen can be hard to read. Look for an explicit unlock announcement before reporting a new crew member.
 - Brief combat speech can pass between reads. Simultaneous bubbles have no guaranteed order. Follow a conversation from the top of the returned text.
-- This preview still needs tests with other computers, MCP clients, ships, artifacts and difficulties. A fixture checks a constructed case. A live flight covers only what that pilot encountered.
+- We welcome more tests with other computers, MCP clients, ships, artifacts and difficulties. A fixture checks a constructed case. A live flight covers only what that pilot encountered.
 - Long flights can need a context refresh. Record the build and intended next move. Read the current scene again after a handoff.
 
 [3.27 installation tests and flight](https://github.com/Krahe/Cobalt-Core-MCP/blob/v3.27/docs/TESTING.md) and [earlier 3.25 flights](https://github.com/Krahe/Cobalt-Core-MCP/blob/v3.25/docs/TESTING.md) used a different build.

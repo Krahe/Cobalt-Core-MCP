@@ -25,7 +25,7 @@ Flight 18 used a fresh Codex conversation on a new Normal save. The pilot used S
 
 The ten default tools returned 13 images and an estimated 148,257 text tokens in 413 calls. The median text reply across 225 combat observations was 433 tokens. The local adapter passed the latest frame token on each input. This flight used no OpenRouter credit. We have no comparable API bill or model-level usage figures for it, so those cells are blank in the CSV.
 
-Both 3.42 games used fresh installations in the same Windows VM. No operator made game decisions. The [test notes](TESTING.md#windows-preview-342) describe refusals, transitions and the limits of those checks.
+Both 3.42 games used fresh installations in the same Windows VM. No operator made game decisions. The [test notes](TESTING.md#windows-release-342) describe refusals, transitions and the limits of those checks.
 
 ## Flights on 3.39
 

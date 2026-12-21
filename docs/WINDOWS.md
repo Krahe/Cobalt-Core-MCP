@@ -1,12 +1,12 @@
 # Cobalt Core MCP on Windows
 
-**Windows prerelease · Setup 2 · Bridge 3.42 · HuginStateExport 0.3.42** · December 20, 2026
+**Windows release · Setup 2 · Bridge 3.42 · HuginStateExport 0.3.42** · December 20, 2026
 
 [Install](#install) · [Optional pilot journals](#optional-pilot-journals) · [Connect and launch](#connect-and-launch) · [Virtual machines](#playing-in-a-virtual-machine) · [Decision time](#decision-time) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
 
 ## Install
 
-[Download the 3.42 Windows ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) and [verify its SHA-256](TESTING.md#windows-preview-342) before extracting it. The ZIP includes `START-HERE.txt` and `QUICKSTART-WINDOWS.md`. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
+[Download the 3.42 Windows ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) and [verify its SHA-256](TESTING.md#windows-release-342) before extracting it. The ZIP includes `START-HERE.txt` and `QUICKSTART-WINDOWS.md`. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
 
 **Where will your AI client run?** Install the game tools on the Windows desktop that runs Cobalt Core. Choose one connection.
 
@@ -15,7 +15,9 @@
 | On the same desktop as the game, including inside a VM | Follow this page. Use `cobalt_game` from `mcp.generated.json` beside `Setup.cmd`. |
 | On a Windows host while the game runs in a Windows VM | Follow the [Game VM Relay guide](VM-RELAY.md). You’ll also need the [optional Relay 0.1.11 ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/Game-VM-Relay-0.1.11-Windows-x64.zip). The host client uses `cobalt_vm` from the host’s `cobalt-vm.json`. |
 
-**Upgrading from an earlier preview?** Extract into a new folder and reconnect to that installation. A new installation starts fresh. Keep your earlier folder to revisit its saves and journals.
+**Already using the 3.42 prerelease?** The files are identical. Keep your installation, saves and journals.
+
+**Upgrading from an older version?** Extract into a new folder and reconnect to that installation. A new installation starts fresh. Keep your earlier folder to revisit its saves and journals.
 
 **Before you start**, check these four things.
 
@@ -108,7 +110,7 @@ A VM is optional. The **host** is your everyday computer. The **guest** is the W
 
 Use `Play-Test.cmd` inside the guest. Before authorizing input, compare the pilot’s first image with the VM screen and check the save. Watch the first approved action and verify that only the guest responds. Keep the host awake, the guest signed in and unlocked, and the game in front inside the guest.
 
-**To try background play**, minimize the VMware viewer and ask for a fresh image before continuing. Earlier [3.31 and 3.33 flights](FLIGHTS.md) used VMware Workstation with a different host connection. See [3.42 testing and limits](TESTING.md#windows-preview-342) for evidence about this release.
+**To try background play**, minimize the VMware viewer and ask for a fresh image before continuing. Earlier [3.31 and 3.33 flights](FLIGHTS.md) used VMware Workstation with a different host connection. See [3.42 testing and limits](TESTING.md#windows-release-342) for evidence about this release.
 
 ## Decision time
 

@@ -4,7 +4,7 @@ about: Tell us how far you got or where the first problem appeared
 title: "[Playtest] "
 ---
 
-Thank you for trying the Windows preview. This issue will be public. Please leave out usernames, pilot names, paths, tokens, pairing codes, shared folders, screenshots, journals, raw logs, saves, client configuration and private chat.
+Thank you for trying Cobalt Core MCP on Windows. This issue will be public. Please leave out usernames, pilot names, paths, tokens, pairing codes, shared folders, screenshots, journals, raw logs, saves, client configuration and private chat.
 
 **Which version did you try, and on what setup?**
 

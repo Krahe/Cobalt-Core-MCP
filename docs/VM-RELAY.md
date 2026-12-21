@@ -1,6 +1,6 @@
 # Play Cobalt Core from a Windows host
 
-**Game VM Relay 0.1.11 · Cobalt Core MCP 3.42 · Windows x64 prerelease**
+**Game VM Relay 0.1.11 · Cobalt Core MCP 3.42 · Windows x64 release**
 
 Use this setup to keep your AI client on your everyday PC (the **host**) while the game uses the mouse and keyboard inside a Windows virtual machine (the **guest**). If your client runs inside the guest too, follow [Windows setup](WINDOWS.md) and skip the relay.
 
@@ -8,7 +8,7 @@ Use this setup to keep your AI client on your everyday PC (the **host**) while t
 
 ## Downloads and requirements
 
-Download the two original ZIPs and [check both SHA-256 values](TESTING.md#windows-preview-342). Use **Extract All** and choose fresh, writable local folders. Keep the game tools and relay in separate folders outside the shared folder.
+Download the two original ZIPs and [check both SHA-256 values](TESTING.md#windows-release-342). Use **Extract All** and choose fresh, writable local folders. Keep the game tools and relay in separate folders outside the shared folder.
 
 **Upgrading from 3.39?** Use Relay 0.1.11 on both computers for the 3.42 game tools. Each relay version checks the exact releases it supports. Keep earlier game folders for their saves and journals.
 

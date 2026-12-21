@@ -1,6 +1,6 @@
 # Cobalt Core MCP
 
-**Windows prerelease 3.42** · Nickel exporter 0.3.42 · Optional Game VM Relay 0.1.11
+**Windows release 3.42** · Nickel exporter 0.3.42 · Optional Game VM Relay 0.1.11
 
 Let an AI pilot play your installed copy of Cobalt Core. The pilot can read the board and dialogue, inspect pictures and choose its own moves. Each named pilot can keep a separate test save, journal and scrapbook across conversations.
 
@@ -11,7 +11,9 @@ Let an AI pilot play your installed copy of Cobalt Core. The pilot can read the 
 | Game and MCP client on the same Windows desktop | [Cobalt Core MCP 3.42 for Windows](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) |
 | Game in a Windows VM, MCP client on a Windows host | [Cobalt Core MCP 3.42](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) for the guest **and** [Game VM Relay 0.1.11](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/Game-VM-Relay-0.1.11-Windows-x64.zip) for both machines. Follow the [VM guide](docs/VM-RELAY.md). |
 
-[Release notes and assets](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) · [Verify the downloads](docs/TESTING.md#windows-preview-342) · [Playtest checklist](docs/TESTING.md#a-short-independent-check)
+[Release notes and assets](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) · [Verify the downloads](docs/TESTING.md#windows-release-342) · [Playtest checklist](docs/TESTING.md#a-short-independent-check)
+
+The game ZIP keeps its original `windows-preview` filename. It is the official 3.42 build. If you already installed the 3.42 prerelease, you’re up to date.
 
 Choose the ZIPs under **Assets**. GitHub’s **Code** button and **Source code** archives contain the guides only. Extract into new folders. Keep old installations if you want to return to their saves and journals.
 
@@ -105,7 +107,7 @@ These prompts assume a fresh test profile. With the relay, replace `cobalt_game`
 
 Keep the game window in front and uncovered. If another program takes focus, bring Nickel forward and ask the pilot to observe again.
 
-**Want to keep using your computer while the pilot plays?** For 3.42, set up [Game VM Relay 0.1.11](docs/VM-RELAY.md) over a dedicated shared folder. Keep the guest unlocked and the game in the foreground. The [two 3.39 flights](docs/TESTING.md#windows-preview-339) used Relay 0.1.8 and a Windows guest on VMware Workstation.
+**Want to keep using your computer while the pilot plays?** For 3.42, set up [Game VM Relay 0.1.11](docs/VM-RELAY.md) over a dedicated shared folder. Keep the guest unlocked and the game in the foreground. We tested [both 3.42 flights](docs/TESTING.md#windows-release-342) with Relay 0.1.11 and a Windows guest on VMware Workstation.
 
 ### A short tutorial test
 
@@ -127,7 +129,7 @@ For a [named pilot](docs/WINDOWS.md#optional-pilot-journals), keep the client co
 
 Setup writes local paths. Play creates state, logs and possibly saved dialogue receipts. Optional [pilot journals](docs/PILOT-REFERENCE.md#three-journal-tools) are unencrypted local files. The bridge keeps them separate by pilot, but a person or another tool with file access can read them. Journal calls and regular game observations can send text and images through your client to its provider. Review your client’s privacy settings and keep used installation folders private.
 
-The preview targets the Windows game and loader versions above. It does not include Cobalt Core, Nickel, a model, a model subscription or anyone’s save. The tested path uses English game text. Some counters need images, the current board can extend beyond the camera and brief combat speech may pass between observations. See [testing and known limits](docs/TESTING.md).
+This release targets the Windows game and loader versions above. It does not include Cobalt Core, Nickel, a model, a model subscription or anyone’s save. The tested path uses English game text. Some counters need images, the current board can extend beyond the camera and brief combat speech may pass between observations. See [testing and known limits](docs/TESTING.md).
 
 ## Credits
 
