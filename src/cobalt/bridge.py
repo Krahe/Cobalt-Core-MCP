@@ -28,7 +28,7 @@ import threading
 import time
 from typing import Literal
 from pydantic import StrictBool, StrictInt
-from combat_assist import prepare_combat_assist
+from combat_assist import prepare_combat_assist, render_boss_repair
 
 from combat_state import CombatSnapshot, CombatStateError, CombatStateReader, _renderer, _renderer_module
 from scene_state import SceneStateError, SceneStateReader, _menu_text, reward_wait_ids
@@ -298,7 +298,7 @@ class CobaltController:
         self._last_text_proof = None
         self._last_speech = (None, ())
         self._last_environment = None
-        self._last_hit_order = None
+        self._last_assist = None
         self._last_text_frame = None
         self._elision_action_from = None
         self.lock = threading.RLock()
@@ -307,7 +307,7 @@ class CobaltController:
         self.text_history.reset()
         self._last_speech = (None, ())
         self._last_environment = None
-        self._last_hit_order = None
+        self._last_assist = None
         self._last_text_proof = None
         self._last_text_frame = None
         self._elision_action_from = None
@@ -889,7 +889,8 @@ class CobaltController:
             # Attached only to matching visible combat. No display hint is
             # part of the action proof or retained on loss of evidence.
             display = scene.data if scene is not None else {}
-            hints = {'_visible_gemini': display.get('gemini') if 'card_effects' in display else None,
+            hints = {'_visible_boss_repair': display.get('boss_repair') if 'card_effects' in display else None,
+                     '_visible_gemini': display.get('gemini') if 'card_effects' in display else None,
                      '_visible_walls': _visible_walls(display.get('walls'), data.get('player')),
                      '_visible_forcefields': _visible_forcefields(display.get('forcefields'),
                                                                  data.get('player'), data.get('enemy')),
@@ -1199,7 +1200,7 @@ class CobaltController:
                     text += '\nBUBBLES visible together (speaking order unknown)'
                 for line in visible:
                     text += '\n' + line
-            hit_order = None
+            assist_reminders = None
             # 2026-11-09 diet: fixed coaching strings dropped (protocol lives
             # in the tool description); client size unchanged per status().
             result = {
@@ -1232,16 +1233,19 @@ class CobaltController:
                 if self.assist_enabled:
                     # Reuse only the exact reminder from a delivered frame of
                     # this fight. Always recompute aim, incoming and movement.
-                    previous = ''
-                    if (continuous and not describe_all and self._last_hit_order
-                            and self._last_hit_order[0] == speech_context
-                            and snapshot.seq in (self._last_hit_order[1], self._last_hit_order[1] + 1)):
-                        previous = self._last_hit_order[2]
-                    guide, order = prepare_combat_assist(self._assist_hand(data, ui_cards), previous)
-                    if order and combat_id:
-                        hit_order = (speech_context, snapshot.seq, order)
+                    previous_order = previous_repair = ''
+                    last = self._last_assist
+                    if (continuous and not describe_all and last and last[0] == speech_context
+                            and snapshot.seq in (last[1], last[1] + 1)):
+                        previous_order, previous_repair = last[2:]
+                    guide, order = prepare_combat_assist(self._assist_hand(data, ui_cards), previous_order)
+                    repair = render_boss_repair(data)
+                    if combat_id and (order or repair):
+                        assist_reminders = (speech_context, snapshot.seq, order, repair)
                     if guide:
                         result['text'] += '\n' + guide
+                    if repair and repair != previous_repair:
+                        result['text'] += '\n' + repair
             elif snapshot.data:
                 try:
                     scene = self._scene(state)
@@ -1311,7 +1315,7 @@ class CobaltController:
             self.rule_text_history.commit(rules_prepared)
             self._last_speech = (speech_context, speech)
             self._last_environment = environment_key
-            self._last_hit_order = hit_order
+            self._last_assist = assist_reminders
             text_kind = self.receipt.text_kind
             self._observation_authority(result)
             # Only a fresh, validated text summary can contribute a flight.

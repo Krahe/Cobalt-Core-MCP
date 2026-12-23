@@ -1,6 +1,6 @@
 # Source for Cobalt Core MCP 3.43 (local candidate)
 
-This branch contains an offline candidate with [Gemini Assist](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps). The [released build](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and its checksums still refer to 3.42. Use [the 3.42 sources](https://github.com/Krahe/Cobalt-Core-MCP/tree/b61b854d8f964ecb940649ff87997272c69c8ac5/src) to reproduce that release.
+This branch contains an offline candidate with [Gemini Assist](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps) and [boss repair previews](../docs/PILOT-REFERENCE.md#boss-repairs). The [released build](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and its checksums still refer to 3.42. Use [the 3.42 sources](https://github.com/Krahe/Cobalt-Core-MCP/tree/b61b854d8f964ecb940649ff87997272c69c8ac5/src) to reproduce that release.
 
 ## What to review
 
@@ -57,7 +57,7 @@ Get-ChildItem -LiteralPath $out -Filter '*.zip' -File | Get-FileHash -Algorithm 
 Get-FileHash -LiteralPath .\src\cobalt\state-export-mod\dist\HuginStateExport\HuginStateExport.dll -Algorithm SHA256
 ```
 
-The 3.43 exporter DLL hash is `3aecdbc4740a98f57e8b0d01feefd100e04d74cad19557f3551bdcbfdfdb970d`. Source line endings, compiler and compression library versions matter. If a ZIP differs, compare each entry and the generated `MANIFEST.json` with a verified release. The VM relay recognizes specific game manifests. A modified build can fail that check.
+The 3.43 exporter DLL hash is `27ab2c3cc79e2bb2fed0ba7ebba15dd3645d174f2272cf54f7c6160d1d253849`. Source line endings, compiler and compression library versions matter. If a ZIP differs, compare each entry and the generated `MANIFEST.json` with a verified release. The VM relay recognizes specific game manifests. A modified build can fail that check.
 
 ## Offline tests
 

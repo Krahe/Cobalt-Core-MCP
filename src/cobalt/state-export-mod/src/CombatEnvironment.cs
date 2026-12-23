@@ -103,11 +103,78 @@ internal static class CombatEnvironment
         return start == GeminiView(g.state) ? start : null;
     }
 
+    // A rule for the current boss only. Never inspect future nodes, roll a
+    // reward, invoke an artifact callback or mutate the State artifact cache.
+    internal sealed record BossRepair(int hull, int hull_max, int max_gain,
+        int plating, int booster, int nanofiber);
+    private sealed record BossFrame(MapBase Map, Vec Location, Marker Marker, MapBattle Battle,
+        Ship Player, BossRepair Repair);
+    [ThreadStatic] private static BossFrame? beforeBoss;
+
+    private static BossFrame? BossView(State s, Combat c)
+    {
+        try
+        {
+            if (c.noReward || !c.isPlayerTurn || c.otherShip is not { hull: > 0 } ||
+                c.otherShip.ai == null || c.otherShip.ai is FinaleFrienemy ||
+                s.ship is not { isPlayerShip: true, hull: > 0, hpGainFromBossKills: > 0 } ship ||
+                ship.hull > ship.hullMax || s.map == null) return null;
+
+            // In 1.2.9 these native maps use the normal boss reward route.
+            // MapThree and MapFinale end the run. IsFinalZone is virtual.
+            var map = s.map;
+            var type = map.GetType();
+            if (type != typeof(MapFirst) && type != typeof(MapLawless) && type != typeof(MapMagic)
+                && type != typeof(MapTunnels) && type != typeof(MapDemo)) return null;
+            if (!map.markers.TryGetValue(map.currentLocation, out var marker) ||
+                marker is not { wasVisited: true, wasCleared: false, isMystery: false } ||
+                marker.contents is not MapBattle battle || battle.GetType() != typeof(MapBattle) ||
+                battle.battleType != BattleType.Boss) return null;
+
+            int plating = 0, booster = 0, nanofiber = 0;
+            bool Count(List<Artifact>? inventory)
+            {
+                if (inventory == null || inventory.Count > 96) return false;
+                foreach (var artifact in inventory)
+                {
+                    // Unknown on-combat-end and healing callbacks cannot safely
+                    // be predicted. DailyPoisoned has a separate full heal.
+                    if (artifact == null || artifact.GetType().Assembly != typeof(Artifact).Assembly ||
+                        artifact is DailyPoisoned) return false;
+                    if (artifact is AdaptivePlating) plating++;
+                    if (artifact is HealBooster) booster++;
+                    if (artifact is NanofiberHull) nanofiber++;
+                }
+                return true;
+            }
+            if (!Count(s.artifacts) || s.characters is not { Count: <= 16 }) return null;
+            foreach (var crew in s.characters)
+                if (!Count(crew?.artifacts)) return null;
+
+            // The ship field already includes HARDMODE and Adaptive Plating.
+            var repair = new BossRepair(ship.hull, ship.hullMax, ship.hpGainFromBossKills,
+                                        plating, booster, nanofiber);
+            return new BossFrame(map, map.currentLocation, marker, battle, ship, repair);
+        }
+        catch { return null; }
+    }
+
+    internal static BossRepair? CaptureBossRepair(G g, Combat c)
+    {
+        if (beforeBoss is not { } start || !Current(g, c) ||
+            BossView(g.state, c) is not { } end) return null;
+        if (!ReferenceEquals(start.Map, end.Map) || start.Location != end.Location ||
+            !ReferenceEquals(start.Marker, end.Marker) || !ReferenceEquals(start.Battle, end.Battle) ||
+            !ReferenceEquals(start.Player, end.Player) || start.Repair != end.Repair) return null;
+        return end.Repair;
+    }
+
     internal static void Begin(G? g)
     {
         beforeComputer = null;
         beforeCombat = null;
         beforeGemini = null;
+        beforeBoss = null;
         beforeWalls = null;
         beforeFields = null;
         beforeCounters = default;
@@ -118,6 +185,7 @@ internal static class CombatEnvironment
             if (g?.state?.route is not Combat c) return;
             beforeCombat = c;
             beforeGemini = GeminiView(g.state);
+            beforeBoss = BossView(g.state, c);
             beforeComputer = ComputerSource(g, c);
             beforeWalls = Limits(c);
             beforeFields = Fields(c);

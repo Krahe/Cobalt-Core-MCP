@@ -429,7 +429,7 @@ class CombatStateReader:
             # bytes for input guards but omit private data from text and history.
             _renderer_module().redact_legacy_intent_cards(state)
             # Presentation data is supplied only by a matching rendered scene.
-            for field in ('_visible_gemini', '_visible_flywheel', '_visible_regenerator',
+            for field in ('_visible_boss_repair', '_visible_gemini', '_visible_flywheel', '_visible_regenerator',
                           '_visible_overclocked_generator', '_visible_crosslink',
                           '_visible_heat_distiller', '_visible_overcharger',
                           '_visible_dakka_drum', '_visible_dirty_engines', '_visible_computer_tooltip'):

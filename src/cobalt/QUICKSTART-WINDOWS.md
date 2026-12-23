@@ -194,6 +194,28 @@ until you set `assist=false` on either observation or the bridge reattaches.
 Check `status` for `assist` and `text_mode`. A fresh attachment starts with
 Assist off.
 
+### Boss repairs
+
+In a qualifying boss fight, Assist shows the reward on your first turn.
+For example, a ship at 5 of 11 hull on Normal can see
+
+```text
+BOSS REWARD · +2 max hull, then repair up to 8 hull. Win at 5/11 → 13/13.
+```
+
+The last number assumes you win with the hull and maximum you have now.
+A hit, repair or change to maximum hull can update the projection.
+The maximum gain includes difficulty and Adaptive Plating. The boss repair
+adds that gain to half the new maximum, rounded down, plus Heal Booster.
+Nanofiber Hull heals separately against the old cap first. Heal Booster
+applies to each heal. Neither can take you above the applicable maximum.
+
+Standard and Compact repeat the line when it changes. Use
+`observe_text(full=true)` for a refresher. Accessible keeps it visible.
+Assist skips this forecast for elites, final-zone bosses, battles without
+rewards and unverified rules. Other effects on the winning play can change
+the actual result.
+
 ### Gemini weapon swaps
 
 With Assist on, **AIM now** shows the active cannon and missile bay.

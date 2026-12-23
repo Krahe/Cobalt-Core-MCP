@@ -1,4 +1,4 @@
-"""Optional, read-only lane cues for an already validated combat observation.
+"""Optional lane and boss repair cues for a validated combat observation.
 
 Use only public part labels and the current intent path. An evade balance does
 not certify a move, and the exporter has no per-intent piercing observation.
@@ -334,9 +334,57 @@ def _movement(data, you, other, midrow):
     return text + notice
 
 
+def render_boss_repair(data: dict | None) -> str:
+    """Preview the ordinary nonfinal boss reward if the current hull holds."""
+    if (type(data) is not dict or data.get('phase') != 'player_turn'
+            or data.get('isPlayerTurn') is not True or any(str(k).startswith('err_') for k in data)):
+        return ''
+    fields = ('hull', 'hull_max', 'max_gain', 'plating', 'booster', 'nanofiber')
+    reward = data.get('_visible_boss_repair')
+    if (type(reward) is not dict or set(reward) != set(fields)
+            or any(type(reward[k]) is not int for k in fields)):
+        return ''
+    hull, cap, gain, plating, booster, nano = (reward[k] for k in fields)
+    ship, enemy = data.get('player'), data.get('enemy')
+    if (type(ship) is not dict or type(enemy) is not dict
+            or type(ship.get('hull')) is not int or ship['hull'] != hull
+            or type(ship.get('hullMax')) is not int or ship['hullMax'] != cap
+            or type(enemy.get('hull')) is not int or enemy['hull'] <= 0
+            or not 0 < hull <= cap <= 1_000_000 or not 0 < gain <= 1_000_000
+            or any(not 0 <= n <= 96 for n in (plating, booster, nano))):
+        return ''
+    # A rule is listed once per artifact key even if multiple copies are held.
+    # Never parse a translated description or infer ownership from old text.
+    rules = data.get('rules')
+    artifacts = rules.get('artifacts') if type(rules) is dict else None
+    if (type(artifacts) is not list or len(artifacts) > 96 or rules.get('unavailable')
+            or any(type(row) is not dict or type(row.get('key')) is not str for row in artifacts)):
+        return ''
+    keys = {row['key'] for row in artifacts}
+    counts = (('AdaptivePlating', plating), ('HealBooster', booster), ('NanofiberHull', nano))
+    if any((name in keys) != bool(n) for name, n in counts):
+        return ''
+
+    # In 1.2.9 Nanofiber heals against the OLD cap. AHullMax then changes
+    # the cap without healing. Each AHeal independently gets Heal Booster.
+    # Native max_gain already accounts for difficulty and Adaptive Plating.
+    first = nano * (1 + booster)
+    new_cap = cap + gain
+    repair = gain + new_cap // 2 + booster
+    projected = min(new_cap, min(cap, hull + first) + repair)
+    line = 'BOSS REWARD · '
+    if first:
+        line += f'Nanofiber Hull repairs up to {first} first. '
+    line += f'+{gain} max hull, then repair up to {repair} hull. Win at {hull}/{cap} → {projected}/{new_cap}.'
+    included = [name for name, n in (('Adaptive Plating', plating), ('Heal Booster', booster)) if n]
+    if included:
+        line += ' Includes ' + ' and '.join(included) + '.'
+    return line
+
+
 def render_combat_assist(data: dict | None) -> str:
     """Return the complete overlay for a single isolated observation."""
-    return prepare_combat_assist(data)[0]
+    return '\n'.join(filter(None, (prepare_combat_assist(data)[0], render_boss_repair(data))))
 
 
 def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[str, str]:
