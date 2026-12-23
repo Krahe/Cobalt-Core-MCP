@@ -35,7 +35,7 @@ from scene_state import SceneStateError, SceneStateReader, _menu_text, reward_wa
 from image_frames import ImageFrameError, changed_fraction, prepare_frame
 from input_outcome import GuardError, InputInterrupted, KnownInputRejection, input_transaction
 from text_economy import CombatTextHistory
-from map_text import MapTextHistory
+from map_text import MapTextHistory, map_checkpoint
 from rule_history import RulesTextHistory
 from attachment import AttachmentManager
 from flight_stats import DEFAULT_STATS_PATH, FlightRecorder, record_observation
@@ -294,6 +294,7 @@ class CobaltController:
         self.flip_state_available = False
         self.text_history = CombatTextHistory()
         self.map_text_history = MapTextHistory()
+        self._checkpoint_map = None
         self.rule_text_history = RulesTextHistory()
         self._last_text_proof = None
         self._last_speech = (None, ())
@@ -318,6 +319,7 @@ class CobaltController:
         self.map_text_history.reset()
         self.rule_text_history.reset()
         if attachment:
+            self._checkpoint_map = None
             self._crew_note_seen = False
 
     def _backend_diagnostics(self):
@@ -397,6 +399,7 @@ class CobaltController:
             self.receipt = None
             metadata.pop('frame_token', None)
             metadata.pop('expires_after_seconds', None)
+            metadata.pop('map_checkpoint', None)
             metadata.update(view_only=True, input_recovery_required=True,
                             input_recovery=recovery)
             if 'advance_ready' in metadata:
@@ -1277,6 +1280,13 @@ class CobaltController:
                             self.receipt = replace(self.receipt, zone_exits=exits)
                             result['map_targets'] = scene.map_targets(state.width, state.height,
                                 self.receipt.image_width, self.receipt.image_height)
+                            checkpoint = map_checkpoint(scene.data['map'], result['map_targets'])
+                            if checkpoint:
+                                # Local to the attachment, independent of geometry and
+                                # frame tokens. Never expose native identity or process IDs.
+                                if self._checkpoint_map is None or self._checkpoint_map[0] != context:
+                                    self._checkpoint_map = (context, secrets.token_hex(6))
+                                result['map_checkpoint'] = {**checkpoint, 'ref': self._checkpoint_map[1]}
                 except SceneStateError:
                     pass  # Text remains available; do not guess viewport geometry.
                 if self._is_setup(snapshot):

@@ -2,6 +2,9 @@
 
 This branch contains an offline candidate with [Gemini Assist](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps) and [boss repair previews](../docs/PILOT-REFERENCE.md#boss-repairs). The [released build](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and its checksums still refer to 3.42. Use [the 3.42 sources](https://github.com/Krahe/Cobalt-Core-MCP/tree/b61b854d8f964ecb940649ff87997272c69c8ac5/src) to reproduce that release.
 
+For a smaller model context, see [the host-side handoff guide](cobalt/ZONE-HANDOFF.md).
+The optional [Python helper](cobalt/zone_handoff.py) can replace old exchanges with a pilot-written letter and a verified current map.
+
 ## What to review
 
 | Question | Start here |

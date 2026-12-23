@@ -26,7 +26,7 @@ class ReleaseTests(unittest.TestCase):
             "b14829f37112e94665ccacdffcdf589d24038dd3983905001b00e773f1b59b3b": ("3.40", "0.3.40"),
             "cdfaa796d68c522bb9c9d8241333b3d728972578ed5189ec3e1bcbdf8c6ab5d1": ("3.41", "0.3.41"),
             "1dde0c692367aa17eba69ab55828315abe535cf9d24b16f0d5fe123054557ff3": ("3.42", "0.3.42"),
-            "b01afa58376960433687f1d9de0e6e3fa987a4729481aa7b41f5652bd3f99390": ("3.43", "0.3.43"),
+            "7a46571f3f0dbcb3e91fe9cb9df2ab7c656794c947046fa1b149c167459797e9": ("3.43", "0.3.43"),
         })
         for digest in cobalt._MANIFESTS:
             self.assertRegex(digest, r"^[0-9a-f]{64}$")

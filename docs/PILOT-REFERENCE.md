@@ -225,6 +225,13 @@ For a closer look, take `x` and `y` from the chosen `dialogue_targets.choices[].
 
 A fractured portrait can identify an unnamed speaker across backgrounds. In Standard or Accessible, arriving at some choices can include an illustration alongside the text targets. Use that frame’s token. A separate `observe()` replaces it.
 
+## Optional zone handoffs
+
+A custom client can use the [zone handoff helper](../src/cobalt/ZONE-HANDOFF.md)
+to shorten the conversation at a verified exit after boss rewards. The pilot
+can keep a short letter and a new full map. This does not click the exit.
+The client controls history and the feature is off by default.
+
 ## Returning to the title screen
 
 After a completed game, **Continue** may show the old jump number even when the next screen is crew selection. It can also resume an unfinished fight or reopen a previous defeat. Verify the [expected profile](WINDOWS.md#resume-the-same-pilot) and read the next frame. If the save looks unfamiliar, stop and ask the player.

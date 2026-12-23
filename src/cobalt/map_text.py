@@ -37,6 +37,40 @@ class PreparedMapText:
     _frame: _MapFrame | None = field(repr=False)
 
 
+def map_checkpoint(value, targets):
+    """Describe a settled map choice. This hint grants no input authority."""
+    if (type(value) is not dict or value.get('ready') is not True
+            or value.get('route') != 'MapRoute' or value.get('reason')
+            or value.get('zone_source') != 'localized_rule' or not targets):
+        return None
+    zone = value.get('zone')
+    if type(zone) is not str or not zone.strip() or zone.strip().lower() == 'unknown' or not zone.isprintable():
+        return None
+    # Work from the verified graph, before prose shortening. The same map
+    # can be reached by an advance with several preceding dialogue lines.
+    nodes = value['nodes']
+    current = [n for n in nodes if n['current']]
+    if len(current) != 1 or not current[0]['visited']:
+        return None
+    here = current[0]
+    choices = [n for n in nodes if n['enabled']]
+    ids = {n['id'] for n in choices}
+    if (not ids or {t['id'] for t in targets} != ids or len(ids) != len(targets)
+            or not ids.issubset(here['edges'])
+            or any(not n['reachable'] or n['visited'] for n in choices)):
+        return None
+    # A future exit elsewhere in the graph, a wormhole, a boss reward menu
+    # or an unavailable target does not establish the end of a zone.
+    kinds = {n['type'] for n in choices}
+    if here['type'] == 'boss' and kinds == {'exit'}:
+        kind = 'zone_end'
+    elif 'boss' in kinds:
+        kind = 'before_boss'
+    else:
+        kind = 'route'
+    return {'zone': zone, 'node': here['id'], 'kind': kind}
+
+
 def _known_frame(snapshot, context):
     """Copy the known display contract into immutable values, or decline reuse.
 

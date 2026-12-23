@@ -20,6 +20,7 @@ BUNDLE_FILES = (
     'resolution_state.py', 'input_outcome.py', 'image_frames.py',
     'text_economy.py', 'map_text.py', 'rule_history.py', 'flight_stats.py', 'receipt_format.py',
     'flight_stats_report.py', 'rig_config.py', 'check_mcp.py',
+    'zone_handoff.py', 'ZONE-HANDOFF.md',
     'state-export-mod/state_reader.py', 'state-export-mod/midrow_tactics.py',
     'state-export-mod/dist/HuginStateExport/HuginStateExport.dll',
     'state-export-mod/dist/HuginStateExport/nickel.json',

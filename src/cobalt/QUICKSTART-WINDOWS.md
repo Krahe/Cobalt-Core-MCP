@@ -58,6 +58,13 @@ Eight newer offers expire an old ID. Disconnecting the bridge clears unsaved off
 
 The bridge records a `flight` only when it sees a verified result in text. It skips exact duplicates. Looking at a results screenshot alone can leave a flight unrecorded. Journal entries are never replayed automatically. If a journal warning appears after a move, check the game again. Never repeat an input to fix a missing record.
 
+## Optional zone handoffs
+
+For smaller context windows, see [zone handoffs](ZONE-HANDOFF.md).
+A client can let its pilot write a short letter on the map after boss rewards.
+This is off by default and requires client support. Compact text only changes
+how much the bridge repeats.
+
 ## Decision time
 
 The rig gives players up to **five minutes (300 seconds)** to act on a
