@@ -52,27 +52,30 @@ def _target(ship, parts, x, *, enemy=False):
 
 
 def _strength(intent, part):
-    # dmg already includes the producer's bonuses. Never add statuses again,
-    # apply the pilot's Pierce artifacts, or multiply by a volley count.
+    # Return the per-hit label and a definite nominal value, if known. dmg
+    # already includes bonuses. Count volley shots only in the subtotal.
     dmg = intent.get('dmg')
     if type(dmg) is not int or dmg < 0:
-        return 'strength unknown'
+        return 'strength unknown', None
     if intent.get('dmgRaw'):
-        return f'base {dmg}, strength unknown'
+        return f'base {dmg}, strength unknown', None
     trait = part.get('m', 'none')
     if trait == 'none':
-        return str(dmg)
+        return str(dmg), dmg
     if dmg > 0:
         if trait == 'weak':
-            return f'{dmg}+1={dmg+1}'
+            return f'{dmg}+1={dmg+1}', dmg + 1
         if trait == 'brittle':
-            return f'{dmg}×2={dmg*2}'
+            return f'{dmg}×2={dmg*2}', dmg * 2
         if trait == 'armor':
-            return f'{dmg}−1={dmg-1} if nonpiercing'
-    return 'adjustment unknown'
+            # The exporter cannot certify piercing. Keep the conditional
+            # arithmetic in the lane but never put it in a definite total.
+            return f'{dmg}−1={dmg-1} if nonpiercing', None
+    return 'adjustment unknown', None
 
 
-def _incoming(source, intent, ship, parts, midrow):
+def _incoming(source, intent, ship, parts, midrow, delta=0):
+    """One fixed cannon lane against the current or translated ship."""
     x, hits = intent['tx'], intent.get('hits', 1)
     if type(x) is not int or type(hits) is not int or hits < 1:
         raise ValueError
@@ -80,30 +83,58 @@ def _incoming(source, intent, ship, parts, midrow):
     blocker = intent.get('blk')
     if x in midrow or 'blk' in intent:
         if x in midrow and _name(blocker) and blocker == midrow[x]['k']:
-            return lane + blocker + ' in path, contact uncertain'
-        return lane + 'path uncertain'
-    hit, label = _target(ship, parts, x)
-    if hit is None or hit != intent.get('hit'):
-        return lane + 'target uncertain'
-    if hit == 'miss' or parts[x].get('invincible'):
-        return lane + label
+            return lane + blocker + ' in path, contact uncertain', None
+        return lane + 'path uncertain', None
+    current, label = _target(ship, parts, x)
+    if current is None or current != intent.get('hit'):
+        return lane + 'target uncertain', None
+    # The producer's hit proof is for the original position only. Translating
+    # the receiver never moves the source, shifts an object or changes aim.
+    hit = current
+    if delta:
+        hit, label = _target(ship, parts, x - delta)
+    if hit is None:
+        return lane + 'target uncertain', None
+    part = parts.get(x - delta)
+    anchored = source['x'] == x and _name(source['t'])
+    if hit == 'miss' or part.get('invincible'):
+        return lane + label, 0 if anchored else None
     # An attack intent belongs to its source column even on an empty
     # part. Only the receiver's empty part establishes a gap in the path.
     if source['t'] == 'empty':
         label += ' (attack from empty column)'
         if source.get('off'):
-            return lane + label + ' (marked off, contact uncertain)'
+            return lane + label + ' (marked off, contact uncertain)', None
     elif source.get('off'):
-        return lane + label + ' (source inactive, contact uncertain)'
+        return lane + label + ' (source inactive, contact uncertain)', None
     status = ship['status']
     if status.get('autododgeLeft', 0) > 0 or status.get('autododgeRight', 0) > 0:
-        return lane + label + ' (autododge, contact uncertain)'
+        return lane + label + ' (autododge, contact uncertain)', None
     if status.get('perfectShield', 0) > 0:
-        return lane + label + ' (perfectShield may block)'
-    if hits > 1 and parts[x].get('stun') == 'breakable':
-        return lane + label + ' (later contact uncertain)'
-    value = _strength(intent, parts[x])
-    return lane + label + (', ' if 'unknown' in value else ', damage ') + value
+        return lane + label + ' (perfectShield may block)', None
+    if hits > 1 and part.get('stun') == 'breakable':
+        return lane + label + ' (later contact uncertain)', None
+    value, amount = _strength(intent, part)
+    detail = lane + label + (', ' if 'unknown' in value else ', damage ') + value
+    return detail, amount * hits if anchored and amount is not None else None
+
+
+def _subtotal(lanes):
+    """An unresolved lane cannot be silently counted as zero."""
+    total = 0
+    for _, damage in lanes:
+        if damage is None:
+            return '?'
+        total += damage
+    return str(total)
+
+
+def _defense(ship):
+    pools = [ship.get(k) for k in ('tempShield', 'shield', 'hull')]
+    if any(type(n) is not int or n < 0 for n in pools):
+        return ''
+    empty = ' · Evade 0' if ship.get('evade') == 0 else ''
+    return f' · {pools[0]} temp + {pools[1]} shield · hull {pools[2]}' + empty
 
 
 def _hit_order(player, enemy):
@@ -254,25 +285,28 @@ def _move_label(card, index):
     return f'{name} [{detail}]'
 
 
-def _movement(data, you, other, midrow):
+def _movement(data, you, other, midrow, attacks):
     """Project one visible displacement only. Do not predict card resolution."""
     limits = data.get('_move_limits')
     if limits is None:
-        return ''
+        return '', ''
     player, hand = data['player'], data['hand']
     origin, end = min(you), max(you)
     if (player.get('x') != origin or not 1 <= len(you) <= 256
             or list(you) != list(range(origin, end + 1)) or type(hand) is not list):
-        return ''
+        return '', ''
     guns = [x for x, part in you.items() if part['t'] == 'cannon' and not part.get('off')]
     left, right = limits
+    if (left is not None and (type(left) is not int or left > origin)
+            or right is not None and (type(right) is not int or right < end)):
+        return '', ''
     status = player['status']
     hermes, stall, lock = (status.get(k, 0) for k in ('hermes', 'engineStall', 'lockdown'))
     if any(type(v) is not int or v < 0 for v in (hermes, stall, lock)):
-        return ''
+        return '', ''
     block = 'Anchor' if any(card['key'] == 'TrashAnchor' for card in hand) else 'Lockdown' if lock else ''
 
-    def project(direction, magnitude):
+    def project(direction, magnitude, *, evade=False):
         step = direction + str(magnitude)
         if magnitude and (block or stall):
             return step + ' → stay (' + (block or 'spends 1 Engine Stall') + ')'
@@ -282,10 +316,15 @@ def _movement(data, you, other, midrow):
             delta = max(delta, left - origin)
         if right is not None:
             delta = min(delta, right - end)
-        row = f'{step} → ship x{origin + delta}..{end + delta}'
+        span = f'x{origin + delta}..{end + delta}'
+        if evade and attacks:
+            total = _subtotal(_incoming(p, p['i'], player, you, midrow, delta) for p in attacks)
+            row = f'{step} {span} → {total} dmg'
+        else:
+            row = f'{step} → ship {span}'
         if delta != requested:
             row += ' (wall)'
-        if guns:
+        if guns and (not evade or not attacks or hermes or left is not None or right is not None):
             row += (' · cannon ' if len(guns) == 1 else ' · cannons ') + ' · '.join(
                 _lane(data['enemy'], other, midrow, x + delta) for x in guns)
         return row
@@ -310,28 +349,63 @@ def _movement(data, you, other, midrow):
         else:
             value = project(direction, magnitude)
         rows.append('  ' + ', '.join(names) + ' ' + label + ' ' + value)
-    if player.get('evade', 0) > 0:
+    evade = ''
+    stock = player.get('evade')
+    if type(stock) is int and stock > 0:
         if block:
-            rows.append(f'  Evade blocked by {block} (no spend)')
+            evade = f'Evade blocked by {block} (no spend)'
         elif stall:
-            rows.append('  Evade → stay (spends 1 Evade and 1 Engine Stall)')
-        elif hermes or left is not None or right is not None:
-            rows.append('  Evade ' + ' / '.join(project(d, 1 + hermes) for d in ('L', 'R')))
+            evade = 'Evade → stay (spends 1 Evade and 1 Engine Stall)'
+        else:
+            options = ' / '.join(project(d, 1 + hermes, evade=True) for d in ('L', 'R'))
+            if attacks:
+                evade = f'Evade {stock} (cost 1, fixed cannon lanes) · ' + options
+            else:
+                evade = f'Evade {options} (cost 1 of {stock})'
+        if not attacks and evade and (block or stall or hermes or left is not None or right is not None):
+            rows.append('  ' + evade)
+            evade = ''
     if not rows:
-        return ''
+        return evade, ''
     header = 'MOVE now · first move, current lanes before triggers'
     if flip_available:
         header += ' · flip via right-click'
     text = '\n'.join([header, *rows])
     if len(text) <= 1536:
-        return text
+        return evade, text
     # Never cut a random move between its two alternatives.
     notice = '\n  More moves omitted (display limit).'
     text = header
     for row in rows:
         if len(text) + 1 + len(row) + len(notice) <= 1536:
             text += '\n' + row
-    return text + notice
+    return evade, text + notice
+
+
+def _guide(aim, order, incoming, player, evade, movement):
+    """Fit the original aim and per-hit guide before adding optional detail."""
+    base = list(aim)
+    if order:
+        base.append(order)
+    detail = []
+    headers = ['']
+    if incoming:
+        head = f'INCOMING cannons now · {_subtotal(incoming)} before shields'
+        headers = [head + _defense(player), head]
+        detail = ['  Per hit · ' + ' · '.join(label for label, _ in incoming)]
+    for header in headers:
+        lines = base + ([header] if header else [])
+        plain = '\n'.join(lines + detail)
+        if len(plain) > 1536:
+            continue
+        if evade:
+            if len(plain) + 1 + len(evade) <= 1536:
+                plain = '\n'.join(lines + [evade] + detail)
+            elif len(evade) + 1 + len(movement) <= 1536:
+                # A busy board can still fit Evade in the movement allowance.
+                movement = '\n'.join(filter(None, (evade, movement)))
+        return '\n'.join(filter(None, (plain, movement)))
+    return None
 
 
 def render_boss_repair(data: dict | None) -> str:
@@ -398,43 +472,35 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
         midrow = _columns(data['midrow'])
         if not you or not other:
             return '', ''
-        aim, incoming = [], []
+        aim = []
         for x, part in sorted(you.items()):
             if part['t'] != 'cannon' or part.get('off'):
                 continue
             aim.append(_lane(enemy, other, midrow, x))
-        for source in other.values():
-            intent = source.get('i', {})
-            if intent.get('k') == 'attack':
-                incoming.append(_incoming(source, intent, player, you, midrow))
+        attacks = [p for p in other.values() if p.get('i', {}).get('k') == 'attack']
+        incoming = [_incoming(p, p['i'], player, you, midrow) for p in attacks]
+        try:
+            evade, movement = _movement(data, you, other, midrow, attacks)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            evade = movement = ''
         lines = []
         if aim:
             guns = 'cannon' if len(aim) == 1 else 'cannons'
             lines.append('AIM now · your ' + guns + ' ' + ' · '.join(aim))
         order = _hit_order(player, enemy)
-        if order and order != previous_order:
-            lines.append(order)
-        if incoming:
-            lines.append('INCOMING cannons now (nominal per hit before shields, visible traits only) · '
-                         + ' · '.join(incoming))
-        text = '\n'.join(lines)
-        if len(text) > 1536:
-            return '', ''
+        reminder = order if order != previous_order else ''
         # Replace only the current aim line. Missing or inconsistent optional
         # data must never suppress ordinary aim, incoming damage or movement.
         if aim and data.get('_visible_gemini') is not None:
             try:
                 pair = _gemini_aim(data, you, other, midrow)
                 if pair:
-                    expanded = '\n'.join(pair + lines[1:])
-                    if len(expanded) <= 1536:
-                        text = expanded
+                    text = _guide(pair, reminder, incoming, player, evade, movement)
+                    if text is not None:
+                        return text, order
             except (AttributeError, KeyError, TypeError, ValueError):
                 pass
-        try:
-            movement = _movement(data, you, other, midrow)
-        except (AttributeError, KeyError, TypeError, ValueError):
-            movement = ''
-        return '\n'.join(filter(None, (text, movement))), order
+        text = _guide(lines, reminder, incoming, player, evade, movement)
+        return (text, order) if text is not None else ('', '')
     except (AttributeError, KeyError, TypeError, ValueError):
         return '', ''

@@ -1,6 +1,6 @@
 # Cobalt Core MCP on Windows
 
-**Setup 2 · Bridge 3.43 · HuginStateExport 0.3.43** · December 22, 2026
+**Setup 2 · Bridge 3.44 · HuginStateExport 0.3.44** · December 23, 2026
 
 [Install](#install) · [Optional pilot journals](#optional-pilot-journals) · [Connect and launch](#connect-and-launch) · [Troubleshooting](#troubleshooting) · [Reading the board](#reading-the-board)
 
@@ -61,7 +61,9 @@ The bridge records a `flight` only when it sees a verified result in text. It sk
 ## Optional zone handoffs
 
 For smaller context windows, see [zone handoffs](ZONE-HANDOFF.md).
-A client can let its pilot write a short letter on the map after boss rewards.
+A client can let its pilot write a letter with plans, memories and lessons
+on the map after boss rewards. Guarded mode also allows earlier breaks
+when the conversation needs space.
 This is off by default and requires client support. Compact text only changes
 how much the bridge repeats.
 
@@ -114,7 +116,7 @@ return to the list or choose an upgrade to apply it.
    | Third argument, named pilot only | `--pilot` |
    | Fourth argument, named pilot only | Copy the generated value exactly, including after a switch. |
 
-   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.43`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
+   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.44`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
 
 2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache in the selected test profile. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future launches reuse this profile.
 
@@ -152,8 +154,19 @@ selection and overlays. A failed text read clears the old token. Cropping also
 clears it. Crop in the same detail as the source image.
 
 In a fight, **AIM now** shows where current cannon columns line up.
-**INCOMING** shows the visible attack value per hit before shields.
-For example, `x4 → your cannon(weak), damage 3+1=4` means the current shot lines up with
+**INCOMING** adds up visible cannon damage before shields, then lists each hit.
+With Evade available, compare the ship's current position with one move
+left or right. For example, a ship at x7..11 might see
+
+```text
+INCOMING cannons now · 5 before shields · 0 temp + 1 shield · hull 9
+Evade 1 (cost 1, fixed cannon lanes) · L1 x6..10 → 4 dmg / R1 x8..12 → 7 dmg
+```
+
+The enemy cannons stay in their columns in this comparison. Moving the
+ship changes which parts are underneath. All three numbers include each shot
+in a volley and use visible traits only. A `?` means the subtotal is uncertain. Check the paths below.
+The line `x4 → your cannon(weak), damage 3+1=4` means the current shot lines up with
 a weak part at x4. Blockers, piercing, triggered effects and later movement
 can change the outcome. The numbers cover current cannon intents only.
 An enemy can show an attack from an empty column. The incoming cue keeps
@@ -166,8 +179,9 @@ For example, `R3 → ship x6..10 · cannon x8 → enemy missile bay` shows
 where the ship and its currently active cannon would line up. The displayed
 distance already reflects Heat, flips and Hermes. A random direction shows
 both possibilities. Visible walls limit the ship's span, including empty
-slots. An Evade line appears for a movement bonus, a visible wall or a
-blocker. Engine Stall can spend an Evade without moving the ship.
+slots. The preview uses current positions before triggers. Wall damage,
+missiles and drones are separate. Engine Stall can spend an Evade without
+moving the ship. Anchor and Lockdown can block Evade without a spend.
 
 Read the name and the bracketed icons next to each ID. In a movement row,
 `flip=base` and `flip=flipped` identify the current face and a verified

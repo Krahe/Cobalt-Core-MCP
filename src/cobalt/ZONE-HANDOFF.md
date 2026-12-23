@@ -6,7 +6,13 @@ The pilot can take a break after a zone, with the story and rewards still in mem
 
 **Off by default.** The Cobalt bridge can report a good moment for a break. Only the client that owns the model conversation can shorten it. Installing this ZIP, choosing Compact text, turning on Assist or enabling a journal does not enable automatic handoffs. No new MCP tool is required.
 
-If you use a regular chat app, you can ask the pilot to leave a short note after collecting boss rewards, while the exit is visible. Keep the game and the MCP connection open. Use your client's own compaction feature if it offers one. Have the pilot call `observe_text(full=true)` before acting again. Do not carry over old input tokens. A full refresh also helps after a client-initiated reset.
+If you use a regular chat app, you can ask the pilot to leave a letter after collecting boss rewards, while the exit is visible. Keep the game and the MCP connection open. Use your client's own compaction feature if it offers one. Have the pilot call `observe_text(full=true)` before acting again. Do not carry over old input tokens. A full refresh also helps after a client-initiated reset.
+
+## What goes in a letter?
+
+The pilot writes to their future self in their own voice. Along with the state of the ship and open plans, there is room for a scene they care about and a lesson they learned. What did they try, what changed and what remains a guess? A pilot might keep a favorite line of dialogue or the moment a combo finally worked. They choose what to carry forward. Keep personal information, receipts and private reasoning out of the letter.
+
+The newest letter replaces the previous one. The helper never adds a separate transcript or writes to a journal.
 
 ## Choose a policy for a custom client
 
@@ -14,10 +20,12 @@ If you use a regular chat app, you can ask the pilot to leave a short note after
 | --- | --- |
 | `Policy()` | Never. The helper returns the request unchanged. |
 | `Policy("zones")` | Once per verified exit, after the boss and its rewards, before leaving. |
-| `Policy("guarded")` | Same exit breaks plus earlier map breaks if the current input reaches 110,000 tokens, or 55,000 with a boss reachable. |
-| `Policy("guarded", skip_recent_below=100_000)` | As above, but skip an exit after an earlier break in that zone if fewer than 100,000 tokens are in use now. |
+| `Policy("guarded")` | Break at a zone exit, or earlier on the map at 118,000 input tokens (115,000 when a boss is reachable). Skip an exit if there was an earlier break in the same zone and usage is now below 50,000. |
+| `Policy("guarded", map_at=110_000, boss_at=55_000, skip_recent_below=0, note_limit=6_000)` | Restore the more frequent 3.43 breaks and previous letter budget. |
 
 The guarded defaults are a starting point for a 200,000-token window with 24,000 tokens reserved for the next answer and room for unexpected growth. A single boss can use more than a normal fight. These thresholds are estimates. A long fight can still run past the usable budget. The helper pauses at the guard if no safe map is available. It never decides to compact in combat.
+
+A boss, including the last one, only prompts an early letter when the counter reaches `boss_at`. At 102,000 tokens, a pilot can enter with the recent story intact. At 115,000 the pilot writes first. Allow for the fight, the ending and any interviews when choosing that threshold. Reduce it for a pilot with particularly long turns. Choose `skip_recent_below=0` to keep every exit break.
 
 For a 256k window try `Policy("guarded", window=256_000, map_at=150_000, boss_at=150_000)`. A pilot using a larger window may prefer to keep the whole story. Set limits to match your actual model and client overhead.
 
@@ -51,7 +59,7 @@ messages = request["messages"]  # Use these as the history for future turns.
 ```
 
 - `count_request_input(request)` returns a nonnegative integer for the entire proposed input, including tool definitions, images, message overhead and cached input. Use a provider counter or a conservative upper bound. Configure exactly one of `max_tokens` and `max_completion_tokens` for decisions. The helper reserves at least that much space.
-- `ask_pilot_without_executing_tools(request)` makes one separate, budgeted request to the **same pilot** and returns the first choice dictionary with `finish_reason` and `message`. The helper sets `tool_choice="none"` and a 6,000-token output ceiling including any reasoning. Honor the operator's model and spending limits and count the letter in the bill. Do not execute tools, auto-retry or silently switch models. A refusal, incomplete answer or STOP pauses the flight.
+- `ask_pilot_without_executing_tools(request)` makes one separate, budgeted request to the **same pilot** and returns the first choice dictionary with `finish_reason` and `message`. The helper sets `tool_choice="none"` and an 8,000-token output ceiling including any reasoning. This is a ceiling, never a minimum length. Choose `note_limit` to fit the client and leave room for the prompt within `reserve`. Honor the operator's model and spending limits and count the letter in the bill. Do not execute tools, auto-retry or silently switch models. A refusal, incomplete answer or STOP pauses the flight.
 - `read_full_map(*, full)` calls `observe_text(full=True)` on the same connection. Return the decoded, successful direct frame. Raise on an MCP error. The helper checks the map reference, location, kind and enabled target IDs and requires a fresh frame token. Only the pilot may choose the next action.
 
 Use one call at a time. The last exchange must be an assistant function call followed by its matching `role="tool"` result with JSON text from the game. Keep the bridge's original tool names. When forwarding a game screenshot as a separate user message, give that message the reserved name `cobalt_game_image`. Never use this label for operator instructions. System, developer and operator messages are retained, including instructions received during play. The new letter replaces its predecessor, so the pilot should carry forward whatever still matters to them. Save the returned history exactly, without editing the handoff message between turns.

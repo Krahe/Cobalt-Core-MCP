@@ -2,6 +2,10 @@
 
 This is a tester build for two Windows x64 installations. It is a separate project from either game. It does not include a game, AI model, model subscription, game installer, VM management server or the ITB campaign runner.
 
+## Relay 0.1.16
+
+This preview adds the Cobalt Core MCP 3.44 Windows manifest and keeps the eleven pins for 3.33 through 3.43. Offline tests check all twelve digests. For each release, a simulated bridge offers ten tools with journals off and thirteen with a named pilot. The 3.44 fixture supports both saved and temporary photo lookups. These checks do not exercise live gameplay or VM pairing.
+
 ## Relay 0.1.15
 
 This preview adds the exact Cobalt Core MCP 3.43 Windows manifest and keeps the ten earlier pins for 3.33 through 3.42. Offline tests check the eleven digests and simulate each bridge with journals off and with a named pilot. The 3.43 fixture uses the same two photo identifiers as 3.42. The suite also covers the Into the Breach 0.1.1 kit and the two-tool flight interface. Live gameplay and VM pairing remain untested for this version.

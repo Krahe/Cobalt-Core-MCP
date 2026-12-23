@@ -81,7 +81,10 @@ class ZoneTest(unittest.TestCase):
         self.assertEqual(len(self.requests), 1)
         letter = self.requests[0]
         self.assertEqual(letter['tool_choice'], 'none')
-        self.assertEqual(letter['max_tokens'], 6000)
+        self.assertEqual(letter['max_tokens'], 8000)
+        self.assertIn('your own voice', letter['messages'][-1]['content'])
+        self.assertIn('what you actually saw change', letter['messages'][-1]['content'])
+        self.assertIn('Carry forward earlier memories', letter['messages'][-1]['content'])
         self.assertIn('Goodbye!', str(letter['messages']))
         self.assertIn('exit is available', letter['messages'][-1]['content'])
         self.assertEqual(short['messages'][:2], before['messages'][:2])
@@ -124,7 +127,7 @@ class ZoneTest(unittest.TestCase):
     def test_fixed_skips_approach_guarded_moves_break_and_skips_short_followup(self):
         approach = completed_request(frame(kind='before_boss'))
         self.assertIs(self.checkpoint(approach),approach)
-        self.controller = ZoneHandoffs(Policy('guarded', skip_recent_below=100000))
+        self.controller = ZoneHandoffs(Policy('guarded', boss_at=55000, skip_recent_below=100000))
         self.used = 54999
         self.assertIs(self.checkpoint(approach),approach)
         self.used = 55000
@@ -142,9 +145,9 @@ class ZoneTest(unittest.TestCase):
         self.controller = ZoneHandoffs(Policy('guarded', skip_recent_below=100000))
         req = completed_request(frame(kind='route'))
         self.fresh = frame(kind='route',token='new-route-token')
-        self.used = 109999
+        self.used = 117999
         self.assertIs(self.checkpoint(req),req)
-        self.used = 110000
+        self.used = 118000
         self.assertIsNot(self.checkpoint(req),req)
         self.used = 177000
         with self.assertRaises(HandoffPaused):
@@ -246,6 +249,7 @@ class ZoneTest(unittest.TestCase):
 
     def test_long_boss_still_ends_its_zone_with_a_letter(self):
         self.controller=ZoneHandoffs(Policy('guarded', skip_recent_below=100000))
+        self.used = 115000
         enter=frame(kind='before_boss')
         enter['map_checkpoint']['node']='node:2,8'
         self.fresh=deepcopy(enter)
@@ -269,7 +273,7 @@ class ZoneTest(unittest.TestCase):
         self.controller=ZoneHandoffs(Policy('guarded', skip_recent_below=100000))
         f=frame(kind='route')
         f['map_checkpoint']['node']='node:0,6'
-        self.used=110000
+        self.used=118000
         self.fresh=deepcopy(f)
         self.fresh['frame_token']='fresh-route'
         self.checkpoint(completed_request(f))
@@ -294,8 +298,8 @@ class ZoneTest(unittest.TestCase):
         self.assertEqual(len(self.requests),2)
         self.assertEqual(len(self.reads),2)
 
-    def test_guarded_by_default_keeps_every_exit_even_with_recent_break(self):
-        self.controller = ZoneHandoffs(Policy('guarded'))
+    def test_opt_in_every_exit_even_with_recent_break(self):
+        self.controller = ZoneHandoffs(Policy('guarded', boss_at=55000, skip_recent_below=0))
         approach = frame(kind='before_boss')
         approach['map_checkpoint']['node'] = 'node:3,8'
         self.fresh = deepcopy(approach)
@@ -306,3 +310,48 @@ class ZoneTest(unittest.TestCase):
         self.checkpoint(completed_request(frame()))
         self.assertEqual(len(self.requests), 2)
         self.assertIn('exit is available', self.requests[-1]['messages'][-1]['content'])
+
+    def test_guarded_preserves_the_approach_when_it_fits_and_still_guards_long_ones(self):
+        self.controller = ZoneHandoffs(Policy('guarded'))
+        boss = frame('???', kind='before_boss')
+        req = completed_request(boss)
+        original = deepcopy(req)
+        for self.used in (55000, 101510, 114999):
+            self.assertIs(self.checkpoint(req), req)
+        self.assertEqual(req, original)
+        self.assertFalse(self.requests or self.reads)
+        self.used = 115000
+        self.fresh = frame('???', kind='before_boss', token='new')
+        self.assertIsNot(self.checkpoint(req), req)
+        self.assertEqual(len(self.requests), 1)
+
+    def test_default_guarded_skips_only_a_small_exit_after_an_early_letter(self):
+        self.controller = ZoneHandoffs(Policy('guarded'))
+        early = frame(kind='route')
+        early['map_checkpoint']['node'] = 'node:2,0'
+        self.fresh = deepcopy(early)
+        self.fresh['frame_token'] = 'fresh-early'
+        self.used = 122915
+        self.checkpoint(completed_request(early))
+        end = completed_request(frame())
+        self.used = 49999
+        self.assertIs(self.checkpoint(end), end)
+        self.used = 50000
+        self.fresh = frame(token='new-end')
+        self.assertIsNot(self.checkpoint(end), end)
+        self.assertEqual(len(self.requests), 2)
+        self.used = 16000
+        second = completed_request(frame('Sapphire Cluster'))
+        self.fresh = frame('Sapphire Cluster', token='second-end')
+        self.assertIsNot(self.checkpoint(second), second)
+
+    def test_expanded_letter_still_fits_actual_envelope_or_pauses_before_billing(self):
+        self.used = 192001
+        with self.assertRaises(HandoffPaused):
+            self.checkpoint(completed_request(frame()))
+        self.assertFalse(self.requests or self.reads)
+        self.controller = ZoneHandoffs(Policy('zones', note_limit=6000))
+        req = completed_request(frame())
+        req['max_completion_tokens'] = req.pop('max_tokens')
+        self.assertIsNot(self.checkpoint(req), req)
+        self.assertEqual(self.requests[-1]['max_completion_tokens'], 6000)
