@@ -21,7 +21,9 @@ import zlib
 
 _CLAIM = ".itb-relay-owner"
 _TIMEOUT = 140
-_FRESH = 120
+# Time to inspect a view and decide. The execution budget in _controls
+# still applies independently after the player submits a batch.
+_FRESH = 300
 _CONFIG = "Select one fresh, unoccupied, ready ITB campaign flight."
 _STOP = "ITB session stopped. Delivery may be uncertain. Do not retry. Ask the operator to inspect the game."
 _INVALID = "Invalid ITB arguments. Check the tool schema and allowed game controls."
@@ -227,7 +229,7 @@ class ItbGame:
          "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
         {"name": "itb_act",
          "description": (
-             "Use the latest moment within 120 seconds. Returns a fresh image and moment. "
+             f"Use the latest moment within {_FRESH} seconds. Returns a fresh image and moment. "
              "Click XY board cell (0-7 each) or x,y image pixel (0-767,0-431). Prefix h to hover, "
              "r for right click. Drag dx,y,x,y. Keys " + " ".join(_KEYS) +
              ". Wait wN in ms (0-8000 each, 22000 total). Check atSXY or readySXY, spentS "

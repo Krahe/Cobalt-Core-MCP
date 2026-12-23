@@ -52,6 +52,28 @@ Suppose your own drone sits in front of your cannon. The example in the status g
 
 In Standard and Compact, **HIT ORDER** appears when first relevant in a fight, when the rule changes or returns, and after an interruption. Accessible repeats it while relevant. Use `observe_text(full=true)` to refresh the rule with Assist enabled.
 
+### Gemini weapon swaps
+
+With Assist on, **AIM now** shows the active cannon and missile bay.
+**NEXT swap** shows the other pair on this same board. For example, with
+Gemini Core Booster installed, you might see
+
+```text
+AIM now · RED cannon x8 → enemy missile bay · bay x7 clear · Booster +1 damage
+NEXT swap (same positions) · BLUE cannon x10 → outside enemy ship · bay x11 clear · Booster −1 damage, stun
+```
+
+An ordinary card resolves on the current side, then swaps the pair. Even a
+zero-cost card or a shield card swaps sides. Spending Evade moves the ship
+without swapping. Flipping a card in hand also leaves the active side alone.
+Admin Deploy swaps before its free play. If that card plays, it swaps again.
+
+The colors follow the actual parts after a shuffle. The Booster modifiers
+are already in the current attack icons. Stun still needs an eligible hit.
+The bay label describes its column, including any object there. Recheck the
+board after movement, offsets or other triggers. If the two pairs cannot be
+verified, Assist keeps its usual aim line.
+
 ### Compare movement cards
 
 These two example cards both move right two columns. Check the bracketed text beside each ID before choosing one.
@@ -138,7 +160,7 @@ If the prompt is still appearing, wait briefly and observe again. If you see a r
 
 **After a shuffle, aim from the current parts row.** The `SHIP RULE` line describes the original ship. During our test, Artemis still spanned x7 through x11, but the cannon moved from x9 to x10. Use the `parts` line under `YOU` or request a full frame to check where it is now.
 
-- The two endpoints of an x range are included. An empty slot can let a hit pass through. Check active parts after each card on Gemini. An enemy can have an intent at a cannon, bay or even an empty part. Follow the explicit intent.
+- The two endpoints of an x range are included. An empty slot can let a hit pass through. On Gemini, [compare the active pair with the next swap](#gemini-weapon-swaps). An enemy can have an intent at a cannon, bay or even an empty part. Follow the explicit intent.
 - **Launch unknown object** leaves the payload hidden until it appears. The deploy row lists active missile bays. Other parts can launch. Recheck the target after deployment.
 - **COLLISION if unchanged** can appear when a drone card in hand would launch into a column occupied by another drone. For example, two ordinary Attack Drones with no bubbles destroy each other, even if both belong to you. Check again after moving the ship or shifting the drones. Destruction effects can change what happens next.
 - A grouped effect at `x[-2,3,8]` applies separately at those columns. Different sizes and protections remain distinct. A delta describes two layouts. An object at the same x may have been replaced. Use the current missile and drone lines to check aim.

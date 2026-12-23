@@ -33,7 +33,7 @@ class BuildTests(unittest.TestCase):
                     self.assertIn('Game VM Relay ' + VERSION, z.read(name).decode('utf8'))
                 self.assertEqual(set(z.namelist()),set(manifest['files'])|{'MANIFEST.json'})
                 self.assertEqual({name for name in z.namelist() if name.endswith('.py')},
-                    {'Relay.py','relay/__init__.py','relay/cobalt.py','relay/itb.py','relay/app.py',
+                    {'Relay.py','relay/__init__.py','relay/cobalt.py','relay/itb.py','relay/itb_kit.py','relay/app.py',
                      'relay/secure.py','relay/packages.py','relay/stdio.py','relay/channel.py'})
                 for name,h in manifest['files'].items():
                     data=z.read(name)

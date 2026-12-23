@@ -1,6 +1,6 @@
 # Cobalt Core MCP on Windows
 
-**Setup 2 · Bridge 3.42 · HuginStateExport 0.3.42** · December 20, 2026
+**Setup 2 · Bridge 3.43 · HuginStateExport 0.3.43** · December 22, 2026
 
 [Install](#install) · [Optional pilot journals](#optional-pilot-journals) · [Connect and launch](#connect-and-launch) · [Troubleshooting](#troubleshooting) · [Reading the board](#reading-the-board)
 
@@ -107,7 +107,7 @@ return to the list or choose an upgrade to apply it.
    | Third argument, named pilot only | `--pilot` |
    | Fourth argument, named pilot only | Copy the generated value exactly, including after a switch. |
 
-   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.42`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
+   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.43`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
 
 2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache in the selected test profile. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future launches reuse this profile.
 
@@ -193,6 +193,30 @@ it with `mode="standard"`, `"compact"` or `"accessible"`. The setting stays on
 until you set `assist=false` on either observation or the bridge reattaches.
 Check `status` for `assist` and `text_mode`. A fresh attachment starts with
 Assist off.
+
+### Gemini weapon swaps
+
+With Assist on, **AIM now** shows the active cannon and missile bay.
+**NEXT swap** shows the other pair on this same board. For example, with
+Gemini Core Booster installed, you might see
+
+```text
+AIM now · RED cannon x8 → enemy missile bay · bay x7 clear · Booster +1 damage
+NEXT swap (same positions) · BLUE cannon x10 → outside enemy ship · bay x11 clear · Booster −1 damage, stun
+```
+
+An ordinary card resolves on the current side, then swaps the pair. Even a
+zero-cost card or a shield card swaps sides. Spending Evade moves the ship
+without swapping. Flipping a card in hand also leaves the active side alone.
+Admin Deploy swaps before its free play. If that card plays, it swaps again.
+
+The colors follow the actual parts after a shuffle. The Booster modifiers
+are already in the current attack icons. Stun still needs an eligible hit.
+The bay label describes its column, including any object there. Recheck the
+board after movement, offsets or other triggers. If the two pairs cannot be
+verified, Assist keeps its usual aim line.
+
+### Game tools
 
 The ten default tools are `focus`, `status`, `observe`, `observe_text`, `hover`, `click`, `key`, `scroll`, `advance` and `recover_input`. Your AI client may send game images and dialogue to your provider. Keep setup logs, paths, saves and receipts private. Share only the untouched download.
 

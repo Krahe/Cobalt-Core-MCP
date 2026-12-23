@@ -182,7 +182,7 @@ POST_ACTION_TEXT_STALL_SECONDS = 5.0
 ADVANCE_MAX_STEPS = 10
 ADVANCE_CALL_SECONDS = 20.0
 SCROLL_MAX_NOTCHES = 10
-BRIDGE_VERSION = "3.42"
+BRIDGE_VERSION = "3.43"
 
 
 class ImageSceneRequired(GuardError):
@@ -889,7 +889,8 @@ class CobaltController:
             # Attached only to matching visible combat. No display hint is
             # part of the action proof or retained on loss of evidence.
             display = scene.data if scene is not None else {}
-            hints = {'_visible_walls': _visible_walls(display.get('walls'), data.get('player')),
+            hints = {'_visible_gemini': display.get('gemini') if 'card_effects' in display else None,
+                     '_visible_walls': _visible_walls(display.get('walls'), data.get('player')),
                      '_visible_forcefields': _visible_forcefields(display.get('forcefields'),
                                                                  data.get('player'), data.get('enemy')),
                      '_visible_flywheel': display.get('flywheel_counter'),

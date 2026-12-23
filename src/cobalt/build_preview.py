@@ -75,10 +75,10 @@ def build_preview(root, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     # Exclusive creation preserves an existing reviewed archive.
     with zipfile.ZipFile(output, 'x', compression=zipfile.ZIP_DEFLATED) as bundle:
-        # Keep the original 3.42 ZIP timestamp and platform for reproducible builds.
+        # Use a fixed ZIP timestamp and platform for reproducible builds.
         entries['MANIFEST.json'] = json.dumps(manifest, indent=2).encode('utf-8')
         for name, data in entries.items():
-            info = zipfile.ZipInfo(name, (2026, 12, 20, 18, 41, 58))
+            info = zipfile.ZipInfo(name, (2026, 12, 22, 0, 0, 0))
             info.create_system = 0
             bundle.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
     return manifest

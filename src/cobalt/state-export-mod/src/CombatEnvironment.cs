@@ -24,10 +24,90 @@ internal static class CombatEnvironment
     [ThreadStatic] private static FightModifier? before;
     [ThreadStatic] private static Rule? beforeRule;
 
+    // A color identifies a pair, even if a shuffle changed the order of the parts.
+    // These are current world coordinates, not a simulation of a card's actions.
+    internal sealed record Gemini(int red_cannon, int red_bay, int blue_cannon, int blue_bay,
+        bool red_active, bool booster);
+    [ThreadStatic] private static Gemini? beforeGemini;
+
+    private static Gemini? GeminiView(State state)
+    {
+        try
+        {
+            var ship = state.ship;
+            if (ship is not { key: "gemini", isPlayerShip: true } ||
+                ship.chassisUnder is not ("chassis_gemini" or "chassis_geminiB") ||
+                ship.parts is not { Count: >= 4 and <= 256 }) return null;
+
+            // Read ordinary inventory lists directly. EnumerateAllArtifacts would
+            // mutate the game's caches. Reject duplicates and lookalike mod types.
+            int cores = 0, boosters = 0;
+            bool Inspect(List<Artifact>? items)
+            {
+                if (items == null || items.Count > 96) return false;
+                foreach (var item in items)
+                {
+                    if (item == null) return false;
+                    var type = item.GetType();
+                    if (type.Name == nameof(GeminiCore) || item is GeminiCore)
+                    {
+                        if (type != typeof(GeminiCore) || ++cores != 1) return false;
+                    }
+                    if (type.Name == nameof(GeminiCoreBooster) || item is GeminiCoreBooster)
+                    {
+                        if (type != typeof(GeminiCoreBooster) || ++boosters != 1) return false;
+                    }
+                }
+                return true;
+            }
+            if (!Inspect(state.artifacts) || state.characters is not { Count: <= 16 }) return null;
+            foreach (var crew in state.characters)
+                if (!Inspect(crew?.artifacts)) return null;
+            if (cores != 1) return null;
+
+            // AGeminiChassisSwap toggles by skin. The Booster reads the chassis.
+            // Withhold this optional cue unless all four public parts agree.
+            bool red = ship.chassisUnder == "chassis_gemini";
+            int? rc = null, rb = null, bc = null, bb = null;
+            for (int i = 0; i < ship.parts.Count; i++)
+            {
+                var p = ship.parts[i];
+                if (p == null) return null;
+                int x = checked(ship.x + i);
+                switch (p.skin)
+                {
+                    case "cannon_gemini" when p.type == PType.cannon && p.active == red && rc == null:
+                        rc = x; break;
+                    case "missiles_gemini" when p.type == PType.missiles && p.active == red && rb == null:
+                        rb = x; break;
+                    case "cannon_geminiB" when p.type == PType.cannon && p.active != red && bc == null:
+                        bc = x; break;
+                    case "missiles_geminiB" when p.type == PType.missiles && p.active != red && bb == null:
+                        bb = x; break;
+                    default:
+                        if (p.type is PType.cannon or PType.missiles ||
+                            p.skin?.Contains("cannon_gemini") == true ||
+                            p.skin?.Contains("missiles_gemini") == true) return null;
+                        break;
+                }
+            }
+            if (rc == null || rb == null || bc == null || bb == null) return null;
+            return new Gemini(rc.Value, rb.Value, bc.Value, bb.Value, red, boosters == 1);
+        }
+        catch { return null; }
+    }
+
+    internal static Gemini? CaptureGemini(G g, Combat c)
+    {
+        if (beforeGemini is not { } start || !Current(g, c)) return null;
+        return start == GeminiView(g.state) ? start : null;
+    }
+
     internal static void Begin(G? g)
     {
         beforeComputer = null;
         beforeCombat = null;
+        beforeGemini = null;
         beforeWalls = null;
         beforeFields = null;
         beforeCounters = default;
@@ -37,6 +117,7 @@ internal static class CombatEnvironment
         {
             if (g?.state?.route is not Combat c) return;
             beforeCombat = c;
+            beforeGemini = GeminiView(g.state);
             beforeComputer = ComputerSource(g, c);
             beforeWalls = Limits(c);
             beforeFields = Fields(c);

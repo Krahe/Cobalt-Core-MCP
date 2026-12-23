@@ -27,6 +27,13 @@ def valid_inventory(game, tools):
         for t in tools):
         raise LinkError('Check the game adapter and its tool descriptions.')
     offered = {t["name"] for t in tools}
+    if game=="itb" and offered != ITB:
+        from .itb_kit import check_inventory
+        try:
+            check_inventory(tools)
+        except (ValueError, TypeError, KeyError):
+            raise LinkError("Unexpected ITB tools. Check the supported ITB installation.") from None
+        return offered
     choices = [BASE, BASE | JOURNAL] if game == "cobalt" else [ITB] if game=="itb" else []
     if len(offered)!=len(tools) or offered not in choices:
         raise LinkError("Unexpected tools. Use a supported game installation.")

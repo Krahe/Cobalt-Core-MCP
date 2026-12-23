@@ -2,6 +2,22 @@
 
 This is a tester build for two Windows x64 installations. It is a separate project from either game. It does not include a game, AI model, model subscription, game installer, VM management server or the ITB campaign runner.
 
+## Relay 0.1.15
+
+This preview adds the exact Cobalt Core MCP 3.43 Windows manifest and keeps the ten earlier pins for 3.33 through 3.42. Offline tests check the eleven digests and simulate each bridge with journals off and with a named pilot. The 3.43 fixture uses the same two photo identifiers as 3.42. The suite also covers the Into the Breach 0.1.1 kit and the two-tool flight interface. Live gameplay and VM pairing remain untested for this version.
+
+## Relay 0.1.14
+
+This release accepts the matching Into the Breach 0.1.1 kit with the optional shot preview tool. The offline suite exercises all eight tools through a temporary paired exchange and rejects malformed preview inputs before forwarding. Live game and fresh VM pairing remain to be tested on this release.
+
+## Relay 0.1.13
+
+Offline tests use a synthetic ITB installation, a real stdio subprocess and a temporary exchange. They check both operator folder choices, all five kit permission combinations, the seven tools together, the 150-second call budget, invalid arguments, unexpected inventories, changed files, hard links and interrupted replies. The same suite retains the previous two-tool flight checks and Cobalt tests. These fixtures do not establish live gameplay, VM behavior or compatibility with any unreviewed game kit.
+
+## Relay 0.1.12
+
+The Into the Breach decision window matches Cobalt Core’s five-minute combat default. A simulated flight tests a decision just under 300 seconds, expiry exactly at 300 seconds, a consumed moment and rejection of a batch over the 120-second execution budget. The checks do not change Cobalt, heartbeat, transport or receipt timeouts.
+
 ## Relay 0.1.11
 
 This update adds the Cobalt Core MCP 3.42 Windows manifest and keeps the pins for 3.33 through 3.41. Offline tests check all ten allowed digests and exercise synthetic installations through a local stdio bridge. Each fixture exposes 10 tools with journals off and 13 for a named pilot. The tests verify that the relay rejects unknown manifest bytes, mismatched bridge or exporter versions, hard links and changed payloads before starting the bridge.

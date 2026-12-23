@@ -171,10 +171,28 @@ class Flight(unittest.TestCase):
         fourth = self.exchange(act(moment(third), ["22"], 15))
         with self.assertRaises(ValueError):
             self.game.call("itb_act", args)
-        with patch("relay.itb.time.monotonic", return_value=time.monotonic() + 121):
+        with patch("relay.itb.time.monotonic", return_value=time.monotonic() + 301):
             with self.assertRaises(ValueError):
                 self.game.call("itb_act", act(moment(fourth)))
         self.assertFalse((self.folder / "005.req").exists())
+
+    def test_five_minutes_only_for_deciding(self):
+        self.open()
+        self.assertIn("within 300 seconds", self.game.tools[1]["description"])
+        with patch("relay.itb.time", wraps=time) as clock:
+            clock.monotonic.return_value = 1000
+            one = moment(self.exchange())
+            self.assertEqual(self.game._expires, 1300)
+            clock.monotonic.return_value = 1299.99
+            two = moment(self.exchange(act(one)))
+            with self.assertRaises(ValueError):
+                self.game.call("itb_act", act(one))
+            with self.assertRaisesRegex(ValueError, "Split long batches"):
+                self.game.call("itb_act", act(two, ["ready077"] * 14))
+            clock.monotonic.return_value = 1599.99
+            with self.assertRaisesRegex(ValueError, "Observe first"):
+                self.game.call("itb_act", act(two))
+        self.assertFalse((self.folder / "003.req").exists())
 
     def test_controls_cannot_escape_player_grammar(self):
         self.open()

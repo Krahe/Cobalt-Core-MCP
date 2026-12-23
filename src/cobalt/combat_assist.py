@@ -133,6 +133,60 @@ def _lane(enemy, other, midrow, x):
     return f'x{x} → {target}'
 
 
+def _gemini_aim(data, you, other, midrow):
+    """Compare one swap on this board. Never infer a side from left/right order."""
+    view = data.get('_visible_gemini')
+    columns = ('red_cannon', 'red_bay', 'blue_cannon', 'blue_bay')
+    if (type(view) is not dict or set(view) != {*columns, 'red_active', 'booster'}
+            or type(view['red_active']) is not bool or type(view['booster']) is not bool):
+        return []
+    rc, rb, bc, bb = xs = tuple(view[key] for key in columns)
+    if (any(type(x) is not int or abs(x) > 2048 for x in xs) or len(set(xs)) != 4
+            or {x for x, p in you.items() if p['t'] in ('cannon', 'missiles')} != set(xs)):
+        return []
+    red = view['red_active']
+    for x, kind, inactive in ((rc, 'cannon', not red), (rb, 'missiles', not red),
+                              (bc, 'cannon', red), (bb, 'missiles', red)):
+        if you[x]['t'] != kind or you[x].get('off', False) is not inactive:
+            return []
+
+    # The identity, inventory and part rows must agree with the same scene.
+    # Read keys rather than prose, which can be abbreviated or localized.
+    rules = data.get('rules')
+    if (type(rules) is not dict or rules.get('unavailable')
+            or (rules.get('ship') or {}).get('key') != 'gemini'):
+        return []
+    artifacts = rules.get('artifacts')
+    if type(artifacts) is not list or len(artifacts) > 96:
+        return []
+    keys = [item.get('key') for item in artifacts]
+    if keys.count('GeminiCore') != 1 or keys.count('GeminiCoreBooster') != int(view['booster']):
+        return []
+
+    def pair(color, gun, bay):
+        lane = _lane(data['enemy'], other, midrow, gun)
+        port = 'clear'
+        if bay in midrow:
+            kind = midrow[bay].get('k')
+            port = 'occupied by ' + (kind if _name(kind) else 'object')
+        line = f'{color} cannon {lane} · bay x{bay} {port}'
+        if view['booster']:
+            line += ' · Booster ' + ('+1 damage' if color == 'RED' else '−1 damage, stun')
+        return line
+
+    now, after = pair('RED', rc, rb), pair('BLUE', bc, bb)
+    if not red:
+        now, after = after, now
+    rule = 'GEMINI · Swaps after each card, even free cards. Evade moves without swapping.'
+    if view['booster']:
+        rule += ' Attack icons already include Booster.'
+    lines = [rule, 'AIM now · ' + now, 'NEXT swap (same positions) · ' + after]
+    if any(card.get('key') == 'AdminDeployCard' and not card.get('owner_missing')
+           for card in data.get('hand', ())):
+        lines.append('Admin Deploy swaps first. A successful free play swaps again.')
+    return lines
+
+
 def _first_move(card):
     # These are tokens emitted by RenderedCardEffects.Describe, never prose.
     # X=heat is a display hint. The following icon already includes signed
@@ -318,6 +372,17 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
         text = '\n'.join(lines)
         if len(text) > 1536:
             return '', ''
+        # Replace only the current aim line. Missing or inconsistent optional
+        # data must never suppress ordinary aim, incoming damage or movement.
+        if aim and data.get('_visible_gemini') is not None:
+            try:
+                pair = _gemini_aim(data, you, other, midrow)
+                if pair:
+                    expanded = '\n'.join(pair + lines[1:])
+                    if len(expanded) <= 1536:
+                        text = expanded
+            except (AttributeError, KeyError, TypeError, ValueError):
+                pass
         try:
             movement = _movement(data, you, other, midrow)
         except (AttributeError, KeyError, TypeError, ValueError):

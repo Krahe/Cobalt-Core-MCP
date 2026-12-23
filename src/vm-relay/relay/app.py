@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import os
 from hashlib import sha256
 from pathlib import Path
+import re
 import sys
 
 from . import VERSION
@@ -128,7 +129,7 @@ def host_setup():
     print("\n3  Wait for READY in the VM. Test with Check Link.cmd here before connecting.")
     print("   Copy one generated entry into your host MCP client. Leave other entries in place.")
     print(f"   Cobalt Core       {LOCAL/'cobalt-vm.json'}")
-    print(f"   Into the Breach   {LOCAL/'itb-vm.json'}   (separate campaign runner required)")
+    print(f"   Into the Breach   {LOCAL/'itb-vm.json'}   (separate ITB kit or campaign runner)")
 
 
 def pair_vm():
@@ -159,7 +160,7 @@ def pair_vm():
 
 
 def choose():
-    print("\n1  Cobalt Core MCP 3.33 through 3.42\n2  Into the Breach (requires an active campaign runner)")
+    print("\n1  Cobalt Core MCP 3.33 through 3.43\n2  Into the Breach (Windows kit or raw flight)")
     v=input("Game [1] > ").strip()
     if v in ('1',''):
         return 'cobalt'
@@ -190,7 +191,7 @@ def game_folder(game,box):
     default=None
     last=private_dir()/'cobalt-location.json'
     if game=='cobalt':
-        print("\nUse a trusted Cobalt Core MCP installation on the VM (3.33 through 3.42).")
+        print("\nUse a trusted Cobalt Core MCP installation on the VM (3.33 through 3.43).")
         print("Run its Setup.cmd first. If using Choose-Pilot.cmd, choose the pilot first.")
         if last.exists():
             previous=decode(read_bounded(last,8192)).get('folder')
@@ -198,9 +199,13 @@ def game_folder(game,box):
                 default=previous
         path=path_input("Paste the path to mcp.generated.json or its folder",default)
     else:
-        print("\nUse the game's existing Windows campaign runner. No game is launched here.")
-        print("Choose its fresh flight folder with 000.json. Close all other controllers.")
-        path=path_input("Paste the full flight folder path")
+        print("\nFull ITB: run the ITB kit's Setup.cmd and Play-Test.cmd in the VM.")
+        print("Choose its local installation folder containing MANIFEST.json and mcp.generated.json.")
+        print("Two tools only: use Play-VM.cmd or an existing runner and choose a fresh flight with 000.json.")
+        path=path_input("Paste the ITB installation folder or raw flight folder path")
+        if not re.fullmatch("flight[0-9a-z]+", path.name) or os.path.lexists(path/'MANIFEST.json'):
+            from .itb_kit import validate_install, ItbKitGame
+            validate,make=validate_install,ItbKitGame
     root=validate(path).resolve(strict=True)
     share=box.directory
     if (root.is_relative_to(share) or share.is_relative_to(root) or
@@ -230,6 +235,12 @@ def guest():
                 print("Check the pilot name and photo preference with status before acting.")
             else:
                 print("Journals off. Use Play-Test.cmd in the selected installation.")
+        elif len(app.tools)>2:
+            print("ITB kit connected. Verify the pilot and permissions with itb_status before playing.")
+            if len(app.tools)>4:
+                print("Named pilot journal enabled. The host can use the selected journal tools.")
+        else:
+            print("Raw flight connected. Only itb_observe and itb_act are available.")
         while True:
             kind=serve_once(box,game,app,lambda s:print(s,flush=True))
             if kind=='probe':

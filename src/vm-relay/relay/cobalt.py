@@ -31,13 +31,14 @@ _MANIFESTS = {
     "b14829f37112e94665ccacdffcdf589d24038dd3983905001b00e773f1b59b3b": ("3.40", "0.3.40"),
     "cdfaa796d68c522bb9c9d8241333b3d728972578ed5189ec3e1bcbdf8c6ab5d1": ("3.41", "0.3.41"),
     "1dde0c692367aa17eba69ab55828315abe535cf9d24b16f0d5fe123054557ff3": ("3.42", "0.3.42"),
+    "becb62eb79c4872248095e5489215202085d59241e692cbb65594d9bdf6198cf": ("3.43", "0.3.43"),
 }
 _CONFIG = "mcp.generated.json"
 _VERSION = "2025-06-18"
 _TIMEOUT = 45
 _REQUEST_LIMIT = 64 * 1024
 _REPLY_LIMIT = 32 * 1024 * 1024
-_INSTALL_ERROR = "Check the local Cobalt release (3.33 through 3.42), setup and active pilot selection."
+_INSTALL_ERROR = "Check the local Cobalt release (3.33 through 3.43), setup and active pilot selection."
 _FAILURE = "Cobalt bridge stopped. Input may have taken effect. Reconnect and observe before acting. Do not replay."
 
 _GAME = {
@@ -226,7 +227,7 @@ def _start(exe, args):
     )
 
 
-def _exchange(proc, wire, limit):
+def _exchange(proc, wire, limit, *, timeout=None):
     # The timeout also covers a blocked pipe write. Never retry a request.
     replies = queue.Queue(maxsize=1)
 
@@ -240,7 +241,7 @@ def _exchange(proc, wire, limit):
         replies.put(line)
 
     threading.Thread(target=transfer, daemon=True).start()
-    line = replies.get(timeout=_TIMEOUT)
+    line = replies.get(timeout=_TIMEOUT if timeout is None else timeout)
     if len(line) > limit or not line.endswith(b"\n"):
         raise ValueError
     return _json(line)
@@ -285,37 +286,9 @@ def _result(raw):
     return result
 
 
-class CobaltGame:
-    """One stateful bridge per relay session. A failed transport is terminal."""
-
-    def __init__(self, folder: Path):
-        _, exe, args, release = _install(folder)
-        # The pinned release determines the schema. The bridge checks photo
-        # permission and requires exactly one identifier for each lookup.
-        recent = release in (("3.38", "0.3.38"), ("3.39", "0.3.39"),
-                             ("3.40", "0.3.40"), ("3.41", "0.3.41"), ("3.42", "0.3.42"))
-        journal = _JOURNAL_RECENT if recent else _JOURNAL
-        self._allowed = _GAME | (journal if "--pilot" in args else {})
-        self._proc = None
-        self._serial = threading.Lock()
-        self._seq = 0
-        try:
-            self._proc = _start(exe, args)
-            hello = self._rpc("initialize", {
-                "protocolVersion": _VERSION, "capabilities": {},
-                "clientInfo": {"name": "game-vm-relay", "version": VERSION},
-            })
-            if hello["protocolVersion"] != _VERSION or hello["serverInfo"]["name"] != "cobalt_game":
-                raise ValueError
-            self.instructions = hello.get("instructions", "")
-            if not isinstance(self.instructions, str):
-                raise ValueError
-            self.tools = _inventory(self._rpc("tools/list", {}, initialized=True), self._allowed)
-        except BaseException as exc:
-            self.close()
-            if not isinstance(exc, Exception):
-                raise
-            raise RuntimeError(_FAILURE) from None
+class _StdioProcess:
+    """Only the fixed, guest-selected game bridges use this MCP pipe."""
+    _call_timeout = None
 
     def _rpc(self, method, params, *, initialized=False):
         self._seq += 1
@@ -323,31 +296,12 @@ class CobaltGame:
         wire = json.dumps(request, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode() + b"\n"
         if initialized:
             wire = b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n' + wire
-        reply = _exchange(self._proc, wire, _REPLY_LIMIT if method == "tools/call" else 1024 * 1024)
+        reply = _exchange(self._proc, wire, _REPLY_LIMIT if method == "tools/call" else 1024 * 1024,
+                          timeout=self._call_timeout if method == "tools/call" else None)
         if (reply["jsonrpc"] != "2.0" or type(reply["id"]) is not int or
                 reply["id"] != self._seq or "error" in reply or not isinstance(reply["result"], dict)):
             raise ValueError
         return reply["result"]
-
-    def call(self, name: str, arguments: dict) -> dict:
-        with self._serial:
-            if self._proc is None:
-                raise RuntimeError(_FAILURE)
-            try:
-                params = {"name": name, "arguments": arguments}
-                if (not isinstance(name, str) or name not in self._allowed or
-                        not isinstance(arguments, dict) or set(arguments) - set(self._allowed[name]) or
-                        len(json.dumps(params, ensure_ascii=False, allow_nan=False).encode()) > _REQUEST_LIMIT - 128):
-                    raise ValueError
-            except (TypeError, ValueError, RecursionError, OverflowError):
-                raise ValueError("Invalid Cobalt tool or arguments.") from None
-            try:
-                return _result(self._rpc("tools/call", params))
-            except BaseException as exc:
-                self.close()
-                if not isinstance(exc, Exception):
-                    raise
-                raise RuntimeError(_FAILURE) from None
 
     def close(self):
         proc, self._proc = self._proc, None
@@ -372,3 +326,57 @@ class CobaltGame:
                     pipe.close()
                 except OSError:
                     pass
+
+
+class CobaltGame(_StdioProcess):
+    """One stateful bridge per relay session. A failed transport is terminal."""
+
+    def __init__(self, folder: Path):
+        _, exe, args, release = _install(folder)
+        # The pinned release determines the schema. The bridge checks photo
+        # permission and requires exactly one identifier for each lookup.
+        recent = release in (("3.38", "0.3.38"), ("3.39", "0.3.39"),
+                             ("3.40", "0.3.40"), ("3.41", "0.3.41"), ("3.42", "0.3.42"),
+                             ("3.43", "0.3.43"))
+        journal = _JOURNAL_RECENT if recent else _JOURNAL
+        self._allowed = _GAME | (journal if "--pilot" in args else {})
+        self._proc = None
+        self._serial = threading.Lock()
+        self._seq = 0
+        try:
+            self._proc = _start(exe, args)
+            hello = self._rpc("initialize", {
+                "protocolVersion": _VERSION, "capabilities": {},
+                "clientInfo": {"name": "game-vm-relay", "version": VERSION},
+            })
+            if hello["protocolVersion"] != _VERSION or hello["serverInfo"]["name"] != "cobalt_game":
+                raise ValueError
+            self.instructions = hello.get("instructions", "")
+            if not isinstance(self.instructions, str):
+                raise ValueError
+            self.tools = _inventory(self._rpc("tools/list", {}, initialized=True), self._allowed)
+        except BaseException as exc:
+            self.close()
+            if not isinstance(exc, Exception):
+                raise
+            raise RuntimeError(_FAILURE) from None
+
+    def call(self, name: str, arguments: dict) -> dict:
+        with self._serial:
+            if self._proc is None:
+                raise RuntimeError(_FAILURE)
+            try:
+                params = {"name": name, "arguments": arguments}
+                if (not isinstance(name, str) or name not in self._allowed or
+                        not isinstance(arguments, dict) or set(arguments) - set(self._allowed[name]) or
+                        len(json.dumps(params, ensure_ascii=False, allow_nan=False).encode()) > _REQUEST_LIMIT - 128):
+                    raise ValueError
+            except (TypeError, ValueError, RecursionError, OverflowError):
+                raise ValueError("Invalid Cobalt tool or arguments.") from None
+            try:
+                return _result(self._rpc("tools/call", params))
+            except BaseException as exc:
+                self.close()
+                if not isinstance(exc, Exception):
+                    raise
+                raise RuntimeError(_FAILURE) from None

@@ -11,7 +11,7 @@ FILES=(
     "START HERE.html","README.md","SECURITY.md","docs/ITB.md","docs/OFFLINE.md","docs/TESTING.md",
     "Host Setup.cmd","Connect VM.cmd","Pair Again.cmd","Check Link.cmd","Prepare Runtime.cmd",
     "Relay.py","relay/__init__.py","relay/secure.py","relay/packages.py","relay/app.py","relay/channel.py",
-    "relay/stdio.py","relay/cobalt.py","relay/itb.py",
+    "relay/stdio.py","relay/cobalt.py","relay/itb.py","relay/itb_kit.py",
 )
 
 def build(target):

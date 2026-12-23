@@ -1,6 +1,6 @@
-# Source for Cobalt Core MCP 3.42
+# Source for Cobalt Core MCP 3.43 (local candidate)
 
-To play, follow the [Windows setup guide](../docs/WINDOWS.md). To inspect the code or reproduce the release, start here. The [3.42 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) predates this source upload. Use this directory on the main branch for the source. The original tag and downloads are unchanged.
+This branch contains an offline candidate with [Gemini Assist](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps). The [released build](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and its checksums still refer to 3.42. Use [the 3.42 sources](https://github.com/Krahe/Cobalt-Core-MCP/tree/b61b854d8f964ecb940649ff87997272c69c8ac5/src) to reproduce that release.
 
 ## What to review
 
@@ -17,7 +17,7 @@ Windows delivers input to the active desktop. The bridge checks the executable, 
 
 ## Build from a clean checkout
 
-These instructions reproduce the Windows releases using your local game and loader. They do not launch the game or install a mod. Keep your checkout separate from any active game or relay folder. The packaging scripts generate manifests. Run setup only in a new extraction of a built or downloaded ZIP.
+These instructions build the Windows candidate using your local game and loader. They do not launch the game or install a mod. Keep your checkout separate from any active game or relay folder. The packaging scripts generate manifests. Run setup only in a new extraction of a built or downloaded ZIP.
 
 We used Windows x64, PowerShell 7.6, .NET SDK 8.0.428 and standard CPython 3.14.3 x64 with zlib-ng 1.3.1. For the mod you also need your copy of Cobalt Core 1.2.9 and the extracted [Nickel 1.21.3 Windows ZIP](https://github.com/Shockah/Nickel/releases/download/release/1.21.3/Nickel-1.21.3-Windows.zip). Use the folder containing `Nickel.dll`, `0Harmony.dll` and `SingleFileExtractor.Core.dll`. These third-party files stay on your machine.
 
@@ -29,7 +29,7 @@ $nickelDir = 'C:\Games\CobaltMCP\Nickel'
 $out = [IO.Directory]::CreateTempSubdirectory('cobalt-build-').FullName
 
 & .\src\cobalt\Build-Mod.ps1 -GameExe $gameExe -NickelDir $nickelDir
-python -I -B .\src\cobalt\build_preview.py --output "$out\cobalt-game-rig-3.42-windows-preview.zip"
+python -I -B .\src\cobalt\build_preview.py --output "$out\cobalt-game-rig-3.43-windows-preview.zip"
 if ($LASTEXITCODE) { throw 'Game package failed' }
 ```
 
@@ -37,25 +37,27 @@ if ($LASTEXITCODE) { throw 'Game package failed' }
 
 ### Optional VM relay
 
+The private 0.1.15 relay recognizes the exact 3.43 package. This candidate includes the newer dual-game adapter from 0.1.14, preserving support for Into the Breach 0.1.1 and Cobalt 3.33 through 3.42.
+
 To build the relay alone, set `$out` to a fresh folder and run this from the repository root. Packaging uses only Python’s standard library.
 
 ```powershell
-python -I -B .\src\vm-relay\build.py "$out\Game-VM-Relay-0.1.11-Windows-x64.zip"
+python -I -B .\src\vm-relay\build.py "$out\Game-VM-Relay-0.1.15-Windows-x64.zip"
 if ($LASTEXITCODE) { throw 'Relay package failed' }
 ```
 
-The [relay packager](vm-relay/build.py) uses generic checks for private data. The release kit includes the separate experimental Into the Breach adapter. Its campaign runner is outside this repository. Relay setup downloads its [pinned runtime](vm-relay/relay/packages.py) separately.
+The [relay packager](vm-relay/build.py) uses generic checks for private data. The [Into the Breach game kit](vm-relay/docs/ITB.md) is separate. Relay setup downloads its [pinned runtime](vm-relay/relay/packages.py) separately.
 
 ## Verify the build
 
-Compare SHA-256 values with the [published checksums](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/SHA256SUMS.txt). The official game ZIP retains its original `windows-preview` filename.
+Use the SHA-256 sidecars provided with the private candidate. The published 3.42 hashes apply to the older packages.
 
 ```powershell
 Get-ChildItem -LiteralPath $out -Filter '*.zip' -File | Get-FileHash -Algorithm SHA256 | Format-List
 Get-FileHash -LiteralPath .\src\cobalt\state-export-mod\dist\HuginStateExport\HuginStateExport.dll -Algorithm SHA256
 ```
 
-The 3.42 exporter DLL hash is `444abdaf355fd3484820b7abef2b4d0370472bf4766f6e4547be14194dd24b2c`. We reproduced both archives byte for byte. Source line endings, compiler and compression library versions matter. If a ZIP differs, compare each entry and the generated `MANIFEST.json` with a verified release. The VM relay recognizes specific game manifests. A modified build can fail that check.
+The 3.43 exporter DLL hash is `3aecdbc4740a98f57e8b0d01feefd100e04d74cad19557f3551bdcbfdfdb970d`. Source line endings, compiler and compression library versions matter. If a ZIP differs, compare each entry and the generated `MANIFEST.json` with a verified release. The VM relay recognizes specific game manifests. A modified build can fail that check.
 
 ## Offline tests
 

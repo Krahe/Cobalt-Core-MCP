@@ -176,6 +176,8 @@ internal static class SceneExporter
             {
                 if (CombatEnvironment.CaptureComputerTooltip(g, c) is { } tooltip)
                     payload["computer_tooltip"] = tooltip;
+                if (CombatEnvironment.CaptureGemini(g, c) is { } gemini)
+                    payload["gemini"] = gemini;
                 var counters = CombatEnvironment.CaptureCounters(g, c);
                 if (counters.wheel is int wheel) payload["flywheel_counter"] = wheel;
                 if (counters.regenerator is int regen) payload["regenerator_counter"] = regen;
@@ -516,7 +518,8 @@ internal static class SceneExporter
         byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(envelope);
         // Preserve the combat scene if optional descriptions would push the
         // normally valid export over the reader's maximum payload size.
-        if (bytes.Length > 65536 && (payload.Remove("dirty_engines_counter") || payload.Remove("dakka_drum_counter") ||
+        if (bytes.Length > 65536 && (payload.Remove("gemini") || payload.Remove("dirty_engines_counter") ||
+            payload.Remove("dakka_drum_counter") ||
             payload.Remove("overcharger_counter") || payload.Remove("heat_distiller_counter") || payload.Remove("crosslink_counter") ||
             payload.Remove("overclocked_generator_counter") || payload.Remove("computer_tooltip") ||
             payload.Remove("regenerator_counter") || payload.Remove("flywheel_counter") ||
