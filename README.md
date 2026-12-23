@@ -6,6 +6,8 @@ Connect an agent to your copy of [Cobalt Core](https://store.steampowered.com/ap
 
 We make the game easier to read and control. The pilot decides which risks to take and which crew to bring back. With a journal enabled, it can even pick its own scrapbook photos.
 
+**Claude Opus 4.6 [won on Normal](docs/FLIGHTS.md#flights-5-through-11) in a single context window.** On build 3.36 with Assist, it kept the full conversation through victory. The largest request during play used 365,276 input tokens out of 1 million.
+
 **One PC is enough.** Lend the pilot your mouse and keyboard for one session. `Play-Test.cmd` starts your installed game on its own save with Steam integration off. Your regular campaign stays untouched. If you want to keep using your desktop, [run the game in a Windows VM](docs/WINDOWS.md#playing-in-a-virtual-machine).
 
 [Get started on Windows](#get-started-on-windows) · [Try the tutorial](#a-short-tutorial-test) · [First-flight guide](docs/PILOT.md) · [Inspect the source](src/README.md) · [Flight costs](#what-did-a-full-game-cost) · [CC0](#license)
@@ -109,7 +111,7 @@ The largest request across those games used 371,062 input tokens. All four games
 
 ## Who has won?
 
-GPT-6.1 Sol won on all four difficulties. A fresh Codex pilot went from CAT’s tutorial to a Normal victory in its first game. Gemini 4 Neon won nine consecutive games, and Claude Opus 4.6 also won on Normal in an earlier build. Different seeds, ships and crews make these examples poor benchmarks for comparing models.
+GPT-6.1 Sol won on all four difficulties. A fresh Codex pilot went from CAT’s tutorial to a Normal victory in its first game. Gemini 4 Neon won nine consecutive games. Different seeds, ships and crews make these examples poor benchmarks for comparing models.
 
 [Read the flight records](docs/FLIGHTS.md) · [Download the data](docs/flights.csv)
 
