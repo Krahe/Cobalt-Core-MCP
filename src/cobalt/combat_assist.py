@@ -158,10 +158,133 @@ def _hit_order(player, enemy):
 def _lane(enemy, other, midrow, x):
     if x in midrow:
         kind = midrow[x]['k']
+        if kind == 'SpaceMine' and midrow[x].get('bigMine') is True:
+            kind = 'SpaceMineBig'
         target = 'midrow ' + (kind if _name(kind) else 'object')
     else:
         target = _target(enemy, other, x, enemy=True)[1]
     return f'x{x} → {target}'
+
+
+# Vanilla 1.2.9 Combat.DoDroneShift queues one ADroneMove for the whole
+# midrow. Only FootballGoal overrides StuffBase.Immovable. An invincible
+# object is not necessarily fixed. Never run a callback to find out.
+_RAYS = {'AttackDrone', 'CrystalDrone', 'ShieldDrone', 'EnergyDrone', 'JupiterDrone'}
+_SHIFT_KINDS = _RAYS | {'DualDrone', 'Asteroid', 'Missile', 'Geode', 'Football',
+                        'FootballGoal', 'IndestructibleDrone', 'SevenDrone', 'SpaceMine', 'RepairKit'}
+
+
+def _drone_shift(data, you, other, midrow):
+    """Compare Q/E on this board only, before any hit, trigger or phase."""
+    player, enemy = data['player'], data['enemy']
+    stock, limits = player.get('droneShift'), data.get('_move_limits')
+    if (type(stock) is not int or stock <= 0 or not midrow or limits is None
+            or data.get('isPlayerTurn') is not True):
+        return ''
+    for ship, parts in ((player, you), (enemy, other)):
+        origin = ship.get('x')
+        if type(origin) is not int or any(x != origin + i for i, x in enumerate(parts)):
+            return ''
+    left, right = limits
+    if (left is not None and (type(left) is not int or left > min(you))
+            or right is not None and (type(right) is not int or right < max(you))):
+        return ''
+    info = data.get('midrow_info')
+    if (type(info) is not dict or info.get('source') != 'native_rules_current_geometry'
+            or info.get('truncated') or info.get('unavailable')):
+        return ''
+    # The exporter omits ordinary rocks and missiles from the descriptions.
+    # Its boolean friendly flag exists only for native assembly types.
+    proofs = _columns(info.get('drones'))
+    if set(proofs) != {x for x, item in midrow.items() if item['k'] not in ('Missile', 'Asteroid')}:
+        return ''
+    fixed, moving = {}, {}
+    tactics = _renderer_module()._tactical_module()
+    for x, item in sorted(midrow.items()):
+        kind = item['k']
+        if (kind not in _SHIFT_KINDS or type(item.get('friendly')) is not bool
+                or type(item.get('toPlayer')) is not bool):
+            return ''
+        if x in proofs:
+            proof = proofs[x]
+            if (proof.get('known') is not True or proof.get('k') != kind
+                    or proof.get('immovable', False) is not (kind == 'FootballGoal')):
+                return ''
+            # Reuse the existing type, variant, ray and direction checks.
+            # Validate the old targets here, before projecting new ones.
+            tactics._drone(proof, midrow)
+            for target in proof['targets']:
+                ship, parts = (player, you) if target['side'] == 'you' else (enemy, other)
+                if _target(ship, parts, x)[0] != target['part']:
+                    return ''
+        if kind in _RAYS:
+            ship, parts = (player, you) if item['toPlayer'] else (enemy, other)
+            current = _target(ship, parts, x)[0]
+            if current is None or item.get('hit') != current:
+                return ''
+        (fixed if kind == 'FootballGoal' else moving)[x] = item
+    if not moving:
+        return ''
+    guns = [x for x, p in you.items() if p['t'] == 'cannon' and not p.get('off')]
+
+    def ray(x, toward_player):
+        ship, parts = (player, you) if toward_player else (enemy, other)
+        hit, label = _target(ship, parts, x, enemy=not toward_player)
+        if hit == 'miss':
+            return 'miss you' if toward_player else 'miss enemy'
+        return label.removeprefix('→ ')
+
+    def branch(key, delta):
+        shifted = dict(fixed)
+        effects, cargo = [], {}
+        for x, item in moving.items():
+            dest, kind = x + delta, item['k']
+            if (left is not None and dest < left) or (right is not None and dest > right):
+                return f'{key} · wall contact x{dest}, outcome uncertain', []
+            if dest in fixed:
+                return f'{key} · goal contact x{dest}, outcome uncertain', []
+            # Simultaneous translation. Never reuse the old hit or impactX.
+            if kind == 'SpaceMine' and item.get('bigMine'):
+                kind = 'SpaceMineBig'
+            shifted[dest] = {'k': kind}
+            if kind in _RAYS or kind == 'DualDrone':
+                name = kind + ('+' if kind == 'AttackDrone' and item.get('up') else '')
+                target = (ray(dest, False) + ' & ' + ray(dest, True) if kind == 'DualDrone'
+                          else ray(dest, item['toPlayer']))
+                if kind == 'JupiterDrone':
+                    target = 'if triggered, ' + target
+                effects.append(f'{name} x{x}→{dest} {target}')
+            else:
+                # Positions only. In particular, a seeker's old impact column
+                # says nothing about its aim after the layout changes.
+                cargo.setdefault(kind, []).append(str(dest))
+        for kind, destinations in cargo.items():
+            if len(destinations) == 1:
+                effects.append(f'{kind} at x{destinations[0]}')
+            elif len(destinations) <= 8:
+                effects.append(f'{kind} at x[{",".join(destinations)}]')
+            else:
+                effects.append(f'{len(destinations)} {kind} positions omitted')
+        aim = ' · '.join(_lane(enemy, other, shifted, x) for x in guns)
+        label = 'cannon' if len(guns) == 1 else 'cannons'
+        return key + (f' · {label} ' + aim if aim else ''), effects
+
+    options = [branch('Q left', -1), branch('E right', 1)]
+    head = f'DRONE SHIFT {stock} (cost 1) · all movable midrow ±1 · ships stay · visible walls only'
+    # Keep both choices together. Large fields still get the cannon comparison.
+    if not guns and not any(rays for _, rays in options):
+        return ''
+    for count in range(min(4, max(len(rays) for _, rays in options)), -1, -1):
+        rows = [head]
+        for title, rays in options:
+            shown = rays[:count]
+            if len(rays) > count:
+                shown.append(f'{len(rays)-count} details omitted')
+            rows.append('  ' + ' · '.join([title, *shown]))
+        preview = '\n'.join(rows)
+        if len(preview) <= 640:
+            return preview
+    return ''
 
 
 def _gemini_aim(data, you, other, midrow):
@@ -489,6 +612,15 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
             lines.append('AIM now · your ' + guns + ' ' + ' · '.join(aim))
         order = _hit_order(player, enemy)
         reminder = order if order != previous_order else ''
+        def with_shift(guide):
+            try:
+                shift = _drone_shift(data, you, other, midrow)
+                if shift and len(guide) + 1 + len(shift) <= 3073:
+                    return '\n'.join(filter(None, (guide, shift)))
+            except (AttributeError, ImportError, OSError, KeyError, TypeError, ValueError):
+                pass
+            return guide
+
         # Replace only the current aim line. Missing or inconsistent optional
         # data must never suppress ordinary aim, incoming damage or movement.
         if aim and data.get('_visible_gemini') is not None:
@@ -497,10 +629,10 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
                 if pair:
                     text = _guide(pair, reminder, incoming, player, evade, movement)
                     if text is not None:
-                        return text, order
+                        return with_shift(text), order
             except (AttributeError, KeyError, TypeError, ValueError):
                 pass
         text = _guide(lines, reminder, incoming, player, evade, movement)
-        return (text, order) if text is not None else ('', '')
+        return (with_shift(text), order) if text is not None else ('', '')
     except (AttributeError, KeyError, TypeError, ValueError):
         return '', ''

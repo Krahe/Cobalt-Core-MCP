@@ -33,13 +33,14 @@ _MANIFESTS = {
     "1dde0c692367aa17eba69ab55828315abe535cf9d24b16f0d5fe123054557ff3": ("3.42", "0.3.42"),
     "7a46571f3f0dbcb3e91fe9cb9df2ab7c656794c947046fa1b149c167459797e9": ("3.43", "0.3.43"),
     "667a40d591fac18aadc2d3aa7869f2c526d6dbff3f7568ffa4c75bcac3c2e80d": ("3.44", "0.3.44"),
+    "bfb91c1ee3bf990a88d7cd3f19ec2d7c22a2d9d1dd9fb2587f35776255c7bb47": ("3.45", "0.3.45"),
 }
 _CONFIG = "mcp.generated.json"
 _VERSION = "2025-06-18"
 _TIMEOUT = 45
 _REQUEST_LIMIT = 64 * 1024
 _REPLY_LIMIT = 32 * 1024 * 1024
-_INSTALL_ERROR = "Check the local Cobalt release (3.33 through 3.44), setup and active pilot selection."
+_INSTALL_ERROR = "Check the local Cobalt release (3.33 through 3.45), setup and active pilot selection."
 _FAILURE = "Cobalt bridge stopped. Input may have taken effect. Reconnect and observe before acting. Do not replay."
 
 _GAME = {
@@ -338,7 +339,7 @@ class CobaltGame(_StdioProcess):
         # permission and requires exactly one identifier for each lookup.
         recent = release in (("3.38", "0.3.38"), ("3.39", "0.3.39"),
                              ("3.40", "0.3.40"), ("3.41", "0.3.41"), ("3.42", "0.3.42"),
-                             ("3.43", "0.3.43"), ("3.44", "0.3.44"))
+                             ("3.43", "0.3.43"), ("3.44", "0.3.44"), ("3.45", "0.3.45"))
         journal = _JOURNAL_RECENT if recent else _JOURNAL
         self._allowed = _GAME | (journal if "--pilot" in args else {})
         self._proc = None

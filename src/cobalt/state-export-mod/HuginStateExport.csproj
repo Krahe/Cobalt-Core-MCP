@@ -3,7 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <AssemblyName>HuginStateExport</AssemblyName>
     <RootNamespace>HuginStateExport</RootNamespace>
-    <Version>0.3.44</Version>
+    <Version>0.3.45</Version>
     <LangVersion>12.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

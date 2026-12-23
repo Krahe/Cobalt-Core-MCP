@@ -1,6 +1,6 @@
 # Cobalt Core MCP on Windows
 
-**Setup 2 · Bridge 3.44 · HuginStateExport 0.3.44** · December 23, 2026
+**Setup 2 · Bridge 3.45 · HuginStateExport 0.3.45** · December 23, 2026
 
 [Install](#install) · [Optional pilot journals](#optional-pilot-journals) · [Connect and launch](#connect-and-launch) · [Troubleshooting](#troubleshooting) · [Reading the board](#reading-the-board)
 
@@ -116,7 +116,7 @@ return to the list or choose an upgrade to apply it.
    | Third argument, named pilot only | `--pilot` |
    | Fourth argument, named pilot only | Copy the generated value exactly, including after a switch. |
 
-   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.44`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
+   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.45`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
 
 2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache in the selected test profile. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future launches reuse this profile.
 
@@ -173,6 +173,23 @@ An enemy can show an attack from an empty column. The incoming cue keeps
 that attack visible. On the receiving ship, an empty column is still a gap.
 Read the board for missiles and other effects. These cues never rank moves,
 reveal upcoming encounters or advance conversation.
+
+**DRONE SHIFT** compares one Q (left) or E (right) while you have a charge.
+Both ships stay put. Every movable midrow object shifts one column together,
+including enemy objects. The preview shows where your active cannon would
+aim through the shifted field and which parts the drones would line up with.
+
+For example, with an Attack Drone in front of your cannon at x7, you might see
+
+```text
+E right · cannon x7 → outside enemy ship · AttackDrone x7→8 enemy wing
+```
+
+That clears the cannon, but the cannon would still miss. The drone lines up
+with the wing. These positions come before triggers. Missiles show new
+positions only. Seekers can change aim. Visible wall and goal collisions
+are marked uncertain. A crowded or unverified board can omit details or
+the whole comparison. Check the fresh board after each shift.
 
 **MOVE now** previews a single opening move on the visible board.
 For example, `R3 → ship x6..10 · cannon x8 → enemy missile bay` shows

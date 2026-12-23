@@ -1,2 +1,2 @@
 """A local adapter for two specific games, with no management channel."""
-VERSION = "0.1.16"
+VERSION = "0.1.17"

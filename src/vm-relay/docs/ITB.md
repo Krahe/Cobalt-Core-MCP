@@ -1,6 +1,6 @@
 # Into the Breach in a Windows VM
 
-Install relay 0.1.16 on both computers. The VM also needs your game and the separately supplied ITB Windows preview 0.1.1 or a compatible campaign runner. Use one controller per launch. Keep the guest unlocked, with a fully visible 1280 × 720 game client. Disable overlays and notifications.
+Install relay 0.1.17 on both computers. The VM also needs your game and the separately supplied ITB Windows preview 0.1.1 or a compatible campaign runner. Use one controller per launch. Keep the guest unlocked, with a fully visible 1280 × 720 game client. Disable overlays and notifications.
 
 ## Choose a mode inside the VM
 
@@ -24,7 +24,7 @@ Install relay 0.1.16 on both computers. The VM also needs your game and the sepa
 
 ## Preview in kit mode
 
-The full kit also offers `itb_preview` on a settled player turn. Send the current moment, mech ID and target cell. The optional origin is a hypothetical firing position. The answer leaves the game and the original moment unchanged. Use the game kit's pilot guide for detailed examples. Match relay 0.1.16 on both machines with kit 0.1.1. Keep earlier installs separate.
+The full kit also offers `itb_preview` on a settled player turn. Send the current moment, mech ID and target cell. The optional origin is a hypothetical firing position. The answer leaves the game and the original moment unchanged. Use the game kit's pilot guide for detailed examples. Match relay 0.1.17 on both machines with kit 0.1.1. Keep earlier installs separate.
 
 ## Connect and check without playing
 

@@ -850,12 +850,16 @@ def render_rule_definitions(rules, prev_sections=None):
 
 
 @lru_cache(maxsize=1)
-def _tactical_renderer():
+def _tactical_module():
     path = Path(__file__).with_name('midrow_tactics.py')
     spec = importlib.util.spec_from_file_location('_cobalt_midrow_tactics', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.render_midrow_info
+    return module
+
+
+def _tactical_renderer():
+    return _tactical_module().render_midrow_info
 
 
 def _tactical_lines(st):

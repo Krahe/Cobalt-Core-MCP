@@ -1,4 +1,4 @@
-# Game VM Relay 0.1.16
+# Game VM Relay 0.1.17
 
 Let an AI client on your PC use one game inside a Windows virtual machine. You can keep using your PC while the game has its own mouse, keyboard and foreground window in the VM.
 
@@ -6,7 +6,7 @@ Let an AI client on your PC use one game inside a Windows virtual machine. You c
 
 | In the VM | What the host gets | What you supply separately |
 | --- | --- | --- |
-| Cobalt Core | `cobalt_vm` with ten game tools or thirteen for a named pilot | Windows preview [3.33](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.33) through 3.44, the game, standard Python 3.14 x64 and Nickel 1.21.3. Run the game's Setup.cmd first. |
+| Cobalt Core | `cobalt_vm` with ten game tools or thirteen for a named pilot | Windows preview [3.33](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.33) through 3.45, the game, standard Python 3.14 x64 and Nickel 1.21.3. Run the game's Setup.cmd first. |
 | Into the Breach | `itb_vm` with 4–8 kit tools, or 2 raw flight tools | The separate [ITB Windows preview 0.1.1 or a compatible campaign runner](docs/ITB.md) and your own game. |
 
 Use **one active game and one controlling client**. The host and guest each need a writable **local** extraction on 64-bit Windows. This preview targets Windows 10 and 11 x64. Use a VM with working graphics, a logged-in desktop and a read/write shared folder. We tested VMware Workstation. The relay has no TCP listener. No administrator access or system Python installation is required for the relay itself.
@@ -26,17 +26,17 @@ During long pauses the host sends a small heartbeat so the guest knows the clien
 
 ### Cobalt Core
 
-On the VM, follow the Windows setup guide for your Cobalt Core MCP release. For 3.34 through 3.44, open **QUICKSTART-WINDOWS.md** in the extracted folder. For 3.33, use the [3.33 setup guide](https://github.com/Krahe/Cobalt-Core-MCP/blob/v3.33/docs/WINDOWS.md). Keep each release in its own folder. Select an optional pilot before opening the link. Run **Play-Test.cmd** from that installation for its isolated test save. The relay does not install or start the game.
+On the VM, follow the Windows setup guide for your Cobalt Core MCP release. For 3.34 through 3.45, open **QUICKSTART-WINDOWS.md** in the extracted folder. For 3.33, use the [3.33 setup guide](https://github.com/Krahe/Cobalt-Core-MCP/blob/v3.33/docs/WINDOWS.md). Keep each release in its own folder. Select an optional pilot before opening the link. Run **Play-Test.cmd** from that installation for its isolated test save. The relay does not install or start the game.
 
 To change pilots, finish and close the game, disconnect the client and rerun **Choose-Pilot.cmd** on the VM. Reopen the VM relay and reconnect the host client in a fresh conversation. The host entry stays the same.
 
 Try this before authorizing any input.
 
-> Use only cobalt_vm. Call status. Verify that the bridge matches the selected release (3.33 through 3.44) and the pilot is correct. Call observe when Nickel is ready. Describe the screen. Wait for permission before clicking or pressing a key.
+> Use only cobalt_vm. Call status. Verify that the bridge matches the selected release (3.33 through 3.45) and the pilot is correct. Call observe when Nickel is ready. Describe the screen. Wait for permission before clicking or pressing a key.
 
 Compare the picture to the VM window. Make sure the save is correct. The bridge checks the game executable, but cannot prove which save was launched. If the pilot can see a journal, check whose it is and whether photo access is intended. Enable only the tools you mean to share.
 
-With a named pilot in 3.38 through 3.44, call `read_journal` with `kind="recent_photos"` to list temporary game images. To view one, pass its `photo_id` to `journal_photo`. For a saved journal picture, pass the journal entry's `entry_id`. Use exactly one ID per call. Versions 3.33 through 3.37 support only `entry_id` on `journal_photo`. The bridge controls photo access.
+With a named pilot in 3.38 through 3.45, call `read_journal` with `kind="recent_photos"` to list temporary game images. To view one, pass its `photo_id` to `journal_photo`. For a saved journal picture, pass the journal entry's `entry_id`. Use exactly one ID per call. Versions 3.33 through 3.37 support only `entry_id` on `journal_photo`. The bridge controls photo access.
 
 ### Into the Breach
 
@@ -58,7 +58,7 @@ For the two-tool interface, launch **Play-VM.cmd** or a compatible runner and pa
 | Missing runtime or download denied | Use the [offline instructions](docs/OFFLINE.md). Keep security and hash checks enabled. |
 | Missing marker or code refused | Check that the guest sees `GameRelay.link` and can write in the chosen share. Try the original host code. Use a dedicated share outside both kits. |
 | No available link | Connect VM must show READY for the same game. Close competing clients. Check both Windows clocks and reconnect. |
-| Cobalt verification failed | Extract a supported Windows release (3.33 through 3.44) into a fresh folder. Run its Setup.cmd and select the VM's generated file from that folder. Do not copy a host environment into the VM. |
+| Cobalt verification failed | Extract a supported Windows release (3.33 through 3.45) into a fresh folder. Run its Setup.cmd and select the VM's generated file from that folder. Do not copy a host environment into the VM. |
 | ITB won't attach | Match **Play-Test.cmd** with the kit folder, or **Play-VM.cmd** with the flight folder. Use the exact supported kit, with no extra files in its source tree. Check that no other controller owns this flight. A used flight cannot be reopened here. |
 | Wrong pilot, wrong save or stale picture | Stop. Verify the selected profile and foreground window in the VM. Clear overlapping windows. Take a fresh observation before continuing. |
 
