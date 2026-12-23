@@ -1,0 +1,4 @@
+# Tested direct dependencies on Python 3.14.3 / Windows 11.
+mcp==1.30.0
+pydantic==2.13.4
+Pillow==13.0.0

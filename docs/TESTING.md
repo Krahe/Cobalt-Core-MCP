@@ -22,6 +22,10 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.11-Windows-x64.z
 
 Compare the full hash, ignoring letter case. If it differs, stop before extracting. The same values are in [SHA256SUMS.txt](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/SHA256SUMS.txt). The hashes identify the archive bytes we tested. Only download from a source you trust.
 
+### Source verification
+
+The [public source](../src/README.md) was added after the 3.42 release. A clean build on Windows reproduced the exporter DLL and both published ZIPs byte for byte. The release tag and downloads are unchanged. For a comparison against the tested files, use the [build and verification instructions](../src/README.md#verify-the-build).
+
 ### What we checked in 3.42
 
 - **Build.** 1,201 Python tests, 4,016 native assertions and 62 relay tests passed. The native checks use Cobalt Core 1.2.9 objects outside a running game. We reran 30 focused checks from a clean extraction of the game ZIP and verified all 34 packaged files afterward.
@@ -182,4 +186,4 @@ For a VM, leave both endpoints open and wait more than 45 seconds without acting
 
 Keep pilot names, pairing codes, journals, saves, full chats, client configurations, shared-folder contents, screenshots and raw receipts private. Review any short excerpt you choose to share for usernames, local paths, tokens and story spoilers. A useful report can be entirely in words.
 
-The installation may contain `state.json`, `state-live.json`, `scene.json`, `resolution.json`, `state-export.log`, `flight-stats.jsonl`, setup backups and Nickel logs. Optional `dialogue-receipts/` records can include whole conversations, coordinates and frame tokens. The `pilots` folder can hold test saves, unencrypted journal text and scrapbook images. Local records persist after exit. Distribute only an original, checked release archive.
+The installation may contain `state.json`, `state-live.json`, `scene.json`, `resolution.json`, `state-export.log`, `flight-stats.jsonl`, setup backups and Nickel logs. Optional `dialogue-receipts/` records can include whole conversations, coordinates and frame tokens. The `pilots` folder can hold test saves, unencrypted journal text and scrapbook images. Local records persist after exit. Share a link to the [clean source](../src/README.md) or an original, checked release archive. Keep used installation folders private.

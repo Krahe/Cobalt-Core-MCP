@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Game VM Relay 0.1.11 · Windows quickstart</title>
+  <style>
+    :root {
+      --night:#11181e; --surface:#18232b; --ink:#fff6e5; --body:#d8e2e6;
+      --soft:#afc0c8; --line:#35454e; --host:#8ee2d0; --guest:#ffbe85;
+      --mono:Consolas,"Cascadia Mono",monospace;
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; background:var(--night); color:var(--body);
+      font:1.04rem/1.55 "Segoe UI",system-ui,sans-serif;
+      overflow-wrap:anywhere;
+    }
+    main { width:min(66rem,90%); margin:auto; padding:1.75rem 0 2.5rem }
+    h1,h2,p,ol { margin:0 }
+    h1,h2,strong { color:var(--ink) }
+    h1 { font-size:clamp(2.15rem,4vw,3.3rem); line-height:1.1; letter-spacing:-.04em; text-wrap:balance }
+    h2 { font-size:1.34rem; letter-spacing:-.018em; line-height:1.22 }
+    p+p { margin-top:.62rem }
+    a { color:var(--host); text-underline-offset:.2em; text-decoration-thickness:.08em }
+    a:hover { color:var(--ink) }
+    a:focus-visible { outline:3px solid var(--guest); outline-offset:4px }
+    code,kbd { font:600 .94em var(--mono); color:var(--ink) }
+    kbd { display:inline-block; padding:0 .32em; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px }
+    .mast { display:flex; align-items:center; gap:1.25rem; color:var(--soft); font-size:.9rem }
+    .mast::before { content:""; order:1; flex:1; border-top:1px solid var(--line) }
+    .mast span { order:2 }
+    .mast strong { display:flex; align-items:center; gap:.65rem; font-size:1.06rem; letter-spacing:.01em }
+    .intro { display:grid; grid-template-columns:1fr 33%; align-items:center; gap:1rem; padding:1.65rem 0 2rem }
+    .intro p { max-width:34rem; margin-top:.85rem; color:var(--body); font-size:1.15rem }
+    .art { width:100%; height:auto; display:block }
+    .steps { padding:0; list-style:none; border-block:1px solid var(--line) }
+    .step {
+      --role:var(--ink); display:grid; grid-template-columns:2.8rem 14rem 1fr;
+      gap:1.45rem; padding:1.65rem 0; position:relative; align-items:start;
+    }
+    .step+.step { border-top:1px solid var(--line) }
+    .host { --role:var(--host) }
+    .guest { --role:var(--guest) }
+    .num {
+      display:grid; place-items:center; height:2.8rem; width:2.8rem;
+      border:1px solid var(--role); color:var(--role); border-radius:50%; font:600 1.07rem var(--mono);
+    }
+    .role { color:var(--role); display:block; font:700 .8rem/1.2 var(--mono); letter-spacing:.12em; margin-bottom:.5rem }
+    .note { font-size:.94rem; color:var(--soft) }
+    .signal { color:var(--host); font:700 .94em var(--mono); letter-spacing:.04em }
+    .choice { display:grid; grid-template-columns:auto 1fr; column-gap:.7rem; align-items:baseline; margin-top:.7rem }
+    .guard { background:var(--surface); padding:1rem 1.25rem; border-left:3px solid var(--host); margin-top:1rem }
+    .guard strong { display:block; margin-bottom:.2rem }
+    footer { display:grid; grid-template-columns:1fr 1fr; gap:2.5rem; padding-top:1.6rem; color:var(--soft); font-size:.96rem }
+    footer h2 { font-size:1.1rem; margin-bottom:.42rem }
+    @media (max-width:58rem) {
+      .step { grid-template-columns:2.8rem 1fr; gap:.92rem 1.2rem }
+      .step>div:last-child { grid-column:2 }
+      .intro { grid-template-columns:1fr 30% }
+    }
+    @media (max-width:40rem) {
+      main { padding-top:1.2rem }
+      .mast { gap:.6rem; font-size:.8rem; flex-wrap:wrap; justify-content:space-between }
+      .mast::before { display:none }
+      .intro,footer { grid-template-columns:1fr; gap:1.4rem }
+      .intro { padding:1.6rem 0 1.25rem }
+      .art { max-width:17rem; margin:auto }
+      .step { padding:1.3rem 0; column-gap:.85rem }
+      .step>div:last-child { grid-column:1 / -1 }
+      .guard { padding:.8rem 1rem }
+    }
+    @media print {
+      :root { --night:white; --surface:white; --ink:black; --body:#171717; --soft:#333; --host:#135b53; --guest:#8f3a0e; --line:#999 }
+      main { width:100%; padding:0 }
+      body { font-size:10pt }
+      .step,.intro,footer { break-inside:avoid; padding:.78rem 0 }
+      .art { display:none }
+      .intro { display:block }
+      .step { grid-template-columns:2.8rem 11.5rem 1fr }
+      .step>div:last-child { grid-column:3 }
+      h1 { font-size:21pt }
+      h2 { font-size:13pt }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mast">
+      <strong>
+        <svg width="30" height="24" viewBox="0 0 30 24" aria-hidden="true">
+          <path fill="#8ee2d0" d="M1 2q15 1 25 15l-6-2Q10 14 1 2Z"/>
+          <path fill="#ffbe85" d="M4 10q8 6 16 7l9 5Q12 22 4 10Z"/>
+        </svg>
+        Game VM Relay 0.1.11
+      </strong>
+      <span>Windows 10 / 11 · x64</span>
+    </div>
+    <div class="intro">
+      <div>
+        <h1>Pair your PC and game VM</h1>
+        <p>Your <strong>host PC</strong> runs the MCP client. Your <strong>Windows VM</strong> runs the game and receives the controls.</p>
+      </div>
+      <svg class="art" viewBox="0 0 350 140" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M65 71Q102 13 155 61T280 62" stroke="#668f93" stroke-width="2" stroke-dasharray="2 7"/>
+          <g stroke="#8ee2d0" stroke-width="2.6">
+            <rect x="12" y="56" width="69" height="48" rx="6" fill="#1c3037"/>
+            <path d="M46 104v11m-15 0h31M23 71l7 6-7 6m12 0h12"/>
+          </g>
+          <g stroke="#ffbe85" stroke-width="2.6">
+            <rect x="269" y="56" width="69" height="48" rx="6" fill="#332d2b"/>
+            <path d="M304 104v11m-15 0h31M283 80h13m-6-6v12m24-4h1m6-7h1" />
+          </g>
+        </g>
+        <g transform="translate(179 66) rotate(-12)">
+          <path fill="#609f9a" d="M-9-2Q-8-36 21-43L9-11Z"/>
+          <path fill="#8ee2d0" d="M-13-3Q-40-9-54-45Q-19-40 5-6Z"/>
+          <path fill="#40948e" d="M-12-4Q-30-9-39-25Q-17-19 0-4Z"/>
+          <path fill="#ffbe85" d="M-17 1L-52 4l15 6-8 11 33-9Z"/>
+          <path fill="#fff1d6" d="M-34 4Q-5 2 5-12Q26-28 35-6Q32 12 10 16Q-18 20-34 4Z"/>
+          <path fill="#ffad6e" d="M31-11l17 6-15 4Z"/>
+          <circle cx="23" cy="-8" r="3.25" fill="#152128"/>
+          <path fill="#e78257" d="M6-13Q5-2 16 9L11 14Q1 7 1-7Z"/>
+        </g>
+        <path fill="#ffe1ac" d="M103 9l2 6 6 2-6 2-2 6-2-6-6-2 6-2zm135 83 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <circle cx="243" cy="33" r="2.4" fill="#8ee2d0"/>
+        <circle cx="97" cy="85" r="2" fill="#ffbe85"/>
+      </svg>
+    </div>
+  </header>
+
+  <ol class="steps" role="list">
+    <li class="step">
+      <span class="num" aria-hidden="true">01</span>
+      <h2><span class="role">BOTH</span>Extract the kit</h2>
+      <div>
+        <p>Use <strong>Extract All</strong> on the original relay ZIP separately on each computer. Choose a local folder outside shared folders. Use one host and VM pair per person.</p>
+        <p class="note">Your host can download the four runtime packages once (about 17 MB). The VM checks and installs them from the shared folder. Each side keeps its own local runtime.</p>
+        <p><strong>For Cobalt Core</strong>, install the game and standard Python 3.14 x64 in the VM. Get a Cobalt Core MCP Windows ZIP (versions <a href="https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.33" rel="noreferrer">3.33</a> through 3.42). Extract it into its own folder. With the game closed, run its <code>Setup.cmd</code> and choose a pilot if desired. Save the MCP client setup for step 4.</p>
+      </div>
+    </li>
+    <li class="step host">
+      <span class="num" aria-hidden="true">02</span>
+      <h2><span class="role">HOST PC</span>Host Setup.cmd</h2>
+      <div>
+        <p>Double-click <strong>Host Setup.cmd</strong>. Allow the runtime download or supply the <a href="docs/OFFLINE.md">offline files</a>. Pick a new, empty folder dedicated to this pair. Keep the private code handy.</p>
+        <p>With VMware Tools installed, enable <strong>Shared Folders</strong> and share only that folder with read/write access. Name it <code>GameRelayShare</code>. Keep the kit, game and drives out of the share.</p>
+      </div>
+    </li>
+    <li class="step guest">
+      <span class="num" aria-hidden="true">03</span>
+      <h2><span class="role">WINDOWS VM</span>Connect VM.cmd</h2>
+      <div>
+        <p>On the guest desktop, open <strong>Connect VM.cmd</strong>. Confirm the shared folder. Wait for setup to finish, then paste the private code at the pairing prompt. Hidden input is normal. Choose your game.</p>
+        <div class="choice"><kbd>1</kbd><p><strong>Cobalt Core MCP 3.33 through 3.42</strong> — Paste the path to that installation’s <code>mcp.generated.json</code> or its folder. Launch the game yourself with <code>Play-Test.cmd</code>.</p></div>
+        <div class="choice"><kbd>2</kbd><p><strong>Into the Breach</strong> · Experimental — Start the separately supplied campaign runner first. Paste its fresh flight folder. See the <a href="docs/ITB.md">local ITB guide</a>.</p></div>
+        <p>Wait for <span class="signal">READY</span>. Leave the console open and bring the game to the front. Keep the VM desktop clear for the pilot.</p>
+      </div>
+    </li>
+    <li class="step host">
+      <span class="num" aria-hidden="true">04</span>
+      <h2><span class="role">HOST PC</span>Check Link.cmd</h2>
+      <div>
+        <p>Run <strong>Check Link.cmd</strong> and choose the same game. <span class="signal">PASS</span> confirms the link without sending game input.</p>
+        <p>Add <strong>one generated entry</strong> to your host MCP client. Keep existing entries intact. Use <code>cobalt_vm</code> from <code>cobalt-vm.json</code> or <code>itb_vm</code> from <code>itb-vm.json</code>. Disable automatic retries.</p>
+        <div class="guard">
+          <strong>First check · Observe only</strong>
+          For Cobalt, call <code>status</code> and <code>observe</code>. Check the selected bridge version (3.33 through 3.42), Nickel, pilot and save before acting. For a named pilot, confirm photo access is intended. In 3.38 through 3.42 this can include temporary game images. For ITB, call <code>itb_observe</code>. Stop if anything looks wrong. Use the latest frame token or moment only once.
+        </div>
+      </div>
+    </li>
+  </ol>
+  <footer>
+    <section>
+      <h2>Connecting again</h2>
+      <p>Each client connection needs a fresh READY. Inspect the game. Never replay uncertain input. Disconnect the host, then stop the idle guest relay with <kbd>Ctrl+C</kbd>. Reopen <strong>Connect VM.cmd</strong> and observe again. Once used, an ITB flight needs a fresh replacement.</p>
+    </section>
+    <section>
+      <h2>Keep your pairing private</h2>
+      <p>Your client may send game images and text to its provider. Keep codes, generated files, personal paths, saves and raw logs out of chat and reports. Share only a short description of what happened.</p>
+    </section>
+  </footer>
+</main>
+</body>
+</html>

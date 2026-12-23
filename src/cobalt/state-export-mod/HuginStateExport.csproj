@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>HuginStateExport</AssemblyName>
+    <RootNamespace>HuginStateExport</RootNamespace>
+    <Version>0.3.42</Version>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Release is distributed as a binary. Keep repository identity and
+         source locations out of its metadata and any embedded symbols. -->
+    <DebugType Condition="'$(Configuration)' != 'Release'">embedded</DebugType>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
+    <IncludeSourceRevisionInInformationalVersion Condition="'$(Configuration)' == 'Release'">false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceLink Condition="'$(Configuration)' == 'Release'">false</EnableSourceLink>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+    <!-- game DLL types are nullable-oblivious; keep warnings readable -->
+    <NoWarn>$(NoWarn);CS8618</NoWarn>
+  </PropertyGroup>
+
+  <!-- Only compile the exporter. Never copy references or deploy into the game. -->
+  <ItemGroup>
+    <Compile Remove="dist/**;bin/**;obj/**;tests/**" />
+    <None Remove="dist/**;tests/**" />
+    <Reference Include="CobaltCore" HintPath="$(GameDllPath)" Private="False" />
+    <Reference Include="Nickel" HintPath="$(ModLoaderPath)/Nickel.dll" Private="False" />
+    <Reference Include="0Harmony" HintPath="$(ModLoaderPath)/0Harmony.dll" Private="False" />
+  </ItemGroup>
+
+  <Target Name="CheckLocalReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameDllPath)')" Text="Supply GameDllPath or run Build-Mod.ps1 with your game and Nickel." />
+    <Error Condition="'$(ModLoaderPath)' == '' Or !Exists('$(ModLoaderPath)/Nickel.dll') Or !Exists('$(ModLoaderPath)/0Harmony.dll')" Text="ModLoaderPath must be the directory containing Nickel.dll and 0Harmony.dll." />
+  </Target>
+
+  <!-- Assemble a drop-in mod folder: dist/HuginStateExport/{nickel.json, HuginStateExport.dll} -->
+  <Target Name="AssembleModFolder" AfterTargets="Build">
+    <PropertyGroup>
+      <_ModDist>$(MSBuildProjectDirectory)\dist\HuginStateExport</_ModDist>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\nickel.json" DestinationFolder="$(_ModDist)" SkipUnchangedFiles="false" />
+    <Message Importance="high" Text="HuginStateExport: mod folder assembled at $(_ModDist)" />
+  </Target>
+</Project>

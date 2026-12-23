@@ -1,0 +1,27 @@
+# Preview checks
+
+This is a tester build for two Windows x64 installations. It is a separate project from either game. It does not include a game, AI model, model subscription, game installer, VM management server or the ITB campaign runner.
+
+## Relay 0.1.11
+
+This update adds the Cobalt Core MCP 3.42 Windows manifest and keeps the pins for 3.33 through 3.41. Offline tests check all ten allowed digests and exercise synthetic installations through a local stdio bridge. Each fixture exposes 10 tools with journals off and 13 for a named pilot. The tests verify that the relay rejects unknown manifest bytes, mismatched bridge or exporter versions, hard links and changed payloads before starting the bridge.
+
+For a named pilot, the relay expects `journal_photo` to advertise only `entry_id` through 3.37 and both `entry_id` and `photo_id` in 3.38 through 3.42. Offline tests reject incompatible tool descriptions and extra arguments. They exercise `read_journal` with `kind="recent_photos"` and both photo lookups using simulated 3.38 through 3.42 bridges. The tests use synthetic pictures and no actual pilot records.
+
+The heartbeat tests simulate temporary Windows write conflicts and a shared folder that blocks replacement until the VM removes the heartbeat it read. The guest consumes three successive heartbeats across three 45-second idle intervals, then processes one command and returns one receipt. The host never retries game commands.
+
+## Earlier relay 0.1.0 checks
+
+The VMware gameplay evidence below covers Cobalt Core MCP 3.33 only.
+
+| Check | Evidence | Limit |
+| --- | --- | --- |
+| Setup | On Windows, both HTTPS installation and a local cache produced the same 202 runtime files. The VM could not resolve either download site, so we also installed its private runtime from the host's four verified archives. | The relay's offline route does not install the game or its own dependencies. |
+| Cobalt Core 3.33 | A real MCP client on the host connected to a Windows guest over VMware Shared Folders. The named profile exposed 13 tools with the game closed. A separate fresh install exposed 10. In the fresh install the client saw three empty slots, verified a hover, selected a slot, read dialogue, followed all seven CAT targets and reached the first ordinary combat hand. | This was a tutorial test of the new relay. Previous full campaigns used a different private connection. |
+| Exit and persistence | Save + Exit left zero game windows. Nickel reported a clean exit. Hash checks on the existing campaign save, journal and earlier protected files matched. | The game bridge decides which input is valid. The relay cannot prove player intent or see through other applications. |
+| Into the Breach | A simulated campaign runner supplied a fresh flight in the VM and in a VMware shared folder. The adapter returned a 768 × 432 PNG, passed one hover, and rejected a repeated moment. The host saw only two game tools. | No live ITB game or full campaign was tested through this relay. The Windows campaign runner must be supplied separately. |
+| Failure handling | Local tests cover stale and duplicate input, malformed and oversized messages, unexpected tools, invalid pairing, timeout, cancellation, loss of the host, profile changes and setup errors. | A lost reply can leave the result of a move unknown. Always inspect the game before another move. |
+
+For an independent check, start with [the four setup steps](../START%20HERE.html). Test the connection with Check Link. Then use a fresh game profile and verify that the first approved action affects only the guest. Try minimizing the VM viewer and compare a fresh image after restoring it. Keep the guest signed in and the game in front.
+
+Report which button or tool you reached, Windows and VMware versions, the chosen game, the tool count, and a short description of the first problem. Keep pairing codes, logs, configurations, screenshots and saves private.

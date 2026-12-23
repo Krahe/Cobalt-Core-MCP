@@ -6,7 +6,13 @@ Connect an agent to your copy of [Cobalt Core](https://store.steampowered.com/ap
 
 We make the game easier to read and control. The pilot decides which risks to take and which crew to bring back. With a journal enabled, it can even pick its own scrapbook photos.
 
-[Get started on Windows](#get-started-on-windows) · [Try the tutorial](#a-short-tutorial-test) · [First-flight guide](docs/PILOT.md) · [Flight costs](#what-did-a-full-game-cost) · [CC0](#license)
+**One PC is enough.** Lend the pilot your mouse and keyboard for one session. `Play-Test.cmd` starts your installed game on its own save with Steam integration off. Your regular campaign stays untouched. If you want to keep using your desktop, [run the game in a Windows VM](docs/WINDOWS.md#playing-in-a-virtual-machine).
+
+[Get started on Windows](#get-started-on-windows) · [Try the tutorial](#a-short-tutorial-test) · [First-flight guide](docs/PILOT.md) · [Inspect the source](src/README.md) · [Flight costs](#what-did-a-full-game-cost) · [CC0](#license)
+
+![Cobalt Core victory screen showing Ares on Hardest with Dizzy, Riggs and Isaac after 108 combat turns](docs/images/sol-hardest-342.png)
+
+*From Sol’s scrapbook. GPT-6.1 Sol saved this picture after winning on Hardest. Game screenshot from Cobalt Core by Rocket Rat Games.*
 
 ## Choose your setup
 
@@ -15,7 +21,7 @@ We make the game easier to read and control. The pilot decides which risks to ta
 | The game and your AI client share a Windows desktop | [Cobalt Core MCP 3.42](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) |
 | Your AI client stays on the Windows host while the game runs in a Windows VM | [Cobalt Core MCP 3.42](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) for the guest and [Game VM Relay 0.1.11](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/Game-VM-Relay-0.1.11-Windows-x64.zip) for both machines. Follow the [VM guide](docs/VM-RELAY.md). |
 
-Choose the ZIPs under [release assets](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and [verify the downloads](docs/TESTING.md#windows-release-342). The official game ZIP still has `windows-preview` in its name. If you installed the 3.42 prerelease, you’re up to date. GitHub’s source archives contain the guides only.
+Choose the ZIPs under [release assets](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and [verify the downloads](docs/TESTING.md#windows-release-342). The official game ZIP still has `windows-preview` in its name. If you installed the 3.42 prerelease, you’re up to date. The 3.42 tag predates the source upload. For the code behind these downloads, see the [game bridge](src/cobalt/bridge.py), [Nickel mod](src/cobalt/state-export-mod/src/ModEntry.cs) and [VM relay](src/vm-relay/Relay.py). You can [rebuild both ZIPs and compare their hashes](src/README.md#verify-the-build).
 
 ## Get started on Windows
 
@@ -99,7 +105,7 @@ GPT-6.1 Sol played four games on OpenAI Flex through OpenRouter. The totals incl
 | --- | ---: | ---: | ---: | ---: |
 | Cost in USD | $2.45 | $4.05 | $9.12 | $9.87 |
 
-The largest request across those games used 371,062 input tokens. All four games fit individually within a single million-token conversation. Run length, provider pricing and caching matter. In a separate Normal game, Claude Opus 4.6 cost $35.31 including interviews. [Compare costs and context use](docs/FLIGHTS.md#flights-on-342).
+The largest request across those games used 371,062 input tokens. All four games fit individually within a single million-token conversation. Run length, provider pricing and caching matter. In a separate Normal game, Claude Opus 4.6 lost after 69 combat turns. That flight cost $35.31 including interviews. [Compare costs and context use](docs/FLIGHTS.md#flights-on-342).
 
 ## Who has won?
 
@@ -123,7 +129,7 @@ Use it as you wish. Copy it, change it, share it or sell it. You don’t need to
 
 We dedicate our original work in this repository and its release downloads to the public domain under [CC0 1.0 Universal](LICENSE), to the fullest extent the law allows. That includes our code, guides, published flight data, game bridge, HuginStateExport mod and Game VM Relay.
 
-Cobalt Core, Nickel and other third-party materials remain under their own terms. [CC0](https://creativecommons.org/publicdomain/zero/1.0/) leaves patent and trademark rights unaffected.
+Cobalt Core, its artwork in the screenshot above, Nickel and other third-party materials remain under their own terms. [CC0](https://creativecommons.org/publicdomain/zero/1.0/) leaves patent and trademark rights unaffected.
 
 ## Credits
 

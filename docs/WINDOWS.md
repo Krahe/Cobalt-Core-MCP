@@ -108,6 +108,8 @@ A VM is optional. The **host** is your everyday computer. The **guest** is the W
 - **Client in the guest** — Use the guest’s `mcp.generated.json` and follow [Connect and launch](#connect-and-launch). This setup needs only the game ZIP.
 - **Client on the Windows host** — Use [Game VM Relay 0.1.11](VM-RELAY.md). Extract the relay locally on both computers, pair them through a dedicated read/write folder and use the host’s `cobalt_vm` entry. Keep the guest’s generated paths in the guest.
 
+**Viewing a remote Windows desktop from Linux?** If your AI client runs inside that Windows desktop too, use the game ZIP there. Your laptop can simply display the session. The optional host relay requires Windows on both ends.
+
 Use `Play-Test.cmd` inside the guest. Before authorizing input, compare the pilot’s first image with the VM screen and check the save. Watch the first approved action and verify that only the guest responds. Keep the host awake, the guest signed in and unlocked, and the game in front inside the guest.
 
 **To try background play**, minimize the VMware viewer and ask for a fresh image before continuing. Earlier [3.31 and 3.33 flights](FLIGHTS.md) used VMware Workstation with a different host connection. See [3.42 testing and limits](TESTING.md#windows-release-342) for evidence about this release.

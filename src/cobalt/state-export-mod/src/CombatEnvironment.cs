@@ -1,0 +1,412 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace HuginStateExport;
+
+/// <summary>
+/// Optional public combat displays for hazards, walls, forcefields and artifact counters in 1.2.9.
+/// The locale table and already-selected modifier supply the same rule as the
+/// tooltip. Never execute a modifier, pick it anew, or request its tooltips.
+/// </summary>
+internal static class CombatEnvironment
+{
+    internal sealed record Rule(string? name, string? description);
+    internal sealed record Walls(int? first, int? last, int damage);
+    internal sealed record Forcefields(int? first, int? last);
+    private readonly record struct Counter(Artifact item, int count);
+
+    [ThreadStatic] private static Combat? beforeCombat;
+    [ThreadStatic] private static Walls? beforeWalls;
+    [ThreadStatic] private static Forcefields? beforeFields;
+    [ThreadStatic] private static (Counter? wheel, Counter? regenerator, Counter? generator, Counter? crosslink,
+        Counter? distiller, Counter? overcharger, Counter? drum, Counter? engines) beforeCounters;
+    [ThreadStatic] private static FightModifier? before;
+    [ThreadStatic] private static Rule? beforeRule;
+
+    internal static void Begin(G? g)
+    {
+        beforeComputer = null;
+        beforeCombat = null;
+        beforeWalls = null;
+        beforeFields = null;
+        beforeCounters = default;
+        before = null;
+        beforeRule = null;
+        try
+        {
+            if (g?.state?.route is not Combat c) return;
+            beforeCombat = c;
+            beforeComputer = ComputerSource(g, c);
+            beforeWalls = Limits(c);
+            beforeFields = Fields(c);
+            beforeCounters = OwnedCounters(g.state);
+            if (c.modifier == null) return;
+            before = c.modifier;
+            beforeRule = Read(c, c.modifier);
+        }
+        catch { /* Optional observation cannot veto the combat stamp. */ }
+    }
+
+    // Combat.Render -> Character.RenderComputer -> Character.Render (1.2.9).
+    // The rendered key selects both the dark panel and this hover glossary.
+    // It does not establish why the panel changed. Never derive it from crew or AI.
+    [ThreadStatic] private static string? beforeComputer;
+
+    private static string? ComputerSource(G g, Combat c)
+    {
+        try
+        {
+            // G.Render can suppress Tooltips.Render even for a listening box.
+            if (FeatureFlags.DisableTooltips || FeatureFlags.LocWithJibberish ||
+                g.tutorial == null || g.tutorial.item != null || g.state.ship.hull <= 0 ||
+                c.otherShip.hull <= 0 || c.otherShip.ai is TheCobaltV2 { specialExplosion: not null } ||
+                DB.currentLocale?.strings?.TryGetValue("char.compOffline.desc", out var raw) != true ||
+                raw is not { Length: > 0 and <= 512 }) return null;
+            return raw;
+        }
+        catch { return null; }
+    }
+
+    internal static string? CaptureComputerTooltip(G g, Combat c)
+    {
+        try
+        {
+            if (beforeComputer is not string raw || !Current(g, c) || c.GetType() != typeof(Combat) ||
+                raw != ComputerSource(g, c)) return null;
+            // Combat.marginRect starts at (5,26). Vanilla deliberately places
+            // the 35x33 panel two rows above the screen, leaving 35x31 visible.
+            double x = 57 + (Input.gamepadIsActiveInput ? 10 : 0);
+            if (!DialogueProjection.FullyVisible(new Rect(x, 0, 35, 31))) return null;
+            bool root = false, seen = false;
+            foreach (var b in g.boxes)
+            {
+                if (b == null) return null;
+                if (b.key is not UIKey k) continue;
+                var r = b.rect;
+                if (k.k == UK.combat_root)
+                {
+                    if (root || b.noInput || !ReferenceEquals(b.onInputPhase, c)) return null;
+                    root = true;
+                }
+                else if (k.k == UK.char_mini && k.v == 0)
+                {
+                    // UIKey.Equals ignores str. An ordinary 'comp' is different.
+                    if (!root || seen || k.str != "compOffline" || b.noInput || !b._isHover_listen ||
+                        b.depth != 0 || r.x != x || r.y != -2 || r.w != 35 || r.h != 33) return null;
+                    seen = true;
+                }
+                else if (!b.noInput && b.depth >= 0 && (b._isHover_listen || b.onMouseDown != null ||
+                    b.onMouseDownRight != null) && r.x <= x + 17 && r.x + r.w > x + 17 &&
+                    r.y <= 14 && r.y + r.h > 14) return null; // blocked portrait centre
+            }
+            if (!seen || !raw.StartsWith("<c=comp>", StringComparison.Ordinal)) return null;
+            // All shipped locales include the localized speaker in this exact
+            // two-line template. char.compOffline is a different, unseen label.
+            string[] parts = raw[8..].Split("</c>\n", StringSplitOptions.None);
+            if (parts.Length != 2 || string.IsNullOrWhiteSpace(parts[0]) ||
+                string.IsNullOrWhiteSpace(parts[1])) return null;
+            string text = parts[0] + " " + parts[1];
+            foreach (char ch in text)
+                if (char.IsControl(ch) || ch is '<' or '>' or '{' or '}' or '\u2028' or '\u2029') return null;
+            return text;
+        }
+        catch { return null; }
+    }
+
+    private static bool Current(G g, Combat c) =>
+        ReferenceEquals(beforeCombat, c) && ReferenceEquals(g.state?.route, c) &&
+        g.metaRoute == null && g.state.routeOverride == null && c.routeOverride == null &&
+        c.peekRouteOverride == null && !c.eyeballPeek && g.boxes is { Count: <= 4096 };
+
+    // These native GetDisplayNumber methods return their fields directly.
+    // Count same-key lookalikes toward ambiguity, but never call display
+    // callbacks or State.EnumerateAllArtifacts (which mutates caches).
+    private static (Counter? wheel, Counter? regenerator, Counter? generator, Counter? crosslink,
+        Counter? distiller, Counter? overcharger, Counter? drum, Counter? engines) OwnedCounters(State s)
+    {
+        try
+        {
+            int wheels = 0, regenerators = 0, generators = 0, crosslinks = 0, distillers = 0, overchargers = 0,
+                drums = 0, enginesSeen = 0;
+            Flywheel? wheel = null;
+            Regenerator? regenerator = null;
+            OverclockedGenerator? generator = null;
+            Crosslink? crosslink = null;
+            HeatDistiller? distiller = null;
+            Overcharger? overcharger = null;
+            DakkaDrum? drum = null;
+            DirtyEngines? engines = null;
+            bool Inspect(List<Artifact>? items)
+            {
+                if (items == null || items.Count > 96) return false;
+                foreach (var item in items)
+                {
+                    var type = item?.GetType();
+                    if (type?.Name == nameof(Flywheel))
+                    {
+                        wheels++;
+                        if (type == typeof(Flywheel)) wheel = (Flywheel)item!;
+                    }
+                    else if (type?.Name == nameof(Regenerator))
+                    {
+                        regenerators++;
+                        if (type == typeof(Regenerator)) regenerator = (Regenerator)item!;
+                    }
+                    else if (type?.Name == nameof(OverclockedGenerator))
+                    {
+                        generators++;
+                        if (type == typeof(OverclockedGenerator)) generator = (OverclockedGenerator)item!;
+                    }
+                    else if (type?.Name == nameof(Crosslink))
+                    {
+                        crosslinks++;
+                        if (type == typeof(Crosslink)) crosslink = (Crosslink)item!;
+                    }
+                    else if (type?.Name == nameof(HeatDistiller))
+                    {
+                        distillers++;
+                        if (type == typeof(HeatDistiller)) distiller = (HeatDistiller)item!;
+                    }
+                    else if (type?.Name == nameof(Overcharger))
+                    {
+                        overchargers++;
+                        if (type == typeof(Overcharger)) overcharger = (Overcharger)item!;
+                    }
+                    else if (type?.Name == nameof(DakkaDrum))
+                    {
+                        drums++;
+                        if (type == typeof(DakkaDrum)) drum = (DakkaDrum)item!;
+                    }
+                    else if (type?.Name == nameof(DirtyEngines))
+                    {
+                        enginesSeen++;
+                        if (type == typeof(DirtyEngines)) engines = (DirtyEngines)item!;
+                    }
+                }
+                return true;
+            }
+            if (!Inspect(s.artifacts) || s.characters is not { Count: <= 16 }) return default;
+            foreach (var crew in s.characters)
+                if (!Inspect(crew?.artifacts)) return default;
+            return (
+                wheels == 1 && wheel is { counter: >= 0 and < 10 } ? new Counter(wheel, wheel.counter) : null,
+                regenerators == 1 && regenerator is { count: >= 0 and < 3 } ? new Counter(regenerator, regenerator.count) : null,
+                // Turn-start progress carries across fights. Never derive it from the combat turn.
+                generators == 1 && generator is { count: >= 0 and < 3 } ? new Counter(generator, generator.count) : null,
+                // Crosslink.GetDisplayNumber returns count. OnPlayerAttack resets it at five.
+                crosslinks == 1 && crosslink is { count: >= 0 and < 5 } ? new Counter(crosslink, crosslink.count) : null,
+                // HeatDistiller displays turnCount, which persists across combat boundaries.
+                distillers == 1 && distiller is { turnCount: >= 0 and < 3 } ? new Counter(distiller, distiller.turnCount) : null,
+                // Overcharger carries progress across fights and resets when turn start grants Overdrive.
+                overchargers == 1 && overcharger is { count: >= 0 and < 4 } ? new Counter(overcharger, overcharger.count) : null,
+                // Both badges carry across fights. Drum counts Peri plays, Engines counts turn starts.
+                drums == 1 && drum is { count: >= 0 and < 5 } ? new Counter(drum, drum.count) : null,
+                enginesSeen == 1 && engines is { count: >= 0 and < 2 } ? new Counter(engines, engines.count) : null
+            );
+        }
+        catch { return default; }
+    }
+
+    internal static (int? wheel, int? regenerator, int? generator, int? crosslink,
+        int? distiller, int? overcharger, int? drum, int? engines) CaptureCounters(G g, Combat c)
+    {
+        try
+        {
+            if (beforeCounters is (null, null, null, null, null, null, null, null) || !Current(g, c))
+                return default;
+            var live = OwnedCounters(g.state);
+            return (VisibleCounter(g, beforeCounters.wheel, live.wheel),
+                    VisibleCounter(g, beforeCounters.regenerator, live.regenerator),
+                    VisibleCounter(g, beforeCounters.generator, live.generator),
+                    VisibleCounter(g, beforeCounters.crosslink, live.crosslink),
+                    VisibleCounter(g, beforeCounters.distiller, live.distiller),
+                    VisibleCounter(g, beforeCounters.overcharger, live.overcharger),
+                    VisibleCounter(g, beforeCounters.drum, live.drum),
+                    VisibleCounter(g, beforeCounters.engines, live.engines));
+        }
+        catch { return default; }
+    }
+
+    private static int? VisibleCounter(G g, Counter? before, Counter? after)
+    {
+        if (before is not { } prior || after is not { } live || !ReferenceEquals(prior.item, live.item) ||
+            prior.count != live.count || live.item.animation != null) return null;
+        // Character.Render uses RenderArtifactList with showCount enabled.
+        // Require one matching visible icon at the position Artifact.Render used.
+        var key = new UIKey(UK.artifact, 0, live.item.GetType().Name);
+        bool seen = false;
+        foreach (var box in g.boxes)
+        {
+            if (box?.key != key) continue;
+            var r = box.rect;
+            if (seen || r.w != 11 || r.h != 11 || !DialogueProjection.FullyVisible(r) ||
+                r.x != live.item.lastScreenPos.x || r.y != live.item.lastScreenPos.y) return null;
+            seen = true;
+        }
+        return seen ? live.count : null;
+    }
+
+    private static bool ValidBounds(Combat c, int? left, int? right) =>
+        c.introTimer > 1 && double.IsFinite(c.introTimer) &&
+        (left != null || right != null) && !(left >= right) &&
+        left is not (< -2048 or > 2048) && right is not (< -2047 or > 2049);
+
+    private static Walls? Limits(Combat c)
+    {
+        // AMove clamps the ship's origin to [leftWall, rightWall - parts.Count].
+        // Report inclusive occupied columns, including empty ship slots.
+        if (!ValidBounds(c, c.leftWall, c.rightWall) || c.wallDamage is < 0 or > 2048) return null;
+        return new(c.leftWall, c.rightWall - 1, c.wallDamage ?? 0);
+    }
+
+    // AEnvironmentTurn compares ship.x < left or ship.x + parts.Count > right.
+    // Export the first/last clear columns, independent of the TRAPPED badge.
+    private static Forcefields? Fields(Combat c) =>
+        c.GetType() == typeof(Combat) && ValidBounds(c, c.leftForcefield, c.rightForcefield)
+            ? new(c.leftForcefield, c.rightForcefield - 1) : null;
+
+    internal static Walls? CaptureWalls(G g, Combat c)
+    {
+        try
+        {
+            if (beforeWalls is not { } limits || !Current(g, c) || limits != Limits(c)) return null;
+            var (left, right) = Markers(g, c, UK.wall_left, UK.wall_right, limits.first - 1, limits.last + 1);
+            return left || right ? new(left ? limits.first : null, right ? limits.last : null, limits.damage) : null;
+        }
+        catch { return null; }
+    }
+
+    internal static Forcefields? CaptureForcefields(G g, Combat c)
+    {
+        try
+        {
+            if (beforeFields is not { } fields || !Current(g, c) || fields != Fields(c)) return null;
+            // Both tractor markers sit one column left of the native value.
+            // In particular, the RIGHT marker is on the last clear column.
+            var (left, right) = Markers(g, c, UK.tractor_left, UK.tractor_right, fields.first - 1, fields.last);
+            return left || right ? new(left ? fields.first : null, right ? fields.last : null) : null;
+        }
+        catch { return null; }
+    }
+
+    // Match Combat.RenderWalls and GetCamOffset without invoking game callbacks.
+    private static (bool, bool) Markers(G g, Combat c, UK leftKey, UK rightKey, int? leftColumn, int? rightColumn)
+    {
+        double x = Combat.marginRect.x + Combat.arenaPos.x + Math.Round(162 - c.camX * 16);
+        double y = Combat.marginRect.y + Combat.arenaPos.y + 62;
+        bool root = false;
+        Box? left = null, right = null;
+        foreach (var b in g.boxes)
+        {
+            if (b?.key is not UIKey key) continue;
+            if (key.k == UK.combat_root)
+            {
+                if (root || b.noInput || !ReferenceEquals(b.onInputPhase, c)) return default;
+                root = true;
+            }
+            else if (key.k == leftKey)
+            {
+                if (left != null || leftColumn == null) return default;
+                left = b;
+            }
+            else if (key.k == rightKey)
+            {
+                if (right != null || rightColumn == null) return default;
+                right = b;
+            }
+        }
+        bool Visible(Box? box, int? column) =>
+            box?.key is { v: 0, str: null } && !box.noInput && column is int n &&
+            (leftKey != UK.tractor_left || (box.depth == 1 && box._isHover_listen)) &&
+            box.rect.w == 16 && box.rect.h == 50 && box.rect.x == x + 16 * n && box.rect.y == y &&
+            DialogueProjection.FullyVisible(box.rect);
+        return root ? (Visible(left, leftColumn), Visible(right, rightColumn)) : default;
+    }
+
+    internal static Rule? Capture(G g, Combat c)
+    {
+        try
+        {
+            if (beforeRule == null || c.modifier == null || !ReferenceEquals(before, c.modifier) ||
+                !Current(g, c)) return null;
+            bool warning = false, root = false;
+            foreach (var b in g.boxes)
+            {
+                if (b?.key?.IsKey(UK.combat_root) == true)
+                {
+                    if (root || !ReferenceEquals(b.onInputPhase, c)) return null;
+                    root = true;
+                }
+                if (b?.key?.IsKey(UK.env_modifier_warning) != true) continue;
+                if (warning || !DialogueProjection.FullyVisible(b.rect)) return null;
+                warning = true;
+            }
+            // Descriptive drift suppresses this line, never an action.
+            return root && warning && beforeRule == Read(c, c.modifier) ? beforeRule : null;
+        }
+        catch { return null; }
+    }
+
+    private static Rule Read(Combat c, FightModifier modifier)
+    {
+        Type t = modifier.GetType();
+        if (FeatureFlags.LocWithJibberish ||
+            !(t == typeof(MAsteroidField) || t == typeof(MBinaryStar) || t == typeof(MConveyor) ||
+              t == typeof(MIonStorm) || t == typeof(MMinefield) || t == typeof(MOneWall) ||
+              t == typeof(MSolarFlare) || t == typeof(MSolarWind) || t == typeof(MSports) ||
+              t == typeof(MStoneGuyWalls) || t == typeof(MTrapped) || t == typeof(MWalls)))
+            return new(null, null);
+        string key = "env." + t.Name;
+        string? name = Localized(key + ".name");
+        if (name == null || name.Length > 128 || name.Contains('{') || name.Contains('}'))
+            return new(null, null);
+        // Native GetTooltips selects by the live phase, not inferred parity.
+        if (modifier is MBinaryStar binary)
+        {
+            if (binary.isGood != (c.turn % 2 == 1)) return new(name, null);
+            if (!binary.isGood) key = "env.MBinaryStarBad";
+        }
+        string? template = Localized(key + ".desc");
+        if (template == null) return new(name, null);
+        string? desc = modifier switch
+        {
+            MSports => Fill(template, Localized("mSports.left"), "1"),
+            MSolarWind wind => wind.dir is < -2048 or > 2048 or 0 ? null : Fill(template,
+                Localized("env.MSolarWind.desc." + (wind.dir > 0 ? "right" : "left")),
+                Math.Abs(wind.dir).ToString(CultureInfo.InvariantCulture)),
+            // The native template always says right and sharp.
+            MConveyor belt => belt.dir is > 0 and <= 2048 && c.wallDamage > 0
+                ? Fill(template, belt.dir.ToString(CultureInfo.InvariantCulture)) : null,
+            MIonStorm => MIonStorm.shieldSapAmount is > 0 and <= 2048
+                ? Fill(template, MIonStorm.shieldSapAmount.ToString(CultureInfo.InvariantCulture)) : null,
+            _ => Fill(template)
+        };
+        // MIonStorm.GetEnvironmentTurnActions skips c.turn == 0, before
+        // AStartPlayerTurn increments the counter. The tooltip omits this.
+        if (desc != null && modifier is MIonStorm) desc += " (Skips the opening turn.)";
+        return new(name, desc is { Length: > 0 and <= 1024 } ? desc : null);
+    }
+
+    private static string? Localized(string key)
+    {
+        if (DB.currentLocale?.strings?.TryGetValue(key, out var raw) != true ||
+            string.IsNullOrWhiteSpace(raw) || raw.Length > 2048) return null;
+        var text = DialogueProjection.VisibleText(raw).ReplaceLineEndings(" ").Trim();
+        foreach (char ch in text) if (char.IsControl(ch) || ch == '<' || ch == '>') return null;
+        return text.Length > 0 ? text : null;
+    }
+
+    private static string? Fill(string template, params string?[] args)
+    {
+        for (int i = 0; i < args.Length; ++i)
+        {
+            var arg = args[i];
+            string token = "{" + i + "}";
+            if (arg == null || arg.Length > 128 || arg.Contains('{') || arg.Contains('}') ||
+                !template.Contains(token, StringComparison.Ordinal)) return null;
+            template = template.Replace(token, arg, StringComparison.Ordinal);
+        }
+        return template.Contains('{') || template.Contains('}') ? null : template;
+    }
+}

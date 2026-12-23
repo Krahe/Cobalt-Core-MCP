@@ -1,0 +1,29 @@
+# Build output and local dependencies
+**/bin/
+**/obj/
+**/dist/
+**/Nickel/
+**/__pycache__/
+**/.venv/
+*.py[cod]
+*.dll
+*.pdb
+*.exe
+*.zip
+*.nupkg
+# Local game, connection, and pilot data
+**/playtest-profile/
+**/pilots/
+**/private/
+**/logs/
+**/receipts/
+**/.env*
+*.log
+*.dat
+*.sqlite*
+*.jsonl
+*.png
+*.jpg
+*.json
+!cobalt/state-export-mod/nickel.json
+!cobalt/global.json

@@ -1,0 +1,327 @@
+"""Optional, read-only lane cues for an already validated combat observation.
+
+Use only public part labels and the current intent path. An evade balance does
+not certify a move, and the exporter has no per-intent piercing observation.
+"""
+from __future__ import annotations
+
+import re
+
+from combat_state import _renderer_module
+
+
+def _columns(rows):
+    if type(rows) is not list:
+        raise ValueError
+    result = {}
+    for row in rows:
+        x = row['x']
+        if type(x) is not int or x in result:
+            raise ValueError
+        result[x] = row
+    return result
+
+
+def _name(value):
+    return (type(value) is str and len(value) <= 32 and value.isascii()
+            and value.isidentifier() and value not in ('unknown', 'miss'))
+
+
+def _target(ship, parts, x, *, enemy=False):
+    """Return the expected producer hit and the public label at this x."""
+    part = parts.get(x)
+    if part is None:
+        # Projection emits every part, including gaps. A missing interior row
+        # or an unanchored layout cannot establish either a gap or an edge.
+        origin = ship.get('x')
+        if type(origin) is int and all(col == origin + i for i, col in enumerate(parts)):
+            return 'miss', 'outside enemy ship' if enemy else 'outside ship'
+        return None, 'target uncertain'
+    if part['t'] == 'empty':
+        return 'miss', 'empty enemy column' if enemy else 'empty'
+    if not _name(part['t']):
+        return None, 'target uncertain'
+    if not part.get('invincible') and part.get('m', 'none') not in ('none', 'armor', 'weak', 'brittle'):
+        label = part['t'] + ' (trait unknown)'
+    else:
+        # Use the same trait visibility and precedence as the parts row.
+        label = _renderer_module()._parts({'parts': [part]}).partition(':')[2]
+    if part['t'] == 'missiles' and label.startswith('missiles'):
+        label = 'missile bay' + label[len('missiles'):]
+    return part['t'], ('enemy ' if enemy else '→ your ') + label
+
+
+def _strength(intent, part):
+    # dmg already includes the producer's bonuses. Never add statuses again,
+    # apply the pilot's Pierce artifacts, or multiply by a volley count.
+    dmg = intent.get('dmg')
+    if type(dmg) is not int or dmg < 0:
+        return 'strength unknown'
+    if intent.get('dmgRaw'):
+        return f'base {dmg}, strength unknown'
+    trait = part.get('m', 'none')
+    if trait == 'none':
+        return str(dmg)
+    if dmg > 0:
+        if trait == 'weak':
+            return f'{dmg}+1={dmg+1}'
+        if trait == 'brittle':
+            return f'{dmg}×2={dmg*2}'
+        if trait == 'armor':
+            return f'{dmg}−1={dmg-1} if nonpiercing'
+    return 'adjustment unknown'
+
+
+def _incoming(source, intent, ship, parts, midrow):
+    x, hits = intent['tx'], intent.get('hits', 1)
+    if type(x) is not int or type(hits) is not int or hits < 1:
+        raise ValueError
+    lane = f'x{x} ' + (f'({hits} shots) ' if hits > 1 else '')
+    blocker = intent.get('blk')
+    if x in midrow or 'blk' in intent:
+        if x in midrow and _name(blocker) and blocker == midrow[x]['k']:
+            return lane + blocker + ' in path, contact uncertain'
+        return lane + 'path uncertain'
+    hit, label = _target(ship, parts, x)
+    if hit is None or hit != intent.get('hit'):
+        return lane + 'target uncertain'
+    if hit == 'miss' or parts[x].get('invincible'):
+        return lane + label
+    # An attack intent belongs to its source column even on an empty
+    # part. Only the receiver's empty part establishes a gap in the path.
+    if source['t'] == 'empty':
+        label += ' (attack from empty column)'
+        if source.get('off'):
+            return lane + label + ' (marked off, contact uncertain)'
+    elif source.get('off'):
+        return lane + label + ' (source inactive, contact uncertain)'
+    status = ship['status']
+    if status.get('autododgeLeft', 0) > 0 or status.get('autododgeRight', 0) > 0:
+        return lane + label + ' (autododge, contact uncertain)'
+    if status.get('perfectShield', 0) > 0:
+        return lane + label + ' (perfectShield may block)'
+    if hits > 1 and parts[x].get('stun') == 'breakable':
+        return lane + label + ' (later contact uncertain)'
+    value = _strength(intent, parts[x])
+    return lane + label + (', ' if 'unknown' in value else ', damage ') + value
+
+
+def _hit_order(player, enemy):
+    """Ordinary ship hits only. Never inspect hidden modifiers or simulate effects."""
+    # Ship.NormalDamage applies ModifyDamageDueToParts before spending the
+    # two pools. A part has one current damage modifier, even if the board
+    # contains several. The exporter masks concealed and invincible traits.
+    traits = {part.get('m') for ship in (player, enemy) for part in ship['parts']
+              if part.get('t') != 'empty' and _name(part.get('t')) and not part.get('invincible')}
+    labels = [label for name, label in (('weak', 'weak +1'), ('brittle', 'brittle ×2'),
+                                        ('armor', 'armor −1 down to 0')) if name in traits]
+    if not labels and not any(ship.get('tempShield', 0) > 0 and ship.get('shield', 0) > 0
+                              for ship in (player, enemy)):
+        return ''
+    modifier = 'struck part (' + ' or '.join(labels) + ') → ' if labels else ''
+    bypass = 'armor and ' if 'armor' in traits else ''
+    return (f'HIT ORDER · Ordinary hit on either ship · {modifier}Temp Shield → Shield → hull. '
+            f'Piercing skips {bypass}both shields.')
+
+
+def _lane(enemy, other, midrow, x):
+    if x in midrow:
+        kind = midrow[x]['k']
+        target = 'midrow ' + (kind if _name(kind) else 'object')
+    else:
+        target = _target(enemy, other, x, enemy=True)[1]
+    return f'x{x} → {target}'
+
+
+def _first_move(card):
+    # These are tokens emitted by RenderedCardEffects.Describe, never prose.
+    # X=heat is a display hint. The following icon already includes signed
+    # heat, flip state and any Hermes bonus, including the zero-heat case.
+    if (card.get('effects_source') != 'rendered' or card.get('effects_complete') is not True
+            or 'effects_error' in card or 'owner_missing' in card):
+        return None
+    effects = card.get('effects')
+    if (type(effects) is not list or not 1 <= len(effects) <= 64
+            or not all(type(effect) is str and 0 < len(effect) <= 1024 for effect in effects)):
+        return None
+    index = int(effects[0] == 'X=heat')
+    if index >= len(effects):
+        return None
+    # Reject enemy movement, teleports, special RandomLeft, disabled,
+    # conditional and shard-funded moves, and moves after other actions.
+    match = re.fullmatch(r'move(L|R|Random)([0-9]{1,3})(?: \[xHint=[0-9]{1,3}\])?', effects[index])
+    if match:
+        return match[1], int(match[2]), index
+    return None
+
+
+def _move_label(card, index):
+    """Keep the active rendered icons separate from the landing calculation."""
+    name = card.get('name') or card.get('key')
+    if type(name) is not str or not name.isprintable() or not name.strip():
+        return None
+    if len(name) > 48:
+        name = name[:47] + '…'
+    upgrade = card.get('up')
+    if upgrade in ('A', 'B'):
+        name += ' ' + upgrade
+    elif upgrade not in (None, ''):
+        return None
+
+    # A face flag alone is not proof of a currently usable right-click.
+    flip = card.get('_move_flip')
+    face = card.get('flipped')
+    if flip is True and type(face) is bool:
+        detail = 'flip=flipped' if face else 'flip=base'
+    elif flip is False:
+        detail = 'fixed'
+    else:
+        detail = 'flip unverified'
+        if type(face) is bool and (card.get('flippable') is True or card.get('floppable') is True):
+            detail = ('flipped' if face else 'base') + ' · ' + detail
+
+    # Repeat short, direct follow-up icons verbatim, including separate
+    # attacks. A conditional, other face or special action is not a promise
+    # that the current cannon will fire or that a shield will be gained.
+    icons = []
+    for effect in card['effects'][index + 1:]:
+        if effect == 'flip divider (no action)':
+            break
+        if effect.startswith('disabled('):
+            continue
+        if len(icons) >= 3 or not re.fullmatch(
+                r'attack[0-9]{1,4}(?: (?:piercing|beam|stun|weaken|brittle|armorize)){0,6}'
+                r'|(?:shield|tempShield|heat|evade|droneShift|draw|energy)[+-]?[0-9]{1,4}', effect):
+            icons.append('other icons')
+            break
+        icons.append(effect)
+    if icons:
+        detail += ' · ' + ' > '.join(icons) + ' after move'
+    return f'{name} [{detail}]'
+
+
+def _movement(data, you, other, midrow):
+    """Project one visible displacement only. Do not predict card resolution."""
+    limits = data.get('_move_limits')
+    if limits is None:
+        return ''
+    player, hand = data['player'], data['hand']
+    origin, end = min(you), max(you)
+    if (player.get('x') != origin or not 1 <= len(you) <= 256
+            or list(you) != list(range(origin, end + 1)) or type(hand) is not list):
+        return ''
+    guns = [x for x, part in you.items() if part['t'] == 'cannon' and not part.get('off')]
+    left, right = limits
+    status = player['status']
+    hermes, stall, lock = (status.get(k, 0) for k in ('hermes', 'engineStall', 'lockdown'))
+    if any(type(v) is not int or v < 0 for v in (hermes, stall, lock)):
+        return ''
+    block = 'Anchor' if any(card['key'] == 'TrashAnchor' for card in hand) else 'Lockdown' if lock else ''
+
+    def project(direction, magnitude):
+        step = direction + str(magnitude)
+        if magnitude and (block or stall):
+            return step + ' → stay (' + (block or 'spends 1 Engine Stall') + ')'
+        delta = -magnitude if direction == 'L' else magnitude
+        requested = delta
+        if left is not None:
+            delta = max(delta, left - origin)
+        if right is not None:
+            delta = min(delta, right - end)
+        row = f'{step} → ship x{origin + delta}..{end + delta}'
+        if delta != requested:
+            row += ' (wall)'
+        if guns:
+            row += (' · cannon ' if len(guns) == 1 else ' · cannons ') + ' · '.join(
+                _lane(data['enemy'], other, midrow, x + delta) for x in guns)
+        return row
+
+    ids = [card.get('id') for card in hand]
+    moves = {}
+    flip_available = False
+    for card, ident in zip(hand, ids):
+        move = _first_move(card)
+        if move and type(ident) is int and ids.count(ident) == 1:
+            direction, magnitude, index = move
+            label = _move_label(card, index)
+            if label is not None:
+                # A shared destination is not enough to merge two choices.
+                flip_available |= card.get('_move_flip') is True and type(card.get('flipped')) is bool
+                group = (direction, magnitude, label, card.get('name'), tuple(card['effects']))
+                moves.setdefault(group, []).append(f'#{ident}')
+    rows = []
+    for (direction, magnitude, label, _, _), names in moves.items():
+        if direction == 'Random':
+            value = 'random ' + ' / '.join(project(d, magnitude) for d in ('L', 'R'))
+        else:
+            value = project(direction, magnitude)
+        rows.append('  ' + ', '.join(names) + ' ' + label + ' ' + value)
+    if player.get('evade', 0) > 0:
+        if block:
+            rows.append(f'  Evade blocked by {block} (no spend)')
+        elif stall:
+            rows.append('  Evade → stay (spends 1 Evade and 1 Engine Stall)')
+        elif hermes or left is not None or right is not None:
+            rows.append('  Evade ' + ' / '.join(project(d, 1 + hermes) for d in ('L', 'R')))
+    if not rows:
+        return ''
+    header = 'MOVE now · first move, current lanes before triggers'
+    if flip_available:
+        header += ' · flip via right-click'
+    text = '\n'.join([header, *rows])
+    if len(text) <= 1536:
+        return text
+    # Never cut a random move between its two alternatives.
+    notice = '\n  More moves omitted (display limit).'
+    text = header
+    for row in rows:
+        if len(text) + 1 + len(row) + len(notice) <= 1536:
+            text += '\n' + row
+    return text + notice
+
+
+def render_combat_assist(data: dict | None) -> str:
+    """Return the complete overlay for a single isolated observation."""
+    return prepare_combat_assist(data)[0]
+
+
+def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[str, str]:
+    """Return the current guide and the exact reminder to remember on delivery."""
+    if (type(data) is not dict or data.get('phase') != 'player_turn'
+            or data.get('isPlayerTurn', True) is not True or any(str(k).startswith('err_') for k in data)):
+        return '', ''
+    try:
+        player, enemy = data['player'], data['enemy']
+        you, other = _columns(player['parts']), _columns(enemy['parts'])
+        midrow = _columns(data['midrow'])
+        if not you or not other:
+            return '', ''
+        aim, incoming = [], []
+        for x, part in sorted(you.items()):
+            if part['t'] != 'cannon' or part.get('off'):
+                continue
+            aim.append(_lane(enemy, other, midrow, x))
+        for source in other.values():
+            intent = source.get('i', {})
+            if intent.get('k') == 'attack':
+                incoming.append(_incoming(source, intent, player, you, midrow))
+        lines = []
+        if aim:
+            guns = 'cannon' if len(aim) == 1 else 'cannons'
+            lines.append('AIM now · your ' + guns + ' ' + ' · '.join(aim))
+        order = _hit_order(player, enemy)
+        if order and order != previous_order:
+            lines.append(order)
+        if incoming:
+            lines.append('INCOMING cannons now (nominal per hit before shields, visible traits only) · '
+                         + ' · '.join(incoming))
+        text = '\n'.join(lines)
+        if len(text) > 1536:
+            return '', ''
+        try:
+            movement = _movement(data, you, other, midrow)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            movement = ''
+        return '\n'.join(filter(None, (text, movement))), order
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return '', ''

@@ -1,0 +1,100 @@
+COBALT CORE MCP   |   Windows preview 3.42   |   Setup 2
+HuginStateExport 0.3.42   |   December 20, 2026
+
+BEFORE YOU START
+
+- Windows x64 and your own copy of Cobalt Core (English Steam 1.2.9).
+- Regular Python 3.14 x64 with pip and the launcher. Skip the free-threaded
+  build. Get Python from https://www.python.org/downloads/windows/
+- Nickel 1.21.3 for Windows. Setup can download this mod loader for you.
+- To play, use an AI client with local stdio MCP and image support. The
+  setup check needs no model or API key.
+
+The pilot uses your desktop's mouse and keyboard. Keep the game in front
+and uncovered. Pause the pilot before you use another application.
+
+FIRST FLIGHT
+
+1. Quit Cobalt Core and Nickel. Use Extract All to put the ZIP contents in
+   a new writable folder like C:\Games\CobaltMCP. Leave the game and older
+   test folders where they are.
+
+2. Double-click Setup.cmd. If asked for CobaltCore.exe, open Steam >
+   Library, right-click Cobalt Core, choose Manage > Browse local files
+   and copy the path to CobaltCore.exe.
+
+   Press Y to download Nickel when prompted. For a manual download, save
+   Nickel-1.21.3-Windows.zip beside Setup.cmd and leave it zipped.
+   https://github.com/Shockah/Nickel/releases/tag/release/1.21.3
+
+   Setup checks Nickel and installs hash-checked Python wheels from PyPI
+   in a local .venv. Wait for PASS | Local bridge check connected 10 tools.
+   You still need to connect your AI client.
+
+3. OPTIONAL. Skip this step to keep the separate test save with journals
+   off. To give a pilot a journal and its own save, keep the game closed
+   and double-click Choose-Pilot.cmd. Type N for a new nickname or pick
+   an existing pilot by number. Use a pseudonym. Press Enter to decline
+   scrapbook images or Y to allow them. Each new callsign starts fresh,
+   even for the same model. Type OFF to restore the original test profile.
+   Previous saves and journals remain.
+
+4. Copy the WHOLE cobalt_game entry from mcp.generated.json into your
+   client's local stdio MCP settings. Keep other servers in place. Each
+   switch replaces that file. Copy the whole entry again, including both
+   --pilot and its value when present. Reconnect and open a fresh chat.
+   Ask for status. Check bridge 3.42 and, if selected, the pilot name.
+   Expect 10 tools by default or 13 with a named pilot. With the game
+   closed, zero game windows and ready=false are normal.
+
+5. Double-click Play-Test.cmd. It opens the selected test save with Steam
+   integration disabled. The window can be called Nickel.
+
+   A new test profile starts in windowed mode. Existing profiles keep
+   their display settings. Bring Nickel to the front and wait for
+   SELECT PROFILE. A fresh profile has three empty slots. Check that a
+   returning pilot sees the expected slots. Try this prompt with your AI.
+
+   "Call cobalt_game status. If Nickel is attached but behind another
+    window, try focus once. Then observe and tell me what you see.
+    Do not send clicks or keys yet."
+
+   Check that the pilot sees the same screen you do and status reports
+   launch_mode nickel. Stop if the save is unexpected, the picture is
+   stuck or input is blocked. Use windowed mode, move any overlays
+   away (even transparent ones) and ask for a fresh observation.
+   For a new test, once the screens agree choose an empty slot and skip
+   Import. When dialogue appears, ask the pilot for observe_text.
+   Nickel may ask about GitHub and NexusMods. Remind Later is fine.
+   During CAT's tutorial, read each instruction and use its one TARGET
+   with target_id. If a click was accepted, never send it a second time.
+   Wait for the next screen or take a fresh observation.
+
+6. Save + Exit to finish. Play-Test.cmd reuses the same test save next
+   time. To change pilots, close the game and repeat from step 3.
+
+OPTIONAL ASSIST
+The first connected Nickel status shows a sample firing lane. See the
+reading mode comparison in QUICKSTART-WINDOWS.md to pick a text style.
+Ask the pilot to use observe(assist=true) on the first screen. Choose a
+test profile by image, then use observe_text() for verified title buttons.
+If a screen needs an image, use observe() again. Assist shows current aim
+and per-hit values before shields. HIT ORDER explains visible part modifiers
+and which shield absorbs damage first. It works with all three text modes.
+Use observe_text(assist=false) to turn it off. A new attachment starts off.
+
+DECISION TIME
+A combat text observation gives your player up to 5 minutes to act.
+Images and other screens allow 60 seconds. Each attempt needs a fresh
+token. To change the combat limit, see "Decision time" in
+QUICKSTART-WINDOWS.md. The game still checks the live board.
+
+PRIVACY AND SAVES
+Use Play-Test.cmd for testing. Keep used folders, logs, paths, saves and
+receipts private. Pilot journals are unencrypted local files. They stay
+separate in the bridge, but anyone or any tool with file access could read
+them. Reading or writing entries can send text or images through your
+client to its model provider. Keep personal details and secrets out of
+journals. See "Optional pilot journals" in QUICKSTART-WINDOWS.md.
+
+For more options see QUICKSTART-WINDOWS.md in this folder.
