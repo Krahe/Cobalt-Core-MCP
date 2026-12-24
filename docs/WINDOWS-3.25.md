@@ -89,7 +89,7 @@ Open `mcp.generated.json` in a text editor. Find `cobalt_game` under `mcpServers
 
 JSON uses `\\` to represent a single backslash. Keep the escaping when editing JSON. Use normal Windows paths with single backslashes in form fields.
 
-Reconnect or restart the client. Check that it lists the [ten tools](PILOT.md#ten-tools). In the client's **chat**, try this before opening the game.
+Reconnect or restart the client. Check that it lists the [ten tools](PILOT-REFERENCE.md#ten-tools). In the client's **chat**, try this before opening the game.
 
 > Use only the cobalt_game status tool. Tell me the bridge version and how many game windows it found.
 
