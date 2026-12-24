@@ -21,7 +21,7 @@
 
 - **Windows x64 with Cobalt Core installed.** The [3.39 flights](TESTING.md#windows-preview-339) used English Steam 1.2.9. Leave the game where it is. Save and exit Cobalt Core and quit Nickel.
 - **[Python 3.14 for Windows](https://www.python.org/downloads/windows/)**. Choose the standard x64 (64-bit) installer with pip and the launcher, or add Python to PATH. The package lock targets regular CPython 3.14 on x64. ARM64, 32-bit and free-threaded Python builds use different packages.
-- **Nickel 1.21.3 for Windows.** Setup can download the mod loader with your permission. For offline setup, have its ZIP and the [locked Python wheels](#optional-command-line) ready.
+- **Nickel 1.21.3 for Windows.** Setup can download the mod loader with your permission. For offline setup, have its ZIP and the [locked Python wheels](#install-without-guest-internet) ready.
 - **An AI client with local stdio MCP and image support** to play. You can check setup before connecting a client. The rig doesn't provide a model or ask for an API key.
 
 1. Use **Extract All** on the rig ZIP. Choose a fresh, writable local folder such as `C:\Games\CobaltMCP`. Keep this separate from the Steam game, your saves and any existing mod setup. Open the folder containing `Setup.cmd` and `START-HERE.txt`.
@@ -174,6 +174,26 @@ Since 3.32 the overlap warning and the note on identical images both offer tips.
 **If you cannot reach the display menu**, close the game first. For an existing test profile, open `playtest-profile\Settings.json` inside the extracted rig folder, or `pilots/<id>/playtest-profile/Settings.json` for the selected pilot. If `fullscreen` is `true`, change only that value to `false` and relaunch with `Play-Test.cmd`. If the file is missing, leave the folder intact and try a fresh 3.50 installation in a separate folder. Leave your regular save folder alone.
 
 Setup backs up changed exporter and generated configuration files in `setup-backups` and restores them if the local connection check fails. If you uninstall, remove the client entry and keep the test profile, `pilots` folder and any backups you want before retiring the folder.
+
+## Install without guest internet
+
+The relay supplies its own runtime. Cobalt Core MCP also needs the game, standard Python 3.14 x64, Nickel and the Python packages below on the Windows guest. For a guest without internet, install the game and Python first.
+
+On a connected Windows x64 computer with standard Python 3.14, extract the same game rig ZIP. Open PowerShell in the folder containing `Setup.cmd`. Download the [Nickel 1.21.3 Windows archive](https://github.com/Shockah/Nickel/releases/download/release/1.21.3/Nickel-1.21.3-Windows.zip) and keep it zipped. Fetch the matching Python wheels with this command.
+
+```powershell
+py -3.14 -I -m pip --isolated --disable-pip-version-check download --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r .\requirements-windows.lock -d .\wheels
+```
+
+Copy the Nickel ZIP and the whole `wheels` folder beside `Setup.cmd` in the guest’s local extraction. Keep the relay’s pairing folder separate. Open PowerShell there in the game rig folder and run the following with the game closed.
+
+```powershell
+py -3.14 -I -B -X utf8 .\setup_windows.py --nickel-zip .\Nickel-1.21.3-Windows.zip --wheelhouse .\wheels
+```
+
+If Steam discovery misses your game, add `--game-exe 'D:\SteamLibrary\steamapps\common\Cobalt Core\CobaltCore.exe'` with your actual path. If you use Python without the launcher, replace `py -3.14` in both commands with the full path to your Python 3.14 interpreter, for example `& 'C:\Python314\python.exe'`.
+
+Wait for the local bridge check to pass. Then [connect and launch](#connect-and-launch).
 
 ## Optional command line
 

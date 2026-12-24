@@ -2,6 +2,20 @@
 
 [Windows setup](WINDOWS.md) · [Pilot guide](PILOT.md) · [Checks and known limits](TESTING.md) · [Flight data (CSV)](flights.csv)
 
+## Flights on 3.50
+
+Three flights used Normal, High reasoning and Standard + Assist in a Windows VM with Game VM Relay 0.1.22. We used OpenRouter with Anthropic on December 24, 2026. Prices are actual USD charges for these games. The last column includes both interviews. The games used different seeds, crews and context limits.
+
+| Flight | Model | Ship | Crew | Result | Turns | Peak input | Cached | Play | Total |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 19 | Claude Opus 4.5 | Artemis | Dizzy, Riggs, Drake | Loss | 25 | 88,120 | 98.46% | $4.16 | $4.29 |
+| 20 | Claude Opus 4.5 | Gemini | Dizzy, Isaac, Drake | Loss | 116 | 120,549 | 97.42% | $28.46 | $28.59 |
+| 21 | Claude Opus 5 | Ares | Dizzy, Peri, Max | Loss | 37 | 233,807 | 99.15% | $16.76 | $17.06 |
+
+Flights 19 and 20 used a 200,000-token window with [guarded map handoffs](../src/cobalt/ZONE-HANDOFF.md). The short Artemis flight needed no handoff. On Gemini, the pilot wrote four letters. The largest letter request used 120,549 input tokens. Each first request after a handoff used 4,960 to 5,279 input tokens, including the current board. The four letters cost $3.02 combined and are included in play and the CSV gameplay request count.
+
+For flight 21, Claude Opus 5 chose Ares after inspecting all five ships. It kept the full history in a 1,000,000-token window with no handoffs. It defeated the first boss in six turns and lost in the Sapphire Cluster with the opponent on one hull. The longest request, including the interviews, used 233,807 input tokens. The [release checks](TESTING.md#windows-release-350) describe the fresh installation, unlocks, input recovery and live Admin Deploy result.
+
 ## Flights on 3.42
 
 ### Four difficulties with GPT-6.1 Sol

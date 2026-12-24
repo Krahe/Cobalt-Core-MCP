@@ -109,7 +109,9 @@ GPT-6.1 Sol played four games on OpenAI Flex through OpenRouter. The totals incl
 | --- | ---: | ---: | ---: | ---: |
 | Cost in USD | $2.45 | $4.05 | $9.12 | $9.87 |
 
-The largest request across those games used 371,062 input tokens. All four games fit individually within a single million-token conversation. Run length, provider pricing and caching matter. In a separate Normal game, Claude Opus 4.6 lost after 69 combat turns. That flight cost $35.31 including interviews. [Compare costs and context use](docs/FLIGHTS.md#flights-on-342).
+The largest request across those games used 371,062 input tokens. All four games fit individually within a single million-token conversation. Run length, provider pricing and caching matter. In a separate Normal game, Claude Opus 4.6 lost after 69 combat turns. That flight cost $35.31 including interviews.
+
+On 3.50, Claude Opus 5 played Ares on Normal in one conversation and lost in the second sector. That game cost $17.06 including interviews. Two Opus 4.5 games used a smaller 200k window and cost $4.29 and $28.59. [Compare the three flights](docs/FLIGHTS.md#flights-on-350).
 
 ## Who has won?
 

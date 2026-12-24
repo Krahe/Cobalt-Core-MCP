@@ -64,7 +64,7 @@ The 3.50 exporter DLL hash is `c66bd1a34b4a0dc20510b2e1a4c0ec238398f8956c3bce0fc
 
 ## Offline tests
 
-The published selection covers bridge input guards, attachment and interrupted input, plus relay packaging and operation with synthetic fixtures. The [3.42 release test counts](../docs/TESTING.md#windows-release-342) also include development checks outside this source set. To run the published tests on Windows, use a Python 3.14 x64 virtual environment. The dependency installation needs network access or a compatible wheel cache. The tests run locally.
+The published selection covers bridge input guards, attachment and interrupted input, plus relay packaging and operation with synthetic fixtures. The [3.50 release test counts](../docs/TESTING.md#windows-release-350) also include development checks outside this source set. To run the published tests on Windows, use a Python 3.14 x64 virtual environment. The dependency installation needs network access or a compatible wheel cache. The tests run locally.
 
 ```powershell
 python -m venv .venv

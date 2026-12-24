@@ -27,7 +27,7 @@ The relay buttons use Windows PowerShell 5.1 to prepare a private runtime on eac
 
 On first use, **Host Setup.cmd** can download about 17 MB from Python.org and PyPI’s file host. It checks the hashes of four packages for embedded Python 3.14.11 x64, cryptography 51.0.1, cffi 2.1.1 and pycparser 3.12. It copies the archives into `packages` in the dedicated share. The guest verifies them again and installs its own runtime locally. When all four archives are there, the guest needs no internet for relay setup.
 
-For an offline host, use the exact four downloads listed in `docs/OFFLINE.md` inside the relay ZIP. Leave the files unopened with their original names in a local `packages` folder beside `Prepare Runtime.cmd` on the host. Run **Host Setup.cmd** as usual. For offline game setup, separately supply [Nickel and the locked Windows wheels](WINDOWS.md#optional-command-line) in the guest.
+For an offline host, use the exact four downloads listed in `docs/OFFLINE.md` inside the relay ZIP. Leave the files unopened with their original names in a local `packages` folder beside `Prepare Runtime.cmd` on the host. Run **Host Setup.cmd** as usual. For offline game setup, separately supply [Nickel and the locked Windows wheels](WINDOWS.md#install-without-guest-internet) in the guest.
 
 ## Pair the host and guest
 
