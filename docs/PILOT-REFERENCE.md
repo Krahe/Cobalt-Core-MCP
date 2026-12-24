@@ -6,7 +6,11 @@ Use this page when a specific question comes up. The shorter first-flight guide 
 
 ## Check the connection
 
-Start with `status()`. With the game open, check that `bridge_version` is **3.42**, `launch_mode` is `nickel` and `ready` is true. If journals are enabled, verify the pilot too. The first status reply for each Nickel attachment includes a `reading_guide` with a sample firing lane. Read the current combat text to check your own board.
+Start with `status()`. With the game open, check that `bridge_version` is **3.47**, `launch_mode` is `nickel` and `ready` is true. For a named pilot, verify `journal.pilot` and `journal.photos` before playing.
+
+[Windows release 3.47](TESTING.md#windows-release-347) pairs the bridge with HuginStateExport 0.3.47. If you use Game VM Relay, check for 0.1.19 on both the host and the guest.
+
+The first status reply for each Nickel attachment includes a `reading_guide` with a sample firing lane. Read the current combat text to check your own board.
 
 Use `observe(assist=true)` to see the game window. Choose the expected profile using the image. Once the game reaches a supported screen, try `observe_text()`. Text can cover objects beyond the camera. Keep images available for visual scenes, previews and counters.
 
@@ -241,10 +245,9 @@ A fractured portrait can identify an unnamed speaker across backgrounds. In Stan
 
 ## Optional zone handoffs
 
-A custom client can use the [zone handoff helper](../src/cobalt/ZONE-HANDOFF.md)
-to shorten the conversation at a verified exit after boss rewards. The pilot
-can keep a short letter and a new full map. This does not click the exit.
-The client controls history and the feature is off by default.
+After collecting boss rewards, leave the exit unclicked if you want to take a break. Write a letter to your future self with your plan, a lesson or a favorite moment. Before resuming, read a fresh map with `observe_text(full=true)` and use its token.
+
+Only your client can shorten the conversation. The [zone handoff helper](../src/cobalt/ZONE-HANDOFF.md) is off by default. A custom client can request a letter at a verified exit or, in guarded mode, earlier on the map. Compact mode only shortens the bridge's replies.
 
 ## Returning to the title screen
 

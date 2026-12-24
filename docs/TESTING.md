@@ -1,5 +1,32 @@
 # Testing and known limits
 
+## Windows release 3.47
+
+Cobalt Core MCP 3.47 includes HuginStateExport 0.3.47. Game VM Relay 0.1.19 is optional. Use the relay only when a Windows host runs the client and a separate Windows guest runs the game.
+
+### Verify the 3.47 downloads
+
+Get the original ZIPs from the [3.47 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.47). In PowerShell, from the download folder, run the command for each ZIP you chose.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.47-windows-preview.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.19-Windows-x64.zip
+```
+
+| Asset | Expected SHA-256 |
+| --- | --- |
+| [Game ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/cobalt-game-rig-3.47-windows-preview.zip) | `7cba0bf6518a3d2e186b0f1df6187fdadfc131c36627b7988320c627cd7b4114` |
+| [Relay ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/Game-VM-Relay-0.1.19-Windows-x64.zip) | `3c23c8fc291c0222fdd40b92f6111674d278a39c8d3c20140e916bc71fa090c9` |
+
+Compare all 64 characters, ignoring case. If a hash differs, stop before extracting. The [checksum file](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/SHA256SUMS.txt) lists the same two values. Keep older installations, saves and pilot journals intact.
+
+### What we checked in 3.47
+
+- **Build.** A clean Windows checkout reproduced both ZIPs byte for byte. We ran 1,281 game-side Python tests, 13 native test suites and 73 relay tests. These totals include development checks. The [source build guide](../src/README.md) explains which tests are in the repository.
+- **Radio Control.** Offline checks covered the base card, A and B, including a retained hand, a missing crew member, the reward and card browser, and the difference between current missile positions and impact points. The warning only accompanies a verified native face.
+- **Relay.** The packaged relay recognized the new game ZIP with 10 tools by default and 13 with a named pilot in synthetic setup tests. It rejected modified game files and kept the fourteen earlier release pins.
+- **Windows guest.** We installed from the ZIP in a fresh folder under VMware, using an existing completed test campaign copied to an isolated profile. The guest connected through the game-only relay with Steam integration and journals off. The pilot completed a 30-turn game on Jupiter and the guest save confirmed defeat. Radio Control did not appear in that game, so we checked the reminder separately using the captured native card face and a reconstructed missile layout in all three reading modes. This exercise used a local dependency cache and did not repeat the first-time tutorial.
+
 <a name="windows-preview-342"></a>
 
 ## Windows release 3.42

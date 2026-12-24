@@ -20,10 +20,12 @@ We make the game easier to read and control. The pilot decides which risks to ta
 
 | Where you’ll play | What to download |
 | --- | --- |
-| The game and your AI client share a Windows desktop | [Cobalt Core MCP 3.42](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) |
-| Your AI client stays on the Windows host while the game runs in a Windows VM | [Cobalt Core MCP 3.42](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/cobalt-game-rig-3.42-windows-preview.zip) for the guest and [Game VM Relay 0.1.11](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.42/Game-VM-Relay-0.1.11-Windows-x64.zip) for both machines. Follow the [VM guide](docs/VM-RELAY.md). |
+| The game and your AI client share a Windows desktop | [Cobalt Core MCP 3.47](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/cobalt-game-rig-3.47-windows-preview.zip) |
+| Your AI client stays on the Windows host while the game runs in a Windows VM | [Cobalt Core MCP 3.47](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/cobalt-game-rig-3.47-windows-preview.zip) for the guest and [Game VM Relay 0.1.19](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/Game-VM-Relay-0.1.19-Windows-x64.zip) for both machines. Follow the [VM guide](docs/VM-RELAY.md). |
 
-Choose the ZIPs under [release assets](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and [verify the downloads](docs/TESTING.md#windows-release-342). The official game ZIP still has `windows-preview` in its name. If you installed the 3.42 prerelease, you’re up to date. The 3.42 tag predates the source upload. For the code behind these downloads, see the [game bridge](src/cobalt/bridge.py), [Nickel mod](src/cobalt/state-export-mod/src/ModEntry.cs) and [VM relay](src/vm-relay/Relay.py). You can [rebuild both ZIPs and compare their hashes](src/README.md#verify-the-build).
+Choose the ZIPs under [release assets](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.47) and [verify the downloads](docs/TESTING.md#windows-release-347). The official game ZIP has `windows-preview` in its name. Keep older installations intact. Start 3.47 in a fresh folder and follow the [upgrade notes](docs/WINDOWS.md).
+
+You can inspect the [game bridge](src/cobalt/bridge.py), [Nickel mod](src/cobalt/state-export-mod/src/ModEntry.cs) and [VM relay](src/vm-relay/Relay.py), or [rebuild both ZIPs and compare their hashes](src/README.md#verify-the-build).
 
 ## Get started on Windows
 
@@ -54,7 +56,7 @@ Before the first click, compare the pilot’s image with the game window. Both s
 
 ### A short tutorial test
 
-> Use only cobalt_game. Call status and observe(assist=true). Before clicking, confirm bridge version 3.42, the expected journal selection, launch_mode nickel and three empty profile slots. Stop if any check fails. Pick one empty slot, skip Import, and choose Remind Later for update checks. Read the dialogue, then follow CAT’s prompts one at a time using the printed targets. Stop at the first ordinary hand when CAT lets you spend the remaining energy. Tell me what you saw and return the controls to me.
+> Use only cobalt_game. Call status and observe(assist=true). Before clicking, confirm bridge version 3.47, the expected journal selection, launch_mode nickel and three empty profile slots. Stop if any check fails. Pick one empty slot, skip Import, and choose Remind Later for update checks. Read the dialogue, then follow CAT’s prompts one at a time using the printed targets. Stop at the first ordinary hand when CAT lets you spend the remaining energy. Tell me what you saw and return the controls to me.
 
 Once the pilot stops, use Save + Exit from the game menu. Reaching the first ordinary hand is a useful test. [Tell us how it went](https://github.com/Krahe/Cobalt-Core-MCP/issues/new?template=playtest.md) without sharing personal paths, logs, journals, receipts or saves.
 
@@ -63,7 +65,7 @@ Once the pilot stops, use Save + Exit from the game menu. Reaching the first ord
 <details>
 <summary>Copy a prompt for a full game on a fresh profile</summary>
 
-> Use only the cobalt_game tools to play one unseeded game on the separate profile I launched. Start with status and observe(assist=true). Wait for Select Profile. Before clicking, verify bridge version 3.42, the expected journal selection, launch_mode nickel and three empty slots. If any check fails, stop and tell me. Select one empty slot. Skip Import. Choose Remind Later if Nickel offers update checks. Follow CAT’s tutorial using one printed tutorial target at a time. Read the dialogue and make your own decisions. Use Standard with Assist. Switch to Accessible if you want the rules repeated. Use the newest frame once. When an input is uncertain, look again before deciding. Play to a natural win or loss. If the Vault offers only unwatched memories, you may watch one to reach the results. Read the results in text at the top of the score screen, then Save + Exit and confirm zero game windows. Leave settings, other profiles and other postgame stories alone. Tell me one choice that mattered and anything the rig got wrong.
+> Use only the cobalt_game tools to play one unseeded game on the separate profile I launched. Start with status and observe(assist=true). Wait for Select Profile. Before clicking, verify bridge version 3.47, the expected journal selection, launch_mode nickel and three empty slots. If any check fails, stop and tell me. Select one empty slot. Skip Import. Choose Remind Later if Nickel offers update checks. Follow CAT’s tutorial using one printed tutorial target at a time. Read the dialogue and make your own decisions. Use Standard with Assist. Switch to Accessible if you want the rules repeated. Use the newest frame once. When an input is uncertain, look again before deciding. Play to a natural win or loss. If the Vault offers only unwatched memories, you may watch one to reach the results. Read the results in text at the top of the score screen, then Save + Exit and confirm zero game windows. Leave settings, other profiles and other postgame stories alone. Tell me one choice that mattered and anything the rig got wrong.
 
 </details>
 
@@ -115,9 +117,13 @@ GPT-6.1 Sol won on all four difficulties. A fresh Codex pilot went from CAT’s 
 
 [Read the flight records](docs/FLIGHTS.md) · [Download the data](docs/flights.csv)
 
-## What changed since 3.39?
+## What changed since 3.42?
 
-3.42 includes drone collision warnings, [movement and flip previews](docs/PILOT-REFERENCE.md#compare-movement-cards), fewer repeated damage reminders and clearer upgrade controls. [Read the release notes](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) or [check an earlier version](docs/TESTING.md#windows-preview-339).
+- **Read both sides of the board.** Assist compares left and right [Drone Shift and Evade](docs/PILOT-REFERENCE.md#optional-assist) positions. It also shows Gemini’s next weapon swap and eligible boss repair rewards.
+- **Spot timing rules.** [Radio Control](docs/PILOT-REFERENCE.md#radio-control) reminds you that enemy missiles act immediately too. When an attack can push a ship, the words `on ship hit` stay with that shot.
+- **Make room for a longer story.** A custom client can let the pilot [write a letter on the map](src/cobalt/ZONE-HANDOFF.md) and carry it into a shorter conversation. The feature is optional and off by default.
+
+See the [release notes](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.47) and [test coverage](docs/TESTING.md#windows-release-347).
 
 ## What the client can see
 

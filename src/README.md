@@ -1,6 +1,6 @@
-# Source for Cobalt Core MCP 3.47 (local candidate)
+# Source for Cobalt Core MCP 3.47
 
-The 3.47 preview keeps [Radio Control’s immediate effect on both sides](../docs/PILOT-REFERENCE.md#radio-control) visible on retained cards. It marks [pushes that require a ship hit](../docs/PILOT-REFERENCE.md#when-an-attack-moves-a-ship) on individual shots. It retains Drone Shift, cannon subtotals and Evade comparisons in [Assist](cobalt/combat_assist.py), alongside [Gemini weapon swaps](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps) and [boss repair previews](../docs/PILOT-REFERENCE.md#boss-repairs). The [released build](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and its checksums still refer to 3.42. Use [the 3.42 sources](https://github.com/Krahe/Cobalt-Core-MCP/tree/b61b854d8f964ecb940649ff87997272c69c8ac5/src) to reproduce that release.
+Version 3.47 keeps [Radio Control’s immediate effect on both sides](../docs/PILOT-REFERENCE.md#radio-control) visible on retained cards. It marks [pushes that require a ship hit](../docs/PILOT-REFERENCE.md#when-an-attack-moves-a-ship) on individual shots. It retains Drone Shift, cannon subtotals and Evade comparisons in [Assist](cobalt/combat_assist.py), alongside [Gemini weapon swaps](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps) and [boss repair previews](../docs/PILOT-REFERENCE.md#boss-repairs).
 
 For a smaller model context, see [the host-side handoff guide](cobalt/ZONE-HANDOFF.md).
 The optional [Python helper](cobalt/zone_handoff.py) can replace old exchanges with a pilot-written letter and a verified current map. Guarded mode leaves more history intact approaching a boss. Pilots have room to carry memories and lessons alongside the deck plan.
@@ -20,7 +20,7 @@ Windows delivers input to the active desktop. The bridge checks the executable, 
 
 ## Build from a clean checkout
 
-These instructions build the Windows candidate using your local game and loader. They do not launch the game or install a mod. Keep your checkout separate from any active game or relay folder. The packaging scripts generate manifests. Run setup only in a new extraction of a built or downloaded ZIP.
+These instructions build the Windows release using your local game and loader. They do not launch the game or install a mod. Keep your checkout separate from any active game or relay folder. The packaging scripts generate manifests. Run setup only in a new extraction of a built or downloaded ZIP.
 
 We used Windows x64, PowerShell 7.6, .NET SDK 8.0.428 and standard CPython 3.14.3 x64 with zlib-ng 1.3.1. For the mod you also need your copy of Cobalt Core 1.2.9 and the extracted [Nickel 1.21.3 Windows ZIP](https://github.com/Shockah/Nickel/releases/download/release/1.21.3/Nickel-1.21.3-Windows.zip). Use the folder containing `Nickel.dll`, `0Harmony.dll` and `SingleFileExtractor.Core.dll`. These third-party files stay on your machine.
 
@@ -40,7 +40,7 @@ if ($LASTEXITCODE) { throw 'Game package failed' }
 
 ### Optional VM relay
 
-The private 0.1.19 relay recognizes the exact 3.47 package and keeps support for Into the Breach 0.1.1 and Cobalt 3.33 through 3.46.
+The 0.1.19 relay recognizes the exact 3.47 package and keeps support for Into the Breach 0.1.1 and Cobalt 3.33 through 3.46.
 
 To build the relay alone, set `$out` to a fresh folder and run this from the repository root. Packaging uses only Python’s standard library.
 
@@ -53,7 +53,7 @@ The [relay packager](vm-relay/build.py) uses generic checks for private data. Th
 
 ## Verify the build
 
-Use the SHA-256 sidecars provided with the private candidate. The published 3.42 hashes apply to the older packages.
+Compare both archives with the [published hashes](../docs/TESTING.md#windows-release-347).
 
 ```powershell
 Get-ChildItem -LiteralPath $out -Filter '*.zip' -File | Get-FileHash -Algorithm SHA256 | Format-List
