@@ -117,7 +117,7 @@ internal static class RenderedCardEffects
             if (full == null) row["effects_error"] = "not_rendered_in_current_frame";
             else
             {
-                foreach (var key in new[] { "card_deck", "effects", "effects_complete", "effects_error", "spawns", "catches" })
+                foreach (var key in new[] { "card_deck", "effects", "effects_complete", "effects_error", "spawns", "catches", "radio_control" })
                     if (full.TryGetValue(key, out var value)) row[key] = value;
             }
             rows.Add(row);
@@ -244,6 +244,15 @@ internal static class RenderedCardEffects
                     : ctx.Data.description != null && ctx.Seen == 0 ? "description_only"
                     : !ctx.IconsCompleted || ctx.Seen != ctx.Expected ? "icons_not_fully_rendered"
                     : ctx.Seen == 0 ? "no_action_icons" : "unsupported_action";
+            // Radio Control and both upgrades use one native description.
+            // Match the face, never a translated title or a deck alone. No
+            // GetActions/GetTooltips calls: even a highlight can touch state.
+            if (ctx.Card.GetType() == typeof(DroneTurnCard) && deck == Deck.goat
+                && ctx.Card.upgrade is Upgrade.None or Upgrade.A or Upgrade.B
+                && ctx.Seen == 0 && !ctx.Overflow && ctx.Effects.Count == 0
+                && row.TryGetValue("desc", out var text) && text is string desc
+                && !string.IsNullOrWhiteSpace(desc) && !row.ContainsKey("desc_truncated"))
+                row["radio_control"] = true;
         }
         cards[ctx.Card] = new Snapshot { Card = ctx.Card, Id = ctx.Card.uuid,
             Flipped = ctx.Card.flipped, Upgrade = ctx.Card.upgrade, Row = row,

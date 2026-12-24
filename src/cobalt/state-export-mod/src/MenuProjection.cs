@@ -684,7 +684,7 @@ internal static partial class MenuProjection
         if (body == null) return; // Never guess a card's native render position.
         var item = Item(g, route, box, id, label, canInput, body);
         item["card_id"] = cardId;
-        foreach (string field in new[] { "card_deck", "cost", "f", "flipped", "flippable", "floppable", "up", "effects", "effects_source", "effects_complete", "effects_error", "desc_truncated", "spawns", "catches" })
+        foreach (string field in new[] { "card_deck", "cost", "f", "flipped", "flippable", "floppable", "up", "effects", "effects_source", "effects_complete", "effects_error", "desc_truncated", "spawns", "catches", "radio_control" })
             if (face.TryGetValue(field, out var value)) item[field] = value;
         if (face.TryGetValue("desc", out var d) && d is string desc && desc.Length > 0)
         { item["details"] = Visible(desc); item["details_source"] = "rendered"; }

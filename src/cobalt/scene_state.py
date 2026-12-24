@@ -19,7 +19,7 @@ from combat_state import (
     CombatStateError, FUTURE_TOLERANCE_MS, HEARTBEAT_MAX_AGE_MS,
     MAX_BYTES, MAX_INTEGER, _array, _boolean, _guid, _integer,
     _no_export_errors, _object, _open_live_snapshot, _reject_constant, _string, _unique_object,
-    card_deck_cue, render_rule_definitions,
+    card_deck_cue, radio_control_cue, render_rule_definitions,
 )
 
 
@@ -540,6 +540,8 @@ def _validate_menu(value, ready):
                 _boolean(item[key], 'menu.item.' + key)
         if 'card_id' in item:
             _integer(item['card_id'], 'menu.item.card_id', -(1 << 31), (1 << 31) - 1)
+        if 'radio_control' in item:
+            _boolean(item['radio_control'], 'menu.item.radio_control')
         if any(key in item for key in ('effects_source', 'effects_complete', 'effects_error')):
             fields = {key: item[key] for key in ('effects', 'effects_source',
                       'effects_complete', 'effects_error') if key in item}
@@ -595,6 +597,8 @@ def _validate_card_effects(value):
         seen.add(ident)
         if card.get("effects_source") != "rendered":
             raise SceneStateError("Card effects must identify their rendered source.")
+        if "radio_control" in card:
+            _boolean(card["radio_control"], "effects.radio_control")
         _boolean(card.get("effects_complete"), "effects.effects_complete")
         if card["effects_complete"] and "effects" not in card:
             raise SceneStateError("Complete rendered effects require their action array.")
@@ -882,6 +886,8 @@ def _menu_text(value, ready, *, include_rules=True, reward_certified=False):
         if (type(item.get('card_id')) is int and item.get('effects_source') == 'rendered'
                 and item.get('effects_error') not in ('not_rendered', 'not_rendered_in_current_frame')):
             line += card_deck_cue(item.get('card_deck'))
+            if card_target and item.get('details_source') == 'rendered':
+                line += radio_control_cue(item)
         if not item["enabled"]:
             line += " [disabled]"
         if 'effects' in item:

@@ -160,7 +160,7 @@ def pair_vm():
 
 
 def choose():
-    print("\n1  Cobalt Core MCP 3.33 through 3.46\n2  Into the Breach (Windows kit or raw flight)")
+    print("\n1  Cobalt Core MCP 3.33 through 3.47\n2  Into the Breach (Windows kit or raw flight)")
     v=input("Game [1] > ").strip()
     if v in ('1',''):
         return 'cobalt'
@@ -191,7 +191,7 @@ def game_folder(game,box):
     default=None
     last=private_dir()/'cobalt-location.json'
     if game=='cobalt':
-        print("\nUse a trusted Cobalt Core MCP installation on the VM (3.33 through 3.46).")
+        print("\nUse a trusted Cobalt Core MCP installation on the VM (3.33 through 3.47).")
         print("Run its Setup.cmd first. If using Choose-Pilot.cmd, choose the pilot first.")
         if last.exists():
             previous=decode(read_bounded(last,8192)).get('folder')

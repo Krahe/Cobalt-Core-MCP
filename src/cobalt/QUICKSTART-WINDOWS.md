@@ -1,6 +1,6 @@
 # Cobalt Core MCP on Windows
 
-**Setup 2 · Bridge 3.46 · HuginStateExport 0.3.46** · December 23, 2026
+**Setup 2 · Bridge 3.47 · HuginStateExport 0.3.47** · December 23, 2026
 
 [Install](#install) · [Optional pilot journals](#optional-pilot-journals) · [Connect and launch](#connect-and-launch) · [Troubleshooting](#troubleshooting) · [Reading the board](#reading-the-board)
 
@@ -116,7 +116,7 @@ return to the list or choose an upgrade to apply it.
    | Third argument, named pilot only | `--pilot` |
    | Fourth argument, named pilot only | Copy the generated value exactly, including after a switch. |
 
-   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.46`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
+   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.47`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
 
 2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache in the selected test profile. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future launches reuse this profile.
 
@@ -350,6 +350,10 @@ On screens that need a picture, including mod update prompts, use
 text screen. The error grants no input token.
 
 ## Reading the board
+
+**Radio Control.** All three versions immediately activate both sides’ active drones and missiles, left to right. Enemy missiles can hit you before your next card. Your turn continues. B has Retain, so you can wait. The warning stays beside the card even when the rest of the rule is abbreviated.
+
+Assist lists the current columns of incoming missiles while Radio Control is in hand. A seeker can land elsewhere. Jupiter Drones copy attacks and do not fire from Radio Control alone. Radio Repeater is a separate artifact that adds a pass at the end of the turn.
 
 **On ship hit.** In `attack1 moveEnemyL2 (on ship hit)`, that shot tries to move the enemy left two spaces only if it hits the ship. Shields and armor can absorb the damage and the push can still trigger. A miss or a midrow interception gives no push. Each shot, including a Jupiter Drone copy, checks its own lane. An earlier push can change where the next shot lands. Movement after a `>` is a separate action.
 

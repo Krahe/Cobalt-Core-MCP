@@ -682,6 +682,21 @@ def card_deck_cue(key, *, swatch=True):
     return ' ' + name + (' ' + _DECK_SWATCHES[key] if swatch and key in _DECK_SWATCHES else '')
 
 
+def radio_control_cue(card: dict) -> str:
+    """A rendered Radio Control face, including a retained or abbreviated one."""
+    deck = card.get('_visible_card_deck') if 'key' in card else card.get('card_deck')
+    if (card.get('radio_control') is not True or deck != 'goat'
+            or card.get('effects_source') != 'rendered' or card.get('effects_error') != 'description_only'
+            or card.get('effects_complete') is not False or 'effects' in card
+            or 'owner_missing' in card or card.get('desc_truncated')
+            or card.get('up') not in (None, 'A', 'B')):
+        return ''
+    desc = card.get('desc', card.get('details'))
+    if not isinstance(desc, str) or not desc.strip():
+        return ''
+    return ' [Enemy drones and missiles act now too]'
+
+
 def _card(c: dict, *, include_rules: bool = True) -> str:
     s = c.get("name") or c.get("key")
     if "id" in c:
@@ -702,6 +717,8 @@ def _card(c: dict, *, include_rules: bool = True) -> str:
         if owner not in ("CAT", "owner"):
             return s + " [owner status unknown, effects unavailable]"
         return s + f" [{owner} missing. Play to restore {owner}. No normal card actions.]"
+    # Keep this beside the retained card even when its full text is elided.
+    s += radio_control_cue(c)
     if not include_rules:
         return s
     if c.get("desc"):

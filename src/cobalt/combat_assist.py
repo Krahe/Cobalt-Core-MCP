@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from combat_state import _renderer_module
+from combat_state import _renderer_module, radio_control_cue
 
 
 def _columns(rows):
@@ -580,6 +580,25 @@ def render_boss_repair(data: dict | None) -> str:
     return line
 
 
+def _radio_control(data, midrow):
+    """Remind the pilot of current objects without promising any impacts."""
+    if not midrow or not any(card.get('key') == 'DroneTurnCard' and radio_control_cue(card)
+                             for card in data.get('hand', ())):
+        return ''
+    missiles = sorted(x for x, obj in midrow.items()
+                      if obj.get('k') == 'Missile' and obj.get('toPlayer') is True)
+    notes = []
+    if missiles:
+        lanes = ', '.join(f'x{x}' for x in missiles[:6])
+        if len(missiles) > 6:
+            lanes += f' +{len(missiles)-6} more'
+        notes.append(f'Activates incoming missiles (currently at {lanes}).')
+    if any(obj.get('k') == 'JupiterDrone' and type(obj.get('friendly')) is bool
+           for obj in midrow.values()):
+        notes.append('Jupiter Drones only fire by copying attacks.')
+    return 'RADIO CONTROL · ' + ' '.join(notes) if notes else ''
+
+
 def render_combat_assist(data: dict | None) -> str:
     """Return the complete overlay for a single isolated observation."""
     return '\n'.join(filter(None, (prepare_combat_assist(data)[0], render_boss_repair(data))))
@@ -613,12 +632,18 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
             lines.append('AIM now · your ' + guns + ' ' + ' · '.join(aim))
         order = _hit_order(player, enemy)
         reminder = order if order != previous_order else ''
-        def with_shift(guide):
+        def with_midrow(guide):
             try:
                 shift = _drone_shift(data, you, other, midrow)
                 if shift and len(guide) + 1 + len(shift) <= 3073:
-                    return '\n'.join(filter(None, (guide, shift)))
+                    guide = '\n'.join(filter(None, (guide, shift)))
             except (AttributeError, ImportError, OSError, KeyError, TypeError, ValueError):
+                pass
+            try:
+                radio = _radio_control(data, midrow)
+                if radio and len(guide) + 1 + len(radio) <= 3073:
+                    guide = '\n'.join(filter(None, (guide, radio)))
+            except (AttributeError, KeyError, TypeError, ValueError):
                 pass
             return guide
 
@@ -630,10 +655,10 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
                 if pair:
                     text = _guide(pair, reminder, incoming, player, evade, movement)
                     if text is not None:
-                        return with_shift(text), order
+                        return with_midrow(text), order
             except (AttributeError, KeyError, TypeError, ValueError):
                 pass
         text = _guide(lines, reminder, incoming, player, evade, movement)
-        return (with_shift(text), order) if text is not None else ('', '')
+        return (with_midrow(text), order) if text is not None else ('', '')
     except (AttributeError, KeyError, TypeError, ValueError):
         return '', ''

@@ -98,6 +98,12 @@ The bay label describes its column, including any object there. Recheck the
 board after movement, offsets or other triggers. If the two pairs cannot be
 verified, Assist keeps its usual aim line.
 
+### Radio Control
+
+Playing Radio Control activates **both sides’ active drones and missiles immediately**, left to right. Enemy missiles can hit you before your next card. Your turn continues. The B upgrade has Retain, so you can hold it for later. The short reminder stays beside every upgrade when the full rule is omitted.
+
+Assist can list the columns of incoming missiles. These positions can differ from a seeker’s impact point. A Jupiter Drone needs an attack to copy, so Radio Control alone will not fire it. Radio Repeater adds an extra activation at turn end.
+
 ### When an attack moves a ship
 
 `attack1 moveEnemyL2 (on ship hit)` ties the push to that shot. A shielded or armored ship hit still counts. A miss or a midrow interception does not. For a barrage, check each shot in order. Each Jupiter Drone copy also checks its own lane. Movement can still be blocked or shortened.

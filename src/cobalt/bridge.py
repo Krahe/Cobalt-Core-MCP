@@ -182,7 +182,7 @@ POST_ACTION_TEXT_STALL_SECONDS = 5.0
 ADVANCE_MAX_STEPS = 10
 ADVANCE_CALL_SECONDS = 20.0
 SCROLL_MAX_NOTCHES = 10
-BRIDGE_VERSION = "3.46"
+BRIDGE_VERSION = "3.47"
 
 
 class ImageSceneRequired(GuardError):
@@ -957,11 +957,15 @@ class CobaltController:
                           'effects_complete': False, 'effects_error': 'not_rendered'})
             card.update(fields)
             card.pop('_visible_card_deck', None)
+            card.pop('radio_control', None)
             if row is not None:
                 if (row.get('effects_source') == 'rendered' and type(row.get('card_deck')) is str
                         and row.get('effects_error') not in ('not_rendered', 'not_rendered_in_current_frame')
                         and hand_ids.count(card['id']) == 1):
                     card['_visible_card_deck'] = row['card_deck']
+                    if (row.get('radio_control') is True and row['card_deck'] == 'goat'
+                            and card.get('key') == 'DroneTurnCard' and 'owner_missing' not in card):
+                        card['radio_control'] = True
                 for field in ('spawns', 'catches'):
                     if field in row:
                         card[field] = deepcopy(row[field])

@@ -1,7 +1,7 @@
 #Requires -Version 7.4
 <#
 .SYNOPSIS
-Build HuginStateExport 0.3.46 against a local Cobalt Core 1.2.9 and Nickel 1.21.3.
+Build HuginStateExport 0.3.47 against a local Cobalt Core 1.2.9 and Nickel 1.21.3.
 .DESCRIPTION
 Reads the bundled game assembly without starting the game. Only the mod DLL
 and nickel.json go into the distribution directory. Run in a clean checkout.

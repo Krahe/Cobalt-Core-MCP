@@ -1,6 +1,6 @@
-# Source for Cobalt Core MCP 3.46 (local candidate)
+# Source for Cobalt Core MCP 3.47 (local candidate)
 
-The 3.46 preview marks [pushes that require a ship hit](../docs/PILOT-REFERENCE.md#when-an-attack-moves-a-ship) on individual shots. It retains Drone Shift, cannon subtotals and Evade comparisons in [Assist](cobalt/combat_assist.py), alongside [Gemini weapon swaps](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps) and [boss repair previews](../docs/PILOT-REFERENCE.md#boss-repairs). The [released build](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and its checksums still refer to 3.42. Use [the 3.42 sources](https://github.com/Krahe/Cobalt-Core-MCP/tree/b61b854d8f964ecb940649ff87997272c69c8ac5/src) to reproduce that release.
+The 3.47 preview keeps [Radio Control’s immediate effect on both sides](../docs/PILOT-REFERENCE.md#radio-control) visible on retained cards. It marks [pushes that require a ship hit](../docs/PILOT-REFERENCE.md#when-an-attack-moves-a-ship) on individual shots. It retains Drone Shift, cannon subtotals and Evade comparisons in [Assist](cobalt/combat_assist.py), alongside [Gemini weapon swaps](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps) and [boss repair previews](../docs/PILOT-REFERENCE.md#boss-repairs). The [released build](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.42) and its checksums still refer to 3.42. Use [the 3.42 sources](https://github.com/Krahe/Cobalt-Core-MCP/tree/b61b854d8f964ecb940649ff87997272c69c8ac5/src) to reproduce that release.
 
 For a smaller model context, see [the host-side handoff guide](cobalt/ZONE-HANDOFF.md).
 The optional [Python helper](cobalt/zone_handoff.py) can replace old exchanges with a pilot-written letter and a verified current map. Guarded mode leaves more history intact approaching a boss. Pilots have room to carry memories and lessons alongside the deck plan.
@@ -32,7 +32,7 @@ $nickelDir = 'C:\Games\CobaltMCP\Nickel'
 $out = [IO.Directory]::CreateTempSubdirectory('cobalt-build-').FullName
 
 & .\src\cobalt\Build-Mod.ps1 -GameExe $gameExe -NickelDir $nickelDir
-python -I -B .\src\cobalt\build_preview.py --output "$out\cobalt-game-rig-3.46-windows-preview.zip"
+python -I -B .\src\cobalt\build_preview.py --output "$out\cobalt-game-rig-3.47-windows-preview.zip"
 if ($LASTEXITCODE) { throw 'Game package failed' }
 ```
 
@@ -40,12 +40,12 @@ if ($LASTEXITCODE) { throw 'Game package failed' }
 
 ### Optional VM relay
 
-The private 0.1.18 relay recognizes the exact 3.46 package and keeps support for Into the Breach 0.1.1 and Cobalt 3.33 through 3.45.
+The private 0.1.19 relay recognizes the exact 3.47 package and keeps support for Into the Breach 0.1.1 and Cobalt 3.33 through 3.46.
 
 To build the relay alone, set `$out` to a fresh folder and run this from the repository root. Packaging uses only Python’s standard library.
 
 ```powershell
-python -I -B .\src\vm-relay\build.py "$out\Game-VM-Relay-0.1.18-Windows-x64.zip"
+python -I -B .\src\vm-relay\build.py "$out\Game-VM-Relay-0.1.19-Windows-x64.zip"
 if ($LASTEXITCODE) { throw 'Relay package failed' }
 ```
 
@@ -60,11 +60,11 @@ Get-ChildItem -LiteralPath $out -Filter '*.zip' -File | Get-FileHash -Algorithm 
 Get-FileHash -LiteralPath .\src\cobalt\state-export-mod\dist\HuginStateExport\HuginStateExport.dll -Algorithm SHA256
 ```
 
-The 3.46 exporter DLL hash is `71230874a67f6cbc91620ff848b311358f1e915b18162172b4fc417602d562ca`. Source line endings, compiler and compression library versions matter. If a ZIP differs, compare each entry and the generated `MANIFEST.json` with a verified release. The VM relay recognizes specific game manifests. A modified build can fail that check.
+The 3.47 exporter DLL hash is `81df496122d10bbfd2449ca51f0bbbe4a328e5031c3c07b712309502fd644d4c`. Source line endings, compiler and compression library versions matter. If a ZIP differs, compare each entry and the generated `MANIFEST.json` with a verified release. The VM relay recognizes specific game manifests. A modified build can fail that check.
 
 ## Offline tests
 
-The published selection covers bridge input guards, attachment and interrupted input, plus relay packaging and operation with synthetic fixtures. The [full release test counts](../docs/TESTING.md#windows-release-342) also include development checks outside this source set. To run the published tests on Windows, use a Python 3.14 x64 virtual environment. The dependency installation needs network access or a compatible wheel cache. The tests run locally.
+The published selection covers bridge input guards, attachment and interrupted input, plus relay packaging and operation with synthetic fixtures. The [3.42 release test counts](../docs/TESTING.md#windows-release-342) also include development checks outside this source set. To run the published tests on Windows, use a Python 3.14 x64 virtual environment. The dependency installation needs network access or a compatible wheel cache. The tests run locally.
 
 ```powershell
 python -m venv .venv

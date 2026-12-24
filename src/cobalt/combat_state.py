@@ -147,6 +147,10 @@ def card_deck_cue(key):
     return _renderer_module().card_deck_cue(key)
 
 
+def radio_control_cue(card):
+    return _renderer_module().radio_control_cue(card)
+
+
 def render_rule_definitions(rules, prev_sections=None):
     """Render only optional public rules, using the fixed shared consumer."""
     return _renderer_module().render_rule_definitions(rules, prev_sections)
