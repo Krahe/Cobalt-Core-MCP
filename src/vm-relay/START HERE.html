@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Game VM Relay 0.1.17 · Windows quickstart</title>
+  <title>Game VM Relay 0.1.18 · Windows quickstart</title>
   <style>
     :root {
       --night:#11181e; --surface:#18232b; --ink:#fff6e5; --body:#d8e2e6;
@@ -96,7 +96,7 @@
           <path fill="#8ee2d0" d="M1 2q15 1 25 15l-6-2Q10 14 1 2Z"/>
           <path fill="#ffbe85" d="M4 10q8 6 16 7l9 5Q12 22 4 10Z"/>
         </svg>
-        Game VM Relay 0.1.17
+        Game VM Relay 0.1.18
       </strong>
       <span>Windows 10 / 11 · x64</span>
     </div>
@@ -141,7 +141,7 @@
       <div>
         <p>Use <strong>Extract All</strong> on the original relay ZIP separately on each computer. Choose a local folder outside shared folders. Use one host and VM pair per person.</p>
         <p class="note">Your host can download the four runtime packages once (about 17 MB). The VM checks and installs them from the shared folder. Each side keeps its own local runtime.</p>
-        <p><strong>For Cobalt Core</strong>, install the game and standard Python 3.14 x64 in the VM. Get a Cobalt Core MCP Windows ZIP (versions <a href="https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.33" rel="noreferrer">3.33</a> through 3.45). Extract it into its own folder. With the game closed, run its <code>Setup.cmd</code> and choose a pilot if desired. Save the MCP client setup for step 4.</p>
+        <p><strong>For Cobalt Core</strong>, install the game and standard Python 3.14 x64 in the VM. Get a Cobalt Core MCP Windows ZIP (versions <a href="https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.33" rel="noreferrer">3.33</a> through 3.46). Extract it into its own folder. With the game closed, run its <code>Setup.cmd</code> and choose a pilot if desired. Save the MCP client setup for step 4.</p>
       </div>
     </li>
     <li class="step host">
@@ -157,7 +157,7 @@
       <h2><span class="role">WINDOWS VM</span>Connect VM.cmd</h2>
       <div>
         <p>On the guest desktop, open <strong>Connect VM.cmd</strong>. Confirm the shared folder. Wait for setup to finish, then paste the private code at the pairing prompt. Hidden input is normal. Choose your game.</p>
-        <div class="choice"><kbd>1</kbd><p><strong>Cobalt Core MCP 3.33 through 3.45</strong> — Paste the path to that installation’s <code>mcp.generated.json</code> or its folder. Launch the game yourself with <code>Play-Test.cmd</code>.</p></div>
+        <div class="choice"><kbd>1</kbd><p><strong>Cobalt Core MCP 3.33 through 3.46</strong> — Paste the path to that installation’s <code>mcp.generated.json</code> or its folder. Launch the game yourself with <code>Play-Test.cmd</code>.</p></div>
         <div class="choice"><kbd>2</kbd><p><strong>Into the Breach</strong> · Run <strong>Play-Test.cmd</strong> in the separate ITB Windows preview 0.1.1 and paste its installation folder. For two tools only, run <strong>Play-VM.cmd</strong> and paste the flight folder. See the <a href="docs/ITB.md">ITB guide</a>.</p></div>
         <p>Wait for <span class="signal">READY</span>. Leave the console open and bring the game to the front. Keep the VM desktop clear for the pilot.</p>
       </div>
@@ -170,7 +170,7 @@
         <p>Add <strong>one generated entry</strong> to your host MCP client. Keep existing entries intact. Use <code>cobalt_vm</code> from <code>cobalt-vm.json</code> or <code>itb_vm</code> from <code>itb-vm.json</code>. Disable automatic retries.</p>
         <div class="guard">
           <strong>First check · Observe only</strong>
-          For Cobalt, call <code>status</code> and <code>observe</code>. Check the selected bridge version (3.33 through 3.45), Nickel, pilot and save before acting. For a named pilot, confirm photo access is intended. In 3.38 through 3.45 this can include temporary game images. For ITB, check <code>itb_status</code> when available, then call <code>itb_observe</code>. Stop if anything looks wrong. Use the latest frame token or moment only once.
+          For Cobalt, call <code>status</code> and <code>observe</code>. Check the selected bridge version (3.33 through 3.46), Nickel, pilot and save before acting. For a named pilot, confirm photo access is intended. In 3.38 through 3.46 this can include temporary game images. For ITB, check <code>itb_status</code> when available, then call <code>itb_observe</code>. Stop if anything looks wrong. Use the latest frame token or moment only once.
         </div>
       </div>
     </li>

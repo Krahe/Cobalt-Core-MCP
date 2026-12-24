@@ -399,6 +399,7 @@ def _move_label(card, index):
             continue
         if len(icons) >= 3 or not re.fullmatch(
                 r'attack[0-9]{1,4}(?: (?:piercing|beam|stun|weaken|brittle|armorize)){0,6}'
+                r'(?: moveEnemy[LR][1-9][0-9]{0,3} \(on ship hit\))?'
                 r'|(?:shield|tempShield|heat|evade|droneShift|draw|energy)[+-]?[0-9]{1,4}', effect):
             icons.append('other icons')
             break

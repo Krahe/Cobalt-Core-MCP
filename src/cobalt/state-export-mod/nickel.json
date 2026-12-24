@@ -1,6 +1,6 @@
 {
 	"UniqueName": "Hugin.StateExport",
-	"Version": "0.3.45",
+	"Version": "0.3.46",
 	"DisplayName": "Hugin State Export",
 	"Description": "Read-only: writes compact combat state to a JSON file at each settled player turn. No input, no rendering, no gameplay change.",
 	"Author": "Hugin",

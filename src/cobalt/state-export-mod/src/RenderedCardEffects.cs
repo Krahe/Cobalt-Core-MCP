@@ -431,7 +431,9 @@ internal static class RenderedCardEffects
                 if (a.weaken) shot += " weaken";
                 if (a.brittle) shot += " brittle";
                 if (a.armorize) shot += " armorize";
-                if (a.moveEnemy != 0) shot += " moveEnemy" + Direction(a.moveEnemy);
+                // AAttack queues this move on contact with a ship part, even
+                // if the damage is absorbed. A separate AMove has no hit gate.
+                if (a.moveEnemy != 0) shot += " moveEnemy" + Direction(a.moveEnemy) + " (on ship hit)";
                 if (a.status.HasValue) shot += " onHit:" + a.status.Value + a.statusAmount;
                 if (icon.path == Spr.icons_attackFail || icon.path == Spr.icons_attackPiercingFail) shot += " no_cannon";
                 if (a.fromDroneX.HasValue) shot += " fromDroneX" + a.fromDroneX;

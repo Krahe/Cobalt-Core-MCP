@@ -98,6 +98,12 @@ The bay label describes its column, including any object there. Recheck the
 board after movement, offsets or other triggers. If the two pairs cannot be
 verified, Assist keeps its usual aim line.
 
+### When an attack moves a ship
+
+`attack1 moveEnemyL2 (on ship hit)` ties the push to that shot. A shielded or armored ship hit still counts. A miss or a midrow interception does not. For a barrage, check each shot in order. Each Jupiter Drone copy also checks its own lane. Movement can still be blocked or shortened.
+
+In `attack1 > moveEnemyL2`, the `>` starts a separate action. It has no ship-hit requirement.
+
 ### Compare movement cards
 
 These two example cards both move right two columns. Check the bracketed text beside each ID before choosing one.
