@@ -1,6 +1,6 @@
 # Cobalt Core MCP on Windows
 
-**Setup 2 · Bridge 3.47 · HuginStateExport 0.3.47** · December 23, 2026
+**Setup 2 · Bridge 3.48 · HuginStateExport 0.3.48** · December 23, 2026
 
 [Install](#install) · [Optional pilot journals](#optional-pilot-journals) · [Connect and launch](#connect-and-launch) · [Troubleshooting](#troubleshooting) · [Reading the board](#reading-the-board)
 
@@ -116,9 +116,11 @@ return to the list or choose an upgrade to apply it.
    | Third argument, named pilot only | `--pilot` |
    | Fourth argument, named pilot only | Copy the generated value exactly, including after a switch. |
 
-   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.47`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
+   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.48`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
 
-2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache in the selected test profile. Steam integration is disabled for this launch. Nickel may still check for mod updates. Future launches reuse this profile.
+2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache in the selected test profile. Steam integration is disabled for this launch. Future launches reuse this profile.
+
+   **New test profiles start with Nickel’s GitHub and NexusMods update checks off.** This skips both update prompts. Use Mod Settings to enable checks for this profile. The launcher leaves existing settings, regular saves and other pilots alone.
 
 3. **On a fresh test launch, look for Select Profile with three empty slots.** For a returning pilot, check that the slots match the expected save. A new test profile starts in windowed mode. The launcher writes the preference only when creating `playtest-profile/Settings.json` in a new profile. Existing profiles keep their settings. The window can be called **Nickel**. Keep it in front and uncovered. Try this prompt.
 
@@ -314,8 +316,9 @@ To repeat just the local MCP check with the game closed, run `.\.venv\Scripts\py
 
 ## Your first loop
 
-Nickel can ask about GitHub and NexusMods update checks after you press Play.
-Choose **Remind Later** to try the game without making an account decision.
+On a new test profile, expect to go straight past Nickel’s update setup.
+If an existing profile asks about update checks, choose **Remind Later**
+to leave the decision with the owner.
 The opening transition can take a while. If the screen goes dark, wait for
 CAT to appear and observe again. Never repeat a click that was accepted.
 

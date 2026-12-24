@@ -1,5 +1,5 @@
-COBALT CORE MCP   |   Windows preview 3.47   |   Setup 2
-HuginStateExport 0.3.47   |   December 23, 2026
+COBALT CORE MCP   |   Windows preview 3.48   |   Setup 2
+HuginStateExport 0.3.48   |   December 23, 2026
 
 BEFORE YOU START
 
@@ -43,7 +43,7 @@ FIRST FLIGHT
    client's local stdio MCP settings. Keep other servers in place. Each
    switch replaces that file. Copy the whole entry again, including both
    --pilot and its value when present. Reconnect and open a fresh chat.
-   Ask for status. Check bridge 3.47 and, if selected, the pilot name.
+   Ask for status. Check bridge 3.48 and, if selected, the pilot name.
    Expect 10 tools by default or 13 with a named pilot. With the game
    closed, zero game windows and ready=false are normal.
 
@@ -65,7 +65,9 @@ FIRST FLIGHT
    away (even transparent ones) and ask for a fresh observation.
    For a new test, once the screens agree choose an empty slot and skip
    Import. When dialogue appears, ask the pilot for observe_text.
-   Nickel may ask about GitHub and NexusMods. Remind Later is fine.
+   New test profiles start with Nickel's GitHub and NexusMods update
+   checks off. You can enable them in Mod Settings. Existing profiles
+   keep their choices. If prompted, Remind Later leaves them unchanged.
    During CAT's tutorial, read each instruction and use its one TARGET
    with target_id. If a click was accepted, never send it a second time.
    Wait for the next screen or take a fresh observation.

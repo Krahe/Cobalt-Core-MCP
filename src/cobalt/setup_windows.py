@@ -147,7 +147,7 @@ def check_payload():
                 'pilot_profile.py', 'pilot_journal.py', 'journal_tools.py', 'receipt_format.py',
                 *((DIST / k).relative_to(ROOT).as_posix() for k in MOD_FILES)}
     if (record['schema'] != 'cobalt.windows_preview.v1' or not required.issubset(items)
-            or record['bridge_version'] != '3.47' or record['exporter_version'] != '0.3.47'):
+            or record['bridge_version'] != '3.48' or record['exporter_version'] != '0.3.48'):
         raise Problem('Mismatched preview files. Extract this ZIP into a new folder.')
     for name, entry in items.items():
         path = ROOT / name
@@ -270,7 +270,7 @@ def deploy(game, log):
                                     'The local MCP check failed. Close the game and try setup again.', 65))
         state = json.loads(reply['status'][0])
         if (reply['mcp_handshake'] != 'PASS' or len(reply['tool_inventory']) != (13 if profiles.selected(ROOT) else 10)
-                or state['bridge_version'] != '3.47' or state['ready'] or state['bound'] or 'found 0.' not in state['reason']
+                or state['bridge_version'] != '3.48' or state['ready'] or state['bound'] or 'found 0.' not in state['reason']
                 or reply['inputs_requested'] or reply['screenshots_requested'] or reply['model_calls']):
             raise Problem('Unexpected helper status. Close the game, then run setup again. See setup-log.txt.')
     except BaseException:
@@ -295,15 +295,25 @@ def isolate_profile(pilot=None):
         if not flag.is_file():
             raise Problem(f'Unrecognized playtest-profile folder. Keep it intact. Use a new preview folder.')
     else:
-        # Publish both files together. Windows rename fails if another launcher
+        # Publish the whole profile at once. Windows rename fails if another launcher
         # created the destination first. Never seed a previously used profile.
         with tempfile.TemporaryDirectory(dir=ROOT, prefix='.new-playtest-') as tmp:
             fresh = Path(tmp)
             (fresh / 'Settings.json').write_bytes(b'{"fullscreen":false}')
             (fresh / flag.name).write_text('Created by Play-Test.cmd for this separate save.\n',
                                           encoding='utf-8')
+            # Nickel 1.21.3 reads each provider's own IsEnabled flag from
+            # --privateModStoragePath. Only seed an unpublished profile.
+            # Never touch a real account or merge into existing credentials.
+            storage = fresh / 'Nickel' / 'PrivateModStorage'
+            storage.mkdir(parents=True)
+            for provider in ('GitHub', 'NexusMods'):
+                config = storage / f'Nickel.UpdateChecks.{provider}.json'
+                with config.open('xb') as f:
+                    f.write(b'{"IsEnabled":false}\n')
             fresh.rename(target)
-        report('New test profile created in windowed mode for live screenshots.')
+        report('New windowed test profile. Nickel GitHub and NexusMods update checks start off.')
+        report('You can enable them in Mod Settings for this profile.')
     stack = [target]
     while stack:
         for child in stack.pop().iterdir():
@@ -410,7 +420,7 @@ def main():
     if args.play_test:
         play_test()
         return
-    report('Cobalt Core MCP | Windows preview 3.47 | setup 2')
+    report('Cobalt Core MCP | Windows preview 3.48 | setup 2')
     report('Setup stays in this folder. It does not start a game, edit your MCP client or use a save.')
     if args.wheelhouse:
         args.wheelhouse = args.wheelhouse.resolve()

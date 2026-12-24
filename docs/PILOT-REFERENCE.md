@@ -6,9 +6,9 @@ Use this page when a specific question comes up. The shorter first-flight guide 
 
 ## Check the connection
 
-Start with `status()`. With the game open, check that `bridge_version` is **3.47**, `launch_mode` is `nickel` and `ready` is true. For a named pilot, verify `journal.pilot` and `journal.photos` before playing.
+Start with `status()`. With the game open, check that `bridge_version` is **3.48**, `launch_mode` is `nickel` and `ready` is true. For a named pilot, verify `journal.pilot` and `journal.photos` before playing.
 
-[Windows release 3.47](TESTING.md#windows-release-347) pairs the bridge with HuginStateExport 0.3.47. If you use Game VM Relay, check for 0.1.19 on both the host and the guest.
+[Windows release 3.48](TESTING.md#windows-release-348) pairs the bridge with HuginStateExport 0.3.48. If you use Game VM Relay, check for 0.1.20 on both the host and the guest.
 
 The first status reply for each Nickel attachment includes a `reading_guide` with a sample firing lane. Read the current combat text to check your own board.
 
@@ -190,7 +190,7 @@ On a return visit, check `status` for the expected pilot. Read the latest result
 
 ## Follow CAT’s tutorial
 
-After selecting an empty slot, skip Import. Nickel may offer update checks. Choose Remind Later to leave that decision open. Wait through the dark transition and read CAT’s dialogue. `advance` stops when the tutorial takes over.
+After selecting an empty slot, skip Import. New test profiles skip Nickel’s GitHub and NexusMods update prompts. If a prompt appears, choose Remind Later to leave that decision open. Wait through the dark transition and read CAT’s dialogue. `advance` stops when the tutorial takes over.
 
 When the frame says **TUTORIAL · CAT**, read the instruction and click its single printed target. For example, `click(frame_token=T, target_id="tutorial:card")` plays the highlighted card. Use the exact target for each prompt, including evade and end turn. Even if the target name repeats, each instruction needs a fresh token. The normal hand and combat keys apply once the prompt clears.
 

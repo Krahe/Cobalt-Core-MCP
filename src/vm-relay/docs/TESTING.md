@@ -2,6 +2,10 @@
 
 This is a tester build for two Windows x64 installations. It is a separate project from either game. It does not include a game, AI model, model subscription, game installer, VM management server or the ITB campaign runner.
 
+## Relay 0.1.20
+
+This preview adds the exact Cobalt Core MCP 3.48 Windows manifest and keeps all fifteen pins for 3.33 through 3.47. Offline tests check all sixteen digests and simulate each bridge with journals off (ten tools) and with a named pilot (thirteen tools). The 3.48 fixture covers saved and temporary photo lookups. These checks do not cover live gameplay or VM pairing.
+
 ## Relay 0.1.19
 
 This preview adds the Cobalt Core MCP 3.47 Windows manifest and retains all fourteen pins for 3.33 through 3.46. Offline tests check all fifteen digests and simulate each bridge with journals off (ten tools) and with a named pilot (thirteen tools). The 3.47 fixture covers saved and temporary photo lookups. These checks do not cover live gameplay or VM pairing.

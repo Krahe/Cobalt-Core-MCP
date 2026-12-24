@@ -1,31 +1,32 @@
 # Testing and known limits
 
-## Windows release 3.47
+## Windows release 3.48
 
-Cobalt Core MCP 3.47 includes HuginStateExport 0.3.47. Game VM Relay 0.1.19 is optional. Use the relay only when a Windows host runs the client and a separate Windows guest runs the game.
+Cobalt Core MCP 3.48 includes HuginStateExport 0.3.48. Game VM Relay 0.1.20 is optional. Use the relay only when a Windows host runs the client and a separate Windows guest runs the game.
 
-### Verify the 3.47 downloads
+### Verify the 3.48 downloads
 
-Get the original ZIPs from the [3.47 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.47). In PowerShell, from the download folder, run the command for each ZIP you chose.
+Get the original ZIPs from the [3.48 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.48). In PowerShell, from the download folder, run the command for each ZIP you chose.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.47-windows-preview.zip
-Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.19-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.48-windows-preview.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.20-Windows-x64.zip
 ```
 
 | Asset | Expected SHA-256 |
 | --- | --- |
-| [Game ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/cobalt-game-rig-3.47-windows-preview.zip) | `7cba0bf6518a3d2e186b0f1df6187fdadfc131c36627b7988320c627cd7b4114` |
-| [Relay ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/Game-VM-Relay-0.1.19-Windows-x64.zip) | `3c23c8fc291c0222fdd40b92f6111674d278a39c8d3c20140e916bc71fa090c9` |
+| [Game ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.48/cobalt-game-rig-3.48-windows-preview.zip) | `86a119eb75aff1f31b8034f131294091e820e3af27b328f247383927b2f4e619` |
+| [Relay ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.48/Game-VM-Relay-0.1.20-Windows-x64.zip) | `b1f919f5f2ecaf2ac9beaade1e5e2f706a499a9d011dbeafbe8f4b80ed6d41a3` |
 
-Compare all 64 characters, ignoring case. If a hash differs, stop before extracting. The [checksum file](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.47/SHA256SUMS.txt) lists the same two values. Keep older installations, saves and pilot journals intact.
+Compare all 64 characters, ignoring case. If a hash differs, stop before extracting. The [checksum file](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.48/SHA256SUMS.txt) lists the same two values. Keep older installations, saves and pilot journals intact.
 
-### What we checked in 3.47
+### What we checked in 3.48
 
-- **Build.** A clean Windows checkout reproduced both ZIPs byte for byte. We ran 1,281 game-side Python tests, 13 native test suites and 73 relay tests. These totals include development checks. The [source build guide](../src/README.md) explains which tests are in the repository.
+- **Build.** A clean Windows checkout reproduced both ZIPs byte for byte. We ran 1,286 game-side Python tests, 13 native test suites and 73 relay tests. These totals include development checks. The [source build guide](../src/README.md) explains which tests are in the repository.
 - **Radio Control.** Offline checks covered the base card, A and B, including a retained hand, a missing crew member, the reward and card browser, and the difference between current missile positions and impact points. The warning only accompanies a verified native face.
-- **Relay.** The packaged relay recognized the new game ZIP with 10 tools by default and 13 with a named pilot in synthetic setup tests. It rejected modified game files and kept the fourteen earlier release pins.
-- **Windows guest.** We installed from the ZIP in a fresh folder under VMware, using an existing completed test campaign copied to an isolated profile. The guest connected through the game-only relay with Steam integration and journals off. The pilot completed a 30-turn game on Jupiter and the guest save confirmed defeat. Radio Control did not appear in that game, so we checked the reminder separately using the captured native card face and a reconstructed missile layout in all three reading modes. This exercise used a local dependency cache and did not repeat the first-time tutorial.
+- **Relay.** The packaged relay recognized the new game ZIP with 10 tools by default and 13 with a named pilot in synthetic setup tests. It rejected modified game files and kept the fifteen earlier release pins.
+- **First launch.** On Windows under VMware, two separate installations used the new ZIPs and cached dependencies. From three empty slots we selected one, skipped Import and pressed Play once. CAT appeared without GitHub or NexusMods setup. On this VM the transition took about 21 seconds. We requested a fresh observation after `accepted_pending`. Relaunching and choosing Continue returned to CAT. In the other installation, a new test profile with a copied completed campaign went directly from Continue to Begin Timeloop.
+- **Existing settings.** Offline tests check new anonymous and named profiles, undisturbed existing preferences (including absent or malformed files), interrupted creation and a competing launcher. Startup checks on 3.48 stopped before gameplay. A separate 3.47 VM flight reached defeat after 30 combat turns. Radio Control did not appear in that game.
 
 <a name="windows-preview-342"></a>
 

@@ -5,7 +5,7 @@
 ## Before running the Windows release
 
 - Before you grant control, [review the source](src/README.md#what-to-review). You can trace a click from the MCP tool to the Windows input call and inspect how the game window is checked.
-- Download the [3.47 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.47) from a source you trust. [Check the SHA-256 for each ZIP](docs/TESTING.md#windows-release-347) before extracting into a new, private folder. Stop if the hash differs. Leave previous installations and saves intact.
+- Download the [3.48 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.48) from a source you trust. [Check the SHA-256 for each ZIP](docs/TESTING.md#windows-release-348) before extracting into a new, private folder. Stop if the hash differs. Leave previous installations and saves intact.
 - Use regular CPython 3.14 x64 with pip and the official Nickel 1.21.3 Windows ZIP. [Setup](docs/WINDOWS.md#install) checks Nickel and installs only wheels matching the pinned hashes. Keep those checks enabled for offline installs too.
 - Connect only the generated `cobalt_game` entry for local play or `cobalt_vm` on the host for relay play. Review any other tools your client can use. The bridge cannot limit what those tools or other programs do.
 
