@@ -697,6 +697,20 @@ def radio_control_cue(card: dict) -> str:
     return ' [Enemy drones and missiles act now too]'
 
 
+def is_exhaustible_fumes(card: dict) -> bool:
+    """The displayed zero-cost, temporary, exhaust-on-play Fumes face only."""
+    # Several different cards share this empty action list. The bridge supplies
+    # the visible deck only for a unique matching face in this frame.
+    return (card.get('key') == 'TrashFumes' and card.get('_visible_card_deck') == 'trash'
+            and type(card.get('id')) is int and -(1 << 31) <= card['id'] < (1 << 31)
+            and type(card.get('cost')) is int and card['cost'] == 0
+            and card.get('f') == 'ET' and 'up' not in card
+            and card.get('effects_source') == 'rendered' and card.get('effects_complete') is True
+            and card.get('effects') == ['no card actions']
+            and not any(field in card for field in
+                        ('desc', 'desc_truncated', 'owner_missing', 'effects_error', 'spawns', 'catches')))
+
+
 def _card(c: dict, *, include_rules: bool = True) -> str:
     s = c.get("name") or c.get("key")
     if "id" in c:
@@ -717,6 +731,10 @@ def _card(c: dict, *, include_rules: bool = True) -> str:
         if owner not in ("CAT", "owner"):
             return s + " [owner status unknown, effects unavailable]"
         return s + f" [{owner} missing. Play to restore {owner}. No normal card actions.]"
+    # Exhaustion is a consequence of playing the card, even with zero action
+    # icons. Preserve the cost and flags and keep this on abbreviated hands.
+    if is_exhaustible_fumes(c):
+        return s + " {exhausts on play}"
     # Keep this beside the retained card even when its full text is elided.
     s += radio_control_cue(c)
     if not include_rules:

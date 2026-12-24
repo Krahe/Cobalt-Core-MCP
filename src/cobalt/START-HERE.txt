@@ -1,5 +1,5 @@
-COBALT CORE MCP   |   Windows preview 3.48   |   Setup 2
-HuginStateExport 0.3.48   |   December 23, 2026
+COBALT CORE MCP   |   Windows preview 3.49   |   Setup 2
+HuginStateExport 0.3.49   |   December 24, 2026
 
 BEFORE YOU START
 
@@ -43,7 +43,7 @@ FIRST FLIGHT
    client's local stdio MCP settings. Keep other servers in place. Each
    switch replaces that file. Copy the whole entry again, including both
    --pilot and its value when present. Reconnect and open a fresh chat.
-   Ask for status. Check bridge 3.48 and, if selected, the pilot name.
+   Ask for status. Check bridge 3.49 and, if selected, the pilot name.
    Expect 10 tools by default or 13 with a named pilot. With the game
    closed, zero game windows and ready=false are normal.
 

@@ -6,9 +6,9 @@ Use this page when a specific question comes up. The shorter first-flight guide 
 
 ## Check the connection
 
-Start with `status()`. With the game open, check that `bridge_version` is **3.48**, `launch_mode` is `nickel` and `ready` is true. For a named pilot, verify `journal.pilot` and `journal.photos` before playing.
+Start with `status()`. With the game open, check that `bridge_version` is **3.49**, `launch_mode` is `nickel` and `ready` is true. For a named pilot, verify `journal.pilot` and `journal.photos` before playing.
 
-[Windows release 3.48](TESTING.md#windows-release-348) pairs the bridge with HuginStateExport 0.3.48. If you use Game VM Relay, check for 0.1.20 on both the host and the guest.
+[Windows release 3.49](TESTING.md#windows-release-349) pairs the bridge with HuginStateExport 0.3.49. If you use Game VM Relay, check for 0.1.21 on both the host and the guest.
 
 The first status reply for each Nickel attachment includes a `reading_guide` with a sample firing lane. Read the current combat text to check your own board.
 
@@ -101,6 +101,12 @@ are already in the current attack icons. Stun still needs an eligible hit.
 The bay label describes its column, including any object there. Recheck the
 board after movement, offsets or other triggers. If the two pairs cannot be
 verified, Assist keeps its usual aim line.
+
+### Fumes
+
+`Fumes [0] exh,temp trash {exhausts on play}` means the card has no action icons but still exhausts when played. A discarded copy can return on a reshuffle. An exhausted copy stays out of normal reshuffles for this combat. Assist gives a single reminder for the hand. Check ship and artifact effects triggered by a play, even a zero-cost one. The cost describes the card. Check the current energy and whether the card is playable before clicking.
+
+The same distinction between discard and exhaust matters for Max’s Admin Deploy. Its free play still exhausts the card it plays. Look at `PILES` to see how many cards are still in draw and discard. Exhaust normally lasts for the fight.
 
 ### Radio Control
 

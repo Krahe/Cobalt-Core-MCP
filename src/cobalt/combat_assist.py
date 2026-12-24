@@ -599,6 +599,18 @@ def _radio_control(data, midrow):
     return 'RADIO CONTROL · ' + ' '.join(notes) if notes else ''
 
 
+def _fumes(hand):
+    """Explain disposal once for the whole hand, without recommending a play."""
+    copies = [c for c in hand if c.get('key') == 'TrashFumes']
+    if not copies or not all(_renderer_module().is_exhaustible_fumes(c) for c in copies):
+        return ''
+    ids = [c.get('id') for c in hand]
+    if any(ids.count(c['id']) != 1 for c in copies):
+        return ''
+    return (f'FUMES ×{len(copies)} · Play for 0 energy to exhaust a copy. '
+            'Discarded copies can return on a reshuffle. Play triggers still apply.')
+
+
 def render_combat_assist(data: dict | None) -> str:
     """Return the complete overlay for a single isolated observation."""
     return '\n'.join(filter(None, (prepare_combat_assist(data)[0], render_boss_repair(data))))
@@ -632,7 +644,7 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
             lines.append('AIM now · your ' + guns + ' ' + ' · '.join(aim))
         order = _hit_order(player, enemy)
         reminder = order if order != previous_order else ''
-        def with_midrow(guide):
+        def with_optional_cues(guide):
             try:
                 shift = _drone_shift(data, you, other, midrow)
                 if shift and len(guide) + 1 + len(shift) <= 3073:
@@ -645,6 +657,12 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
                     guide = '\n'.join(filter(None, (guide, radio)))
             except (AttributeError, KeyError, TypeError, ValueError):
                 pass
+            try:
+                fumes = _fumes(data.get('hand', ()))
+                if fumes and len(guide) + 1 + len(fumes) <= 3073:
+                    guide = '\n'.join(filter(None, (guide, fumes)))
+            except (AttributeError, KeyError, TypeError, ValueError):
+                pass
             return guide
 
         # Replace only the current aim line. Missing or inconsistent optional
@@ -655,10 +673,10 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
                 if pair:
                     text = _guide(pair, reminder, incoming, player, evade, movement)
                     if text is not None:
-                        return with_midrow(text), order
+                        return with_optional_cues(text), order
             except (AttributeError, KeyError, TypeError, ValueError):
                 pass
         text = _guide(lines, reminder, incoming, player, evade, movement)
-        return (with_midrow(text), order) if text is not None else ('', '')
+        return (with_optional_cues(text), order) if text is not None else ('', '')
     except (AttributeError, KeyError, TypeError, ValueError):
         return '', ''

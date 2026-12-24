@@ -1,32 +1,33 @@
 # Testing and known limits
 
-## Windows release 3.48
+## Windows release 3.49
 
-Cobalt Core MCP 3.48 includes HuginStateExport 0.3.48. Game VM Relay 0.1.20 is optional. Use the relay only when a Windows host runs the client and a separate Windows guest runs the game.
+Cobalt Core MCP 3.49 includes HuginStateExport 0.3.49. Game VM Relay 0.1.21 is optional. Use the relay only when a Windows host runs the client and a separate Windows guest runs the game.
 
-### Verify the 3.48 downloads
+### Verify the 3.49 downloads
 
-Get the original ZIPs from the [3.48 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.48). In PowerShell, from the download folder, run the command for each ZIP you chose.
+Get the original ZIPs from the [3.49 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.49). In PowerShell, from the download folder, run the command for each ZIP you chose.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.48-windows-preview.zip
-Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.20-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.49-windows-preview.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.21-Windows-x64.zip
 ```
 
 | Asset | Expected SHA-256 |
 | --- | --- |
-| [Game ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.48/cobalt-game-rig-3.48-windows-preview.zip) | `86a119eb75aff1f31b8034f131294091e820e3af27b328f247383927b2f4e619` |
-| [Relay ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.48/Game-VM-Relay-0.1.20-Windows-x64.zip) | `b1f919f5f2ecaf2ac9beaade1e5e2f706a499a9d011dbeafbe8f4b80ed6d41a3` |
+| [Game ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.49/cobalt-game-rig-3.49-windows-preview.zip) | `1e3aaed3d2fed47c493987e88ab63dd9e3228e3e9eda2184fc2679a3091a07c7` |
+| [Relay ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.49/Game-VM-Relay-0.1.21-Windows-x64.zip) | `faacfda3a89333488fa540a3531fa4475ae019f0caee375c4e327b51036db320` |
 
-Compare all 64 characters, ignoring case. If a hash differs, stop before extracting. The [checksum file](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.48/SHA256SUMS.txt) lists the same two values. Keep older installations, saves and pilot journals intact.
+Compare all 64 characters, ignoring case. If a hash differs, stop before extracting. The [checksum file](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.49/SHA256SUMS.txt) lists the same two values. Keep older installations, saves and pilot journals intact.
 
-### What we checked in 3.48
+### What we checked in 3.49
 
-- **Build.** A clean Windows checkout reproduced both ZIPs byte for byte. We ran 1,286 game-side Python tests, 13 native test suites and 73 relay tests. These totals include development checks. The [source build guide](../src/README.md) explains which tests are in the repository.
+- **Build.** A clean Windows checkout reproduced both ZIPs byte for byte. We ran 1,291 game-side Python tests, 13 native test suites and 73 relay tests. These totals include development checks. The [source build guide](../src/README.md) explains which tests are in the repository.
+- **Fumes.** We replayed four hand states from turns eight and nine of an earlier game using a native Fumes capture, the recorded card IDs and the extracted ZIP. The reminder survived hand abbreviation in Standard, Compact and Accessible. The Assist explanation appeared once per hand. The 3.49 VM flight did not draw Fumes, so these examples are offline checks. We also checked modified costs, missing owners, altered effects, duplicate IDs and different cards with no action icons.
 - **Radio Control.** Offline checks covered the base card, A and B, including a retained hand, a missing crew member, the reward and card browser, and the difference between current missile positions and impact points. The warning only accompanies a verified native face.
-- **Relay.** The packaged relay recognized the new game ZIP with 10 tools by default and 13 with a named pilot in synthetic setup tests. It rejected modified game files and kept the fifteen earlier release pins.
-- **First launch.** On Windows under VMware, two separate installations used the new ZIPs and cached dependencies. From three empty slots we selected one, skipped Import and pressed Play once. CAT appeared without GitHub or NexusMods setup. On this VM the transition took about 21 seconds. We requested a fresh observation after `accepted_pending`. Relaunching and choosing Continue returned to CAT. In the other installation, a new test profile with a copied completed campaign went directly from Continue to Begin Timeloop.
-- **Existing settings.** Offline tests check new anonymous and named profiles, undisturbed existing preferences (including absent or malformed files), interrupted creation and a competing launcher. Startup checks on 3.48 stopped before gameplay. A separate 3.47 VM flight reached defeat after 30 combat turns. Radio Control did not appear in that game.
+- **Relay.** The packaged relay recognized the new game ZIP with 10 tools by default and 13 with a named pilot in synthetic setup tests. It rejected modified game files and kept the sixteen earlier release pins.
+- **First launch.** In 3.49, Continue opened crew selection in a Windows VM using an isolated copy of a completed campaign. A full flight ran through defeat and Save + Exit. The earlier 3.48 check used two separate installations under VMware and cached dependencies. From three empty slots we selected one, skipped Import and pressed Play once. CAT appeared without GitHub or NexusMods setup. On this VM the transition took about 21 seconds. We requested a fresh observation after `accepted_pending`. Relaunching and choosing Continue returned to CAT. In the other installation, a new test profile with a copied completed campaign went directly from Continue to Begin Timeloop.
+- **Existing settings.** Offline tests check new anonymous and named profiles, undisturbed existing preferences (including absent or malformed files), interrupted creation and a competing launcher. The fresh-profile startup check on 3.48 stopped before gameplay. A separate 3.47 VM flight reached defeat after 30 combat turns. Radio Control did not appear in that game.
 
 <a name="windows-preview-342"></a>
 

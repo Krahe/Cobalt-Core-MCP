@@ -1,6 +1,6 @@
-# Source for Cobalt Core MCP 3.48
+# Source for Cobalt Core MCP 3.49
 
-Version 3.48 starts new test profiles with Nickel’s GitHub and NexusMods update checks off. It keeps [Radio Control’s immediate effect on both sides](../docs/PILOT-REFERENCE.md#radio-control) visible on retained cards. It marks [pushes that require a ship hit](../docs/PILOT-REFERENCE.md#when-an-attack-moves-a-ship) on individual shots. It retains Drone Shift, cannon subtotals and Evade comparisons in [Assist](cobalt/combat_assist.py), alongside [Gemini weapon swaps](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps) and [boss repair previews](../docs/PILOT-REFERENCE.md#boss-repairs).
+Version 3.49 clarifies [how Fumes exhausts](../docs/PILOT-REFERENCE.md#fumes) and starts new test profiles with Nickel’s GitHub and NexusMods update checks off. It keeps [Radio Control’s immediate effect on both sides](../docs/PILOT-REFERENCE.md#radio-control) visible on retained cards. It marks [pushes that require a ship hit](../docs/PILOT-REFERENCE.md#when-an-attack-moves-a-ship) on individual shots. It retains Drone Shift, cannon subtotals and Evade comparisons in [Assist](cobalt/combat_assist.py), alongside [Gemini weapon swaps](../docs/PILOT-REFERENCE.md#gemini-weapon-swaps) and [boss repair previews](../docs/PILOT-REFERENCE.md#boss-repairs).
 
 For a smaller model context, see [the host-side handoff guide](cobalt/ZONE-HANDOFF.md).
 The optional [Python helper](cobalt/zone_handoff.py) can replace old exchanges with a pilot-written letter and a verified current map. Guarded mode leaves more history intact approaching a boss. Pilots have room to carry memories and lessons alongside the deck plan.
@@ -32,7 +32,7 @@ $nickelDir = 'C:\Games\CobaltMCP\Nickel'
 $out = [IO.Directory]::CreateTempSubdirectory('cobalt-build-').FullName
 
 & .\src\cobalt\Build-Mod.ps1 -GameExe $gameExe -NickelDir $nickelDir
-python -I -B .\src\cobalt\build_preview.py --output "$out\cobalt-game-rig-3.48-windows-preview.zip"
+python -I -B .\src\cobalt\build_preview.py --output "$out\cobalt-game-rig-3.49-windows-preview.zip"
 if ($LASTEXITCODE) { throw 'Game package failed' }
 ```
 
@@ -40,12 +40,12 @@ if ($LASTEXITCODE) { throw 'Game package failed' }
 
 ### Optional VM relay
 
-The 0.1.20 relay recognizes the exact 3.48 package and keeps support for Into the Breach 0.1.1 and Cobalt 3.33 through 3.47.
+The 0.1.21 relay recognizes the exact 3.49 package and keeps support for Into the Breach 0.1.1 and Cobalt 3.33 through 3.48.
 
 To build the relay alone, set `$out` to a fresh folder and run this from the repository root. Packaging uses only Python’s standard library.
 
 ```powershell
-python -I -B .\src\vm-relay\build.py "$out\Game-VM-Relay-0.1.20-Windows-x64.zip"
+python -I -B .\src\vm-relay\build.py "$out\Game-VM-Relay-0.1.21-Windows-x64.zip"
 if ($LASTEXITCODE) { throw 'Relay package failed' }
 ```
 
@@ -53,14 +53,14 @@ The [relay packager](vm-relay/build.py) uses generic checks for private data. Th
 
 ## Verify the build
 
-Compare both archives with the [published hashes](../docs/TESTING.md#windows-release-348).
+Compare both archives with the [published hashes](../docs/TESTING.md#windows-release-349).
 
 ```powershell
 Get-ChildItem -LiteralPath $out -Filter '*.zip' -File | Get-FileHash -Algorithm SHA256 | Format-List
 Get-FileHash -LiteralPath .\src\cobalt\state-export-mod\dist\HuginStateExport\HuginStateExport.dll -Algorithm SHA256
 ```
 
-The 3.48 exporter DLL hash is `64e37a12760722a95fbf07c083b332d8ea0d2a7b5a69301a7a67934c48f1dae9`. Source line endings, compiler and compression library versions matter. If a ZIP differs, compare each entry and the generated `MANIFEST.json` with a verified release. The VM relay recognizes specific game manifests. A modified build can fail that check.
+The 3.49 exporter DLL hash is `2038d91ac3b57cf9740ca84f928aacc24cd7e2e7410cf0759f71116b59abd012`. Source line endings, compiler and compression library versions matter. If a ZIP differs, compare each entry and the generated `MANIFEST.json` with a verified release. The VM relay recognizes specific game manifests. A modified build can fail that check.
 
 ## Offline tests
 
