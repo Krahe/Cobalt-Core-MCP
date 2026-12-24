@@ -599,6 +599,73 @@ def _radio_control(data, midrow):
     return 'RADIO CONTROL · ' + ' '.join(notes) if notes else ''
 
 
+def _admin_deploy(data):
+    """Project just Deploy's own removal from the visible circulating cards.
+
+    Vanilla queues APlayOtherCard at hand position zero after the source
+    leaves the hand. B opens a picker instead. Don't simulate the free
+    card's actions, further Deploys, or triggers that can change the hand.
+    """
+    hand = data.get('hand')
+    if type(hand) is not list or data.get('isPlayerTurn') is not True:
+        return ''
+    deploys = [c for c in hand if c.get('key') == 'AdminDeployCard']
+    if not deploys:
+        return ''
+    ids = [c.get('id') for c in hand]
+    if (any(type(i) is not int or not -(1 << 31) <= i < (1 << 31) for i in ids)
+            or len(set(ids)) != len(ids)):
+        return ''
+    piles = data.get('piles') or {}
+    counts = [piles.get(k) for k in ('draw', 'discard')]
+    count = ''
+    if (all(type(n) is int and 0 <= n <= 1_000_000 for n in counts)
+            and not any(c.get('key') == 'TrashExhaustOthers' for c in hand)):
+        total = len(hand) + sum(counts)
+        count = f' · In circulation {total}→{total-1} from this alone (includes Deploy)'
+    # Projection.Hand only sets both booleans after reading the card data.
+    # Otherwise missing flags could just mean that the data lookup failed.
+    def has_traits(card):
+        return all(type(card.get(k)) is bool for k in ('flippable', 'floppable'))
+
+    cues = []
+    for source in deploys:
+        up = source.get('up')
+        if (up not in (None, 'A', 'B') or 'owner_missing' in source or not has_traits(source)
+                or source.get('_visible_card_deck') != 'hacker'
+                or source.get('effects_source') != 'rendered'
+                or source.get('effects_error') != 'description_only'
+                or source.get('effects_complete') is not False
+                or 'effects' in source or source.get('desc_truncated')
+                or not isinstance(source.get('desc'), str) or not source['desc'].strip()
+                or not re.fullmatch(r'R?Y?T?B?', source.get('f', ''))):
+            continue
+        title = 'ADMIN DEPLOY' + (f' {up}' if up else '')
+        if len(deploys) > 1:
+            title += f" #{source['id']}"
+        if len(hand) == 1:
+            cue = 'No other card in hand to play.'
+        elif up == 'B':
+            cue = 'Choose a free play. B adds no exhaust. Other effects still apply.'
+        else:
+            target = hand[1] if hand[0] is source else hand[0]
+            flags = target.get('f', '')
+            if ('owner_missing' in target or not has_traits(target) or target.get('effects_source') != 'rendered'
+                    or not target.get('_visible_card_deck') or not re.fullmatch(r'E?R?Y?I?U?T?S?B?', flags)
+                    or target.get('up') not in (None, 'A', 'B')):
+                continue
+            name = target.get('name') or target.get('key')
+            if not isinstance(name, str) or not name.isprintable() or not 1 <= len(name) <= 64:
+                continue
+            if target.get('up'):
+                name += ' ' + target['up']
+            effect = ('consumed (single use)' if 'S' in flags
+                      else 'exhausted for this fight, out of reshuffles')
+            cue = f"Leftmost other card now → {name} #{target['id']} · If played free, {effect}." + count
+        cues.append(title + ' · ' + cue)
+    return '\n'.join(cues)
+
+
 def _fumes(hand):
     """Explain disposal once for the whole hand, without recommending a play."""
     copies = [c for c in hand if c.get('key') == 'TrashFumes']
@@ -661,6 +728,12 @@ def prepare_combat_assist(data: dict | None, previous_order: str = '') -> tuple[
                 fumes = _fumes(data.get('hand', ()))
                 if fumes and len(guide) + 1 + len(fumes) <= 3073:
                     guide = '\n'.join(filter(None, (guide, fumes)))
+            except (AttributeError, KeyError, TypeError, ValueError):
+                pass
+            try:
+                deploy = _admin_deploy(data)
+                if deploy and len(guide) + 1 + len(deploy) <= 3073:
+                    guide = '\n'.join(filter(None, (guide, deploy)))
             except (AttributeError, KeyError, TypeError, ValueError):
                 pass
             return guide

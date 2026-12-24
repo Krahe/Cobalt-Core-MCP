@@ -147,7 +147,7 @@ def check_payload():
                 'pilot_profile.py', 'pilot_journal.py', 'journal_tools.py', 'receipt_format.py',
                 *((DIST / k).relative_to(ROOT).as_posix() for k in MOD_FILES)}
     if (record['schema'] != 'cobalt.windows_preview.v1' or not required.issubset(items)
-            or record['bridge_version'] != '3.49' or record['exporter_version'] != '0.3.49'):
+            or record['bridge_version'] != '3.50' or record['exporter_version'] != '0.3.50'):
         raise Problem('Mismatched preview files. Extract this ZIP into a new folder.')
     for name, entry in items.items():
         path = ROOT / name
@@ -270,7 +270,7 @@ def deploy(game, log):
                                     'The local MCP check failed. Close the game and try setup again.', 65))
         state = json.loads(reply['status'][0])
         if (reply['mcp_handshake'] != 'PASS' or len(reply['tool_inventory']) != (13 if profiles.selected(ROOT) else 10)
-                or state['bridge_version'] != '3.49' or state['ready'] or state['bound'] or 'found 0.' not in state['reason']
+                or state['bridge_version'] != '3.50' or state['ready'] or state['bound'] or 'found 0.' not in state['reason']
                 or reply['inputs_requested'] or reply['screenshots_requested'] or reply['model_calls']):
             raise Problem('Unexpected helper status. Close the game, then run setup again. See setup-log.txt.')
     except BaseException:
@@ -420,7 +420,7 @@ def main():
     if args.play_test:
         play_test()
         return
-    report('Cobalt Core MCP | Windows preview 3.49 | setup 2')
+    report('Cobalt Core MCP | Windows preview 3.50 | setup 2')
     report('Setup stays in this folder. It does not start a game, edit your MCP client or use a save.')
     if args.wheelhouse:
         args.wheelhouse = args.wheelhouse.resolve()

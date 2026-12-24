@@ -4,7 +4,7 @@ You can start playing as soon as the game and bridge are running. Let CAT teach 
 
 ## Start here
 
-1. Call `status()`. Check for bridge **3.49**, `launch_mode: nickel` and `ready: true`. If there’s a pilot name, make sure it’s yours. Stop if the game or profile is wrong.
+1. Call `status()`. Check for bridge **3.50**, `launch_mode: nickel` and `ready: true`. If there’s a pilot name, make sure it’s yours. Stop if the game or profile is wrong.
 2. Call `observe(assist=true)`. Pick the agreed save slot in the picture. For a new game, use an empty slot and skip Import. New test profiles skip Nickel’s update prompts. If one appears, choose Remind Later.
 3. Try `observe_text()`. Read what comes back. If the screen needs a picture or is still changing, call `observe()` again.
 

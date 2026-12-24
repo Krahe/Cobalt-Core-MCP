@@ -1,24 +1,30 @@
 # Testing and known limits
 
-## Windows release 3.49
+## Windows release 3.50
 
-Cobalt Core MCP 3.49 includes HuginStateExport 0.3.49. Game VM Relay 0.1.21 is optional. Use the relay only when a Windows host runs the client and a separate Windows guest runs the game.
+Cobalt Core MCP 3.50 includes HuginStateExport 0.3.50. Game VM Relay 0.1.22 is optional. Use the relay only when a Windows host runs the client and a separate Windows guest runs the game.
 
-### Verify the 3.49 downloads
+### Verify the 3.50 downloads
 
-Get the original ZIPs from the [3.49 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.49). In PowerShell, from the download folder, run the command for each ZIP you chose.
+Get the original ZIPs from the [3.50 release](https://github.com/Krahe/Cobalt-Core-MCP/releases/tag/v3.50). In PowerShell, from the download folder, run the command for each ZIP you chose.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.49-windows-preview.zip
-Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.21-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\cobalt-game-rig-3.50-windows-preview.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Game-VM-Relay-0.1.22-Windows-x64.zip
 ```
 
 | Asset | Expected SHA-256 |
 | --- | --- |
-| [Game ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.49/cobalt-game-rig-3.49-windows-preview.zip) | `1e3aaed3d2fed47c493987e88ab63dd9e3228e3e9eda2184fc2679a3091a07c7` |
-| [Relay ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.49/Game-VM-Relay-0.1.21-Windows-x64.zip) | `faacfda3a89333488fa540a3531fa4475ae019f0caee375c4e327b51036db320` |
+| [Game ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.50/cobalt-game-rig-3.50-windows-preview.zip) | `30f00bd88f13789603ecf04fc2afeb767448ccb0bbf7394e62ebba82b5be6002` |
+| [Relay ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.50/Game-VM-Relay-0.1.22-Windows-x64.zip) | `123194d42e4338480c24b9efe120ddad47819501d621437a79d6b1743aa87a60` |
 
-Compare all 64 characters, ignoring case. If a hash differs, stop before extracting. The [checksum file](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.49/SHA256SUMS.txt) lists the same two values. Keep older installations, saves and pilot journals intact.
+Compare all 64 characters, ignoring case. If a hash differs, stop before extracting. The [checksum file](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.50/SHA256SUMS.txt) lists the same two values. Keep older installations, saves and pilot journals intact.
+
+### What we checked in 3.50
+
+- **Admin Deploy.** We checked the base card and both upgrades against Cobalt Core 1.2.9. In the extracted ZIP, we reconstructed the seven times a 3.49 pilot used Admin Deploy from the recorded hand order, card IDs and pile counts. We used the native Admin Deploy face and simulated the rest of the board. The seven predicted targets and changes in circulation agreed with the following observations in Standard, Compact and Accessible. A final one-card hand correctly showed no target.
+- **Limits.** The count covers the first removal only. Draws, card creation, another free play and other triggers can change the result. B opens a picker. The preview skips ambiguous IDs, missing card data and missing owners. It adds no actions or strategy advice.
+- **Offline checks.** The full development suite passed 1,249 bridge tests, 49 reader tests, 73 relay tests and 13 native suites. The public source includes a smaller selection. The native suites exercise constructed game objects and do not establish live coverage for each card.
 
 ### What we checked in 3.49
 

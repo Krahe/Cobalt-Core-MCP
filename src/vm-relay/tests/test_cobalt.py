@@ -33,6 +33,7 @@ class ReleaseTests(unittest.TestCase):
             "3c8a78947846e79d50daddf627c74665efb94100f4fcf7e2ddb50143efdad466": ("3.47", "0.3.47"),
             "1c900587e80dd382aa1b6ec3db7e70168bc43e773f291db042b2c2567046c8ed": ("3.48", "0.3.48"),
             "49207d1185a841a59290b93c468a1e7da458827902af426ffcbd013723237bfe": ("3.49", "0.3.49"),
+            "e0f02474c3aa55b39a393b4581ead52e5b046cf41aefc6cb0bc8ec9cc7d83192": ("3.50", "0.3.50"),
         })
         for digest in cobalt._MANIFESTS:
             self.assertRegex(digest, r"^[0-9a-f]{64}$")
@@ -54,7 +55,7 @@ fields = {
     'hover': 'frame_token x y', 'click': 'frame_token x y button target_id card_id',
     'key': 'frame_token name hold_ms', 'scroll': 'frame_token x y notches',
 }
-recent = json.loads((root / 'MANIFEST.json').read_bytes())['bridge_version'] in ('3.38', '3.39', '3.40', '3.41', '3.42', '3.43', '3.44', '3.45', '3.46', '3.47', '3.48', '3.49')
+recent = json.loads((root / 'MANIFEST.json').read_bytes())['bridge_version'] in ('3.38', '3.39', '3.40', '3.41', '3.42', '3.43', '3.44', '3.45', '3.46', '3.47', '3.48', '3.49', '3.50')
 if sys.argv[1:]:
     fields.update(read_journal='query kind before limit',
                   write_journal='text kind photo_id',
@@ -113,7 +114,7 @@ for line in sys.stdin.buffer:
 '''
 
 
-_RECENT_PHOTO_BRIDGES = ("3.38", "3.39", "3.40", "3.41", "3.42", "3.43", "3.44", "3.45", "3.46", "3.47", "3.48", "3.49")
+_RECENT_PHOTO_BRIDGES = ("3.38", "3.39", "3.40", "3.41", "3.42", "3.43", "3.44", "3.45", "3.46", "3.47", "3.48", "3.49", "3.50")
 
 
 class CobaltTests(unittest.TestCase):
@@ -147,12 +148,12 @@ class CobaltTests(unittest.TestCase):
                                  ("3.39", "0.3.39"), ("3.40", "0.3.40"), ("3.41", "0.3.41"),
                                  ("3.42", "0.3.42"), ("3.43", "0.3.43"), ("3.44", "0.3.44"),
                                  ("3.45", "0.3.45"), ("3.46", "0.3.46"), ("3.47", "0.3.47"),
-                                 ("3.48", "0.3.48"), ("3.49", "0.3.49")):
+                                 ("3.48", "0.3.48"), ("3.49", "0.3.49"), ("3.50", "0.3.50")):
             raw = json.dumps(dict(schema="cobalt.windows_preview.v1", bridge_version=bridge,
                                   exporter_version=exporter, files=files)).encode()
             self.manifests[bridge] = raw
             pins[hashlib.sha256(raw).hexdigest()] = (bridge, exporter)
-        self.manifest.write_bytes(self.manifests["3.49"])
+        self.manifest.write_bytes(self.manifests["3.50"])
         self.enterContext(patch.object(cobalt, "_MANIFESTS", pins))
         self.entry = dict(type="stdio", command=str(self.exe),
                           args=["-B", str(self.root / "bridge.py")])
@@ -273,7 +274,7 @@ class CobaltTests(unittest.TestCase):
 
     def test_unapproved_bytes_rejected_before_parsing_or_launch(self):
         unapproved = [raw + b" " for raw in self.manifests.values()]
-        unapproved.append(self.manifests["3.49"].replace(b"3.49", b"3.50"))
+        unapproved.append(self.manifests["3.50"].replace(b"3.50", b"3.51"))
         for raw in unapproved:
             self.manifest.write_bytes(raw)
             with patch.object(cobalt, "_json") as parse, self.assertRaises(ValueError) as exc:

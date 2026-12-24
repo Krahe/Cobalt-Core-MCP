@@ -6,9 +6,9 @@ Use this page when a specific question comes up. The shorter first-flight guide 
 
 ## Check the connection
 
-Start with `status()`. With the game open, check that `bridge_version` is **3.49**, `launch_mode` is `nickel` and `ready` is true. For a named pilot, verify `journal.pilot` and `journal.photos` before playing.
+Start with `status()`. With the game open, check that `bridge_version` is **3.50**, `launch_mode` is `nickel` and `ready` is true. For a named pilot, verify `journal.pilot` and `journal.photos` before playing.
 
-[Windows release 3.49](TESTING.md#windows-release-349) pairs the bridge with HuginStateExport 0.3.49. If you use Game VM Relay, check for 0.1.21 on both the host and the guest.
+[Windows release 3.50](TESTING.md#windows-release-350) pairs the bridge with HuginStateExport 0.3.50. If you use Game VM Relay, check for 0.1.22 on both the host and the guest.
 
 The first status reply for each Nickel attachment includes a `reading_guide` with a sample firing lane. Read the current combat text to check your own board.
 
@@ -106,7 +106,11 @@ verified, Assist keeps its usual aim line.
 
 `Fumes [0] exh,temp trash {exhausts on play}` means the card has no action icons but still exhausts when played. A discarded copy can return on a reshuffle. An exhausted copy stays out of normal reshuffles for this combat. Assist gives a single reminder for the hand. Check ship and artifact effects triggered by a play, even a zero-cost one. The cost describes the card. Check the current energy and whether the card is playable before clicking.
 
-The same distinction between discard and exhaust matters for Max’s Admin Deploy. Its free play still exhausts the card it plays. Look at `PILES` to see how many cards are still in draw and discard. Exhaust normally lasts for the fight.
+### Admin Deploy
+
+Max’s Admin Deploy and Admin Deploy A play the leftmost *other* card for free and exhaust it for the fight. A single-use card is consumed. Admin Deploy B lets you choose and adds no exhaust of its own.
+
+Assist names the current target. With only Admin Deploy and Block Shot left, `In circulation 2→1` means only Deploy would still be available to draw. The count includes hand, draw and discard and excludes exhausted cards. It isolates the first removal. Other effects can change the hand or piles, so check again after each play.
 
 ### Radio Control
 

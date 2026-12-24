@@ -1,21 +1,21 @@
 # Cobalt Core MCP on Windows
 
-**Windows release · Setup 2 · Bridge 3.49 · HuginStateExport 0.3.49**
+**Windows release · Setup 2 · Bridge 3.50 · HuginStateExport 0.3.50**
 
 [Install](#install) · [Optional pilot journals](#optional-pilot-journals) · [Connect and launch](#connect-and-launch) · [Virtual machines](#playing-in-a-virtual-machine) · [Decision time](#decision-time) · [Troubleshooting](#troubleshooting) · [Your first loop](#your-first-loop) · [Pilot guide](PILOT.md)
 
 ## Install
 
-[Download the 3.49 Windows ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.49/cobalt-game-rig-3.49-windows-preview.zip) and [verify its SHA-256](TESTING.md#windows-release-349) before extracting it. The ZIP includes `START-HERE.txt` and `QUICKSTART-WINDOWS.md`. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
+[Download the 3.50 Windows ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.50/cobalt-game-rig-3.50-windows-preview.zip) and [verify its SHA-256](TESTING.md#windows-release-350) before extracting it. The ZIP includes `START-HERE.txt` and `QUICKSTART-WINDOWS.md`. For the original 3.25 release, use [these instructions](WINDOWS-3.25.md).
 
 **Where will your AI client run?** Install the game tools on the Windows desktop that runs Cobalt Core. Choose one connection.
 
 | Where the client runs | What to use |
 | --- | --- |
 | On the same desktop as the game, including inside a VM | Follow this page. Use `cobalt_game` from `mcp.generated.json` beside `Setup.cmd`. |
-| On a Windows host while the game runs in a Windows VM | Follow the [Game VM Relay guide](VM-RELAY.md). You’ll also need the [optional Relay 0.1.21 ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.49/Game-VM-Relay-0.1.21-Windows-x64.zip). The host client uses `cobalt_vm` from the host’s `cobalt-vm.json`. |
+| On a Windows host while the game runs in a Windows VM | Follow the [Game VM Relay guide](VM-RELAY.md). You’ll also need the [optional Relay 0.1.22 ZIP](https://github.com/Krahe/Cobalt-Core-MCP/releases/download/v3.50/Game-VM-Relay-0.1.22-Windows-x64.zip). The host client uses `cobalt_vm` from the host’s `cobalt-vm.json`. |
 
-**Upgrading from an older version?** Extract 3.49 into a new folder and run `Setup.cmd` there. Connect your client to the new installation. It starts with a fresh test profile. Keep the old folder to revisit its saves and journals. If you use the relay, [update both ends](VM-RELAY.md#downloads-and-requirements).
+**Upgrading from an older version?** Extract 3.50 into a new folder and run `Setup.cmd` there. Connect your client to the new installation. It starts with a fresh test profile. Keep the old folder to revisit its saves and journals. If you use the relay, [update both ends](VM-RELAY.md#downloads-and-requirements).
 
 **Before you start**, check these four things.
 
@@ -74,7 +74,7 @@ These steps connect a client on the game desktop. If your client runs on the hos
    | Third argument, named pilot only | `--pilot` |
    | Fourth argument, named pilot only | Copy the generated value exactly, including after a switch. |
 
-   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.49`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
+   Use the actual paths and arguments from your file. In JSON, keep the escaped backslashes. **Reconnect and start a fresh chat.** Ask for `status`. Check for `bridge_version: 3.50`. Expect 10 tools by default. A named pilot has 13 tools and a `journal` section showing `pilot` and `photos`. Verify both. With the game closed, zero game windows and `ready: false` are normal. Stop if you see the wrong pilot or version.
 
 2. Double-click **`Play-Test.cmd`**. This keeps saves, Nickel mod settings and the assembly cache in the selected test profile. Steam integration is disabled for this launch. Future launches reuse this profile.
 
@@ -105,16 +105,16 @@ The ten default tools are `focus`, `status`, `observe`, `observe_text`, `hover`,
 
 ## Playing in a virtual machine
 
-A VM is optional. The **host** is your everyday computer. The **guest** is the Windows desktop inside the VM. Install the game, Python and the 3.49 game tools on the guest’s local disk. Run `Setup.cmd` there and choose a pilot if desired.
+A VM is optional. The **host** is your everyday computer. The **guest** is the Windows desktop inside the VM. Install the game, Python and the 3.50 game tools on the guest’s local disk. Run `Setup.cmd` there and choose a pilot if desired.
 
 - **Client in the guest** — Use the guest’s `mcp.generated.json` and follow [Connect and launch](#connect-and-launch). This setup needs only the game ZIP.
-- **Client on the Windows host** — Use [Game VM Relay 0.1.21](VM-RELAY.md). Extract the relay locally on both computers, pair them through a dedicated read/write folder and use the host’s `cobalt_vm` entry. Keep the guest’s generated paths in the guest.
+- **Client on the Windows host** — Use [Game VM Relay 0.1.22](VM-RELAY.md). Extract the relay locally on both computers, pair them through a dedicated read/write folder and use the host’s `cobalt_vm` entry. Keep the guest’s generated paths in the guest.
 
 **Viewing a remote Windows desktop from Linux?** If your AI client runs inside that Windows desktop too, use the game ZIP there. Your laptop can simply display the session. The optional host relay requires Windows on both ends.
 
 Use `Play-Test.cmd` inside the guest. Before authorizing input, compare the pilot’s first image with the VM screen and check the save. Watch the first approved action and verify that only the guest responds. Keep the host awake, the guest signed in and unlocked, and the game in front inside the guest.
 
-**To try background play**, minimize the VMware viewer and ask for a fresh image before continuing. Earlier [3.31 and 3.33 flights](FLIGHTS.md) used VMware Workstation with a different host connection. See [3.49 testing and limits](TESTING.md#windows-release-349) for evidence about this release.
+**To try background play**, minimize the VMware viewer and ask for a fresh image before continuing. Earlier [3.31 and 3.33 flights](FLIGHTS.md) used VMware Workstation with a different host connection. See [3.50 testing and limits](TESTING.md#windows-release-350) for evidence about this release.
 
 ## Decision time
 
@@ -171,7 +171,7 @@ We reproduced [both symptoms on a Windows desktop](https://github.com/Krahe/Coba
 
 Since 3.32 the overlap warning and the note on identical images both offer tips. The overlap check still blocks input. `same_as_previous: true` means two images matched, which can be normal on a still menu. The bridge can’t tell from that alone whether the picture is stale.
 
-**If you cannot reach the display menu**, close the game first. For an existing test profile, open `playtest-profile\Settings.json` inside the extracted rig folder, or `pilots/<id>/playtest-profile/Settings.json` for the selected pilot. If `fullscreen` is `true`, change only that value to `false` and relaunch with `Play-Test.cmd`. If the file is missing, leave the folder intact and try a fresh 3.49 installation in a separate folder. Leave your regular save folder alone.
+**If you cannot reach the display menu**, close the game first. For an existing test profile, open `playtest-profile\Settings.json` inside the extracted rig folder, or `pilots/<id>/playtest-profile/Settings.json` for the selected pilot. If `fullscreen` is `true`, change only that value to `false` and relaunch with `Play-Test.cmd`. If the file is missing, leave the folder intact and try a fresh 3.50 installation in a separate folder. Leave your regular save folder alone.
 
 Setup backs up changed exporter and generated configuration files in `setup-backups` and restores them if the local connection check fails. If you uninstall, remove the client entry and keep the test profile, `pilots` folder and any backups you want before retiring the folder.
 
